@@ -297,6 +297,7 @@ def collect(config: Config, directory: Path, mode: str) -> None:
     write_json(directory / "report.json", report)
     write_json(directory / "targets.json", targets)
     output("mode", mode)
+    output("discovery_failed", str(discovery_status == "Discovery failed").lower())
     output("has_findings", str(bool(visible)).lower())
     output("has_targets", str(bool(targets)).lower())
     output("proposal_matrix", {"include": [{"id": item} for item in groups.values()]})
@@ -567,5 +568,3 @@ def finish(report_dir: Path, findings: Path, verified: Path, published: Path) ->
     if (summary := getenv("GITHUB_STEP_SUMMARY")) is not None:
         Path(summary).write_text(content, encoding="utf-8")
     print(content, end="")
-    if discovery_status == "Discovery failed":
-        raise SystemExit("Discovery failed before completing any repository scans.")

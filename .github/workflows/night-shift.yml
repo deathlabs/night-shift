@@ -29,6 +29,7 @@ jobs:
       issues: read
     outputs:
       mode: ${{ steps.collect.outputs.mode }}
+      evidence_artifact: ${{ steps.evidence.outputs.artifact-id }}
       has_findings: ${{ steps.collect.outputs.has_findings }}
       has_targets: ${{ steps.collect.outputs.has_targets }}
       proposal_matrix: ${{ steps.collect.outputs.proposal_matrix }}
@@ -46,6 +47,7 @@ jobs:
           MODE: ${{ inputs.dry_run && 'dry-run' || vars.NIGHT_SHIFT_DRAFTS == 'true' && 'draft' || 'report' }}
         run: python3 -m night_shift collect .night-shift/report "$MODE"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: evidence
         with:
           name: evidence
           path: .night-shift/report/
@@ -53,6 +55,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 2
+      - name: Fail if discovery could not scan any repositories
+        if: steps.collect.outputs.discovery_failed == 'true'
+        run: |
+          printf '%s\n' '::error::Discovery failed before completing any repository scans. See the collection step for details.'
+          exit 1
 
   triage:
     name: Collect subagent findings
@@ -234,7 +241,7 @@ jobs:
   finish:
     name: Record the daily issue
     needs: [collect, triage, verify, publish]
-    if: ${{ !cancelled() && needs.collect.result == 'success' }}
+    if: ${{ !cancelled() && needs.collect.outputs.evidence_artifact != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

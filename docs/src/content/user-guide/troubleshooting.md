@@ -4,7 +4,7 @@ Check the [Night Shift Actions run](https://github.com/deathlabs/night-shift/act
 
 The run summary and [daily issue](../GLOSSARY.md#daily-issue) show the discovery status. Use that status to check coverage.
 
-* **Discovery failed.** An error prevented all repository scans. A live run records the daily issue and then fails. Check the reported operation and HTTP status. Review the [reader GitHub App](../GLOSSARY.md#reader-github-app) setup.
+* **Discovery failed.** An error prevented all repository scans. **Collect CI evidence** saves the report and fails. A live run still records the daily issue. Check the operation and HTTP status in the collection log. Review the [reader GitHub App](../GLOSSARY.md#reader-github-app) setup.
 * **Partial coverage.** Some repository scans succeeded. Night Shift continues with the available findings. Review the reported errors to restore coverage.
 * **No eligible repositories.** Check the app installation's repository access and the configured exclusions. Night Shift excludes its own repository.
 * **Complete.** All eligible repository scans finished. The summary gives a reason if triage skipped.

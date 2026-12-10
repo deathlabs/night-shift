@@ -167,7 +167,7 @@ class PipelineTests(unittest.TestCase):
             publish.assert_not_called()
             self.assertIn("Planned updates", summary.read_text(encoding="utf-8"))
 
-    def test_discovery_status_controls_the_run_result(self) -> None:
+    def test_collection_reports_whether_discovery_failed(self) -> None:
         cases = (
             (0, ["Reader GitHub App installation lookup failed."], "Discovery failed"),
             (2, ["Repository CI scan failed (HTTP 403)."], "Partial coverage"),
@@ -178,11 +178,13 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(status=status), tempfile.TemporaryDirectory() as scratch:
                 directory = Path(scratch)
                 summary = directory / "summary.md"
+                outputs = directory / "outputs"
                 environment = {
                     "GH_TOKEN": "token",
                     "GITHUB_REPOSITORY": "deathlabs/night-shift",
                     "GITHUB_RUN_ID": "1",
                     "GITHUB_STEP_SUMMARY": str(summary),
+                    "GITHUB_OUTPUT": str(outputs),
                 }
                 discovery = {
                     "repositories_checked": count,
@@ -203,19 +205,18 @@ class PipelineTests(unittest.TestCase):
                     patch("builtins.print"),
                 ):
                     collect(self.config, directory, "report")
-                    outcome = (
-                        self.assertRaisesRegex(SystemExit, "Discovery failed")
-                        if status == "Discovery failed"
-                        else nullcontext()
+                    finish(
+                        directory,
+                        directory / "findings.json",
+                        directory / "verified",
+                        directory / "published.json",
                     )
-                    with outcome:
-                        finish(
-                            directory,
-                            directory / "findings.json",
-                            directory / "verified",
-                            directory / "published.json",
-                        )
 
+                expected_failure = "true" if status == "Discovery failed" else "false"
+                self.assertIn(
+                    f"discovery_failed={expected_failure}",
+                    outputs.read_text(encoding="utf-8").splitlines(),
+                )
                 publish.assert_called_once()
                 self.assertEqual(publish.call_args.args[3]["discovery_status"], status)
                 content = summary.read_text(encoding="utf-8")
