@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
+from .evidence import EvidenceCollector, redact_diagnostics
 from .github import GitHub, GitHubError, installation_token
 
 # Constants.
@@ -44,11 +45,15 @@ def discover(
     private_key: str,
     organizations: list[str],
     excluded_repositories: list[str],
+    *,
+    collect_triage_evidence: bool = False,
+    include_private_details: bool = False,
 ) -> dict[str, Any]:
     """Discover recent trusted failures and return safe, bounded evidence."""
     result: dict[str, Any] = {
         "repositories_checked": 0,
         "failures": [],
+        "triage_evidence": [],
         "errors": [],
         "warnings": [],
     }
@@ -60,6 +65,7 @@ def discover(
         return result
 
     excluded = set(excluded_repositories)
+    collector = EvidenceCollector() if collect_triage_evidence else None
     for organization in organizations:
         try:
             token = installation_token(
@@ -99,11 +105,18 @@ def discover(
             if full_name.split("/", 1)[0].casefold() != organization.casefold():
                 continue
             try:
-                result["failures"].extend(_discover_repository(client, repository))
+                failures = _discover_repository(client, repository)
             except GitHubError as exc:
                 result["errors"].append(_error_text("Repository CI scan", exc))
-            else:
-                result["repositories_checked"] += 1
+                continue
+            result["repositories_checked"] += 1
+            result["failures"].extend(failures)
+            if collector is not None and (
+                include_private_details or repository.get("visibility") == "public"
+            ):
+                result["triage_evidence"].extend(
+                    collector.collect(client, full_name, failures)
+                )
         try:
             client.revoke()
         except GitHubError as exc:
@@ -212,7 +225,13 @@ def _discover_repository(
                         "run_url": _safe_url(run.get("html_url")) or "",
                         "workflow": _safe_display(workflow.get("name")) or "unknown",
                         "job": _safe_display(job.get("name")) or "unknown",
+                        "job_id": job.get("id"),
                         "job_url": _safe_url(job.get("html_url")) or "",
+                        "failed_steps": [
+                            name
+                            for step in step_names[:MAX_EVIDENCE]
+                            if (name := _safe_display(step))
+                        ],
                         "category": category,
                         "signature": signature,
                         "evidence": evidence[:MAX_EVIDENCE],
@@ -499,7 +518,9 @@ def _safe_enum(value: Any, allowed: set[str]) -> str | None:
 def _safe_display(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
-    cleaned = re.sub(r"[^A-Za-z0-9 ._/@+-]", "?", value.strip())[:120]
+    cleaned = re.sub(r"[^A-Za-z0-9 ._/@+-]", "?", redact_diagnostics(value).strip())[
+        :120
+    ]
     return cleaned or None
 
 

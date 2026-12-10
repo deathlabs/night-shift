@@ -29,11 +29,15 @@ flowchart TD
 
 The [reader GitHub App](../GLOSSARY.md#reader-github-app) gives collection read access to the repositories in each configured organization. Night Shift skips archived and disabled repositories, repositories listed in `exclude_repositories`, and the Night Shift repository itself.
 
-Collection uses the latest eligible completed default-branch run for each active workflow, up to 30 days old. It considers pushes, scheduled runs, and manual dispatches from the target repository. For failures it collects failed step names, check annotations, and evidence from existing security report artifacts.
+Collection uses the latest eligible completed default-branch run for each active workflow, up to 30 days old. It considers pushes, scheduled runs, and manual dispatches from the target repository. For failures, it collects failed step names, check annotations, and excerpts from artifacts and failed job logs.
+
+Night Shift collects readable UTF-8 output regardless of the tool or artifact name. It reads single files and members of ZIP archives within size limits. Artifact excerpts cite the workflow run's artifact. Log excerpts cite the failed job. The evidence records explain when an output was too large, unreadable, or unavailable.
+
+The workflow uploads excerpts in a short-lived `triage-evidence` artifact for read-only triage. The [daily issue](../GLOSSARY.md#daily-issue) records summaries and source links. Night Shift uses structured diagnostic identifiers for [failure signatures](../GLOSSARY.md#failure-signature).
 
 If the report contains findings, Codex delegates triage to the named [subagents](../GLOSSARY.md#subagent). Night Shift stages agent definitions and skills from pinned commits in the [agents](https://github.com/cyberphor/agents) and [skills](https://github.com/cyberphor/skills) repositories. The triage job uses read-only workspace permissions and receives the evidence artifact.
 
-By default, private and internal findings contribute to counts only. Night Shift requires a private reporting repository before it accepts `include_private_details: true`. Check that report readers can access the evidence before enabling this setting. See [Configuration Reference](configuration-reference.md).
+By default, private and internal findings contribute only to counts. Night Shift collects detailed private evidence when `include_private_details` is enabled in a private reporting repository. Verify who can read the workflow artifacts and daily issues before enabling this setting. See [Configuration Reference](configuration-reference.md).
 
 ## Verify and Publish Fixes
 

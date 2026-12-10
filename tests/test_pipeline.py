@@ -11,10 +11,12 @@ from unittest.mock import Mock, patch
 from night_shift.config import Config
 from night_shift.pipeline import (
     collect,
+    findings_by_agent,
     finish,
     issue_window,
     plan_targets,
     prior_patch,
+    read_json,
     write_json,
 )
 
@@ -224,3 +226,93 @@ class PipelineTests(unittest.TestCase):
                 self.assertIn("Subagent triage skipped", content)
                 for error in errors:
                     self.assertIn(error, content)
+
+    def test_triage_excerpts_reach_only_the_visible_evidence_bundle(self) -> None:
+        public, private = "deathlabs/alpha", "deathlabs/beta"
+        run_url = f"https://github.com/{public}/actions/runs/17"
+        artifact_url = f"{run_url}/artifacts/3"
+        failures = [
+            {
+                **failure(repository),
+                "visibility": visibility,
+                "run_id": 17,
+                "run_attempt": 1,
+                "run_url": run_url if visibility == "public" else "",
+                "job_url": f"{run_url}/job/29" if visibility == "public" else "",
+                "evidence": [],
+            }
+            for repository, visibility in ((public, "public"), (private, "private"))
+        ]
+        diagnostics = [
+            {
+                "repository": repository,
+                "run_id": 17,
+                "run_attempt": 1,
+                "source_url": url,
+                "text": text,
+            }
+            for repository, url, text in (
+                (public, artifact_url, "New tool detected a style issue."),
+                (
+                    private,
+                    "https://github.com/deathlabs/beta/actions/runs/17",
+                    "Hidden output.",
+                ),
+                (public, f"{run_url}/artifacts/4", "Unrelated run output."),
+            )
+        ]
+        diagnostics[-1]["run_attempt"] = 2
+        discovery = {
+            "repositories_checked": 2,
+            "failures": failures,
+            "errors": [],
+            "warnings": [],
+            "triage_evidence": diagnostics,
+        }
+        env = {
+            "GH_TOKEN": "token",
+            "GITHUB_REPOSITORY": "deathlabs/night-shift",
+            "GITHUB_RUN_ID": "1",
+        }
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            patch.dict("os.environ", env),
+            patch("night_shift.pipeline.issue_window", return_value="2026-12-10"),
+            patch("night_shift.pipeline.load_history", return_value=[]),
+            patch("night_shift.pipeline.discover", return_value=discovery),
+            patch("night_shift.pipeline.getenv", return_value=None),
+        ):
+            root = Path(scratch)
+            report_dir = root / "report"
+            evidence = root / "triage-evidence" / "evidence.json"
+            collect(self.config, report_dir, "draft", triage_evidence=evidence)
+            report = read_json(report_dir / "report.json")
+            self.assertEqual(report["private_failures"], 1)
+            self.assertEqual(read_json(evidence), {"evidence": [diagnostics[0]]})
+            self.assertNotIn(diagnostics[0]["text"], str(report))
+            self.assertEqual(read_json(report_dir / "targets.json"), {})
+
+            findings = root / "findings.json"
+            write_json(
+                findings,
+                {
+                    "findings": [
+                        {
+                            "agent": "software-engineer",
+                            "repository": public,
+                            "finding": "New tool detected a style issue.",
+                            "evidence_urls": [
+                                artifact_url,
+                                diagnostics[1]["source_url"],
+                                diagnostics[2]["source_url"],
+                            ],
+                        }
+                    ]
+                },
+            )
+            self.assertEqual(
+                findings_by_agent(findings, report)["software-engineer"][0][
+                    "evidence_urls"
+                ],
+                [artifact_url],
+            )

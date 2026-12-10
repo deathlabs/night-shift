@@ -17,6 +17,7 @@ from night_shift import repair
 from night_shift.codex import REQUIRED_AGENTS
 from night_shift.config import SHA, Config
 from night_shift.discovery import discover
+from night_shift.evidence import redact_diagnostics
 from night_shift.github import GitHub, GitHubError, installation_token
 from night_shift.memory import find_trends, load_history, publish_daily
 
@@ -221,8 +222,14 @@ def prior_patch(target: dict, history: list[dict], config: Config) -> bytes | No
     return None
 
 
-def collect(config: Config, directory: Path, mode: str) -> None:
-    """Gather discovery, prior issues, and the repair matrix for this run."""
+def collect(
+    config: Config,
+    directory: Path,
+    mode: str,
+    *,
+    triage_evidence: Path | None = None,
+) -> None:
+    """Collect CI evidence, optionally including diagnostics for read-only triage."""
     repository = environ["GITHUB_REPOSITORY"]
     client = GitHub(environ["GH_TOKEN"])
     window = issue_window(client, repository, environ["GITHUB_RUN_ID"])
@@ -258,6 +265,8 @@ def collect(config: Config, directory: Path, mode: str) -> None:
         environ.get("NIGHT_SHIFT_READ_APP_KEY", ""),
         config.organizations,
         [repository.lower(), *config.exclusions],
+        collect_triage_evidence=triage_evidence is not None,
+        include_private_details=include_private,
     )
     failures = result["failures"]
     visible = (
@@ -288,6 +297,24 @@ def collect(config: Config, directory: Path, mode: str) -> None:
         "errors": diagnostics,
         "trends": find_trends(visible, history),
     }
+    if triage_evidence is not None:
+        visible_runs = {
+            (item["repository"], item["run_id"], item["run_attempt"])
+            for item in visible
+        }
+        evidence = [
+            item
+            for item in result["triage_evidence"]
+            if (item["repository"], item["run_id"], item["run_attempt"]) in visible_runs
+        ]
+        sources: dict[str, set[str]] = {}
+        for item in evidence:
+            sources.setdefault(item["repository"], set()).add(item["source_url"])
+        report["triage_sources"] = {
+            repository: sorted(urls) for repository, urls in sources.items()
+        }
+        write_json(triage_evidence, {"evidence": evidence})
+
     targets, groups = plan_targets(report, config)
     for target_id in groups.values():
         if patch := prior_patch(targets[target_id], history, config):
@@ -465,6 +492,9 @@ def findings_by_agent(path: Path, report: dict) -> dict[str, list[dict]]:
         allowed_urls.setdefault(failure["repository"], set()).update(
             (failure["run_url"], failure["job_url"])
         )
+    for repo, urls in report.get("triage_sources", {}).items():
+        if repo in allowed_urls:
+            allowed_urls[repo].update(urls)
     for item in read_json(path).get("findings", [])[:120]:
         agent = item.get("agent")
         repo = item.get("repository")
@@ -475,7 +505,7 @@ def findings_by_agent(path: Path, report: dict) -> dict[str, list[dict]]:
             or not isinstance(finding, str)
         ):
             continue
-        normalized = " ".join(finding.split())[:700]
+        normalized = " ".join(redact_diagnostics(finding).split())[:700]
         if not normalized:
             continue
         findings.setdefault(agent, []).append(
@@ -485,7 +515,7 @@ def findings_by_agent(path: Path, report: dict) -> dict[str, list[dict]]:
                 "evidence_urls": [
                     url
                     for url in item.get("evidence_urls", [])
-                    if url in allowed_urls[repo]
+                    if isinstance(url, str) and url in allowed_urls[repo]
                 ][:4],
             }
         )

@@ -19,6 +19,7 @@ def main() -> None:
     collect = commands.add_parser("collect")
     collect.add_argument("report", type=Path)
     collect.add_argument("mode", choices=("report", "draft", "dry-run"))
+    collect.add_argument("--triage-evidence", type=Path)
 
     assets = commands.add_parser("assets")
     assets.add_argument("codex_home", type=Path)
@@ -27,6 +28,7 @@ def main() -> None:
     triage = commands.add_parser("triage")
     triage.add_argument("report", type=Path)
     triage.add_argument("prompt", type=Path)
+    triage.add_argument("--triage-evidence", type=Path)
 
     for name in ("checkout", "proposal", "capture", "verify"):
         target = commands.add_parser(name)
@@ -54,7 +56,12 @@ def main() -> None:
     args = parser.parse_args()
     match args.command:
         case "collect":
-            pipeline.collect(load_config(args.config), args.report, args.mode)
+            pipeline.collect(
+                load_config(args.config),
+                args.report,
+                args.mode,
+                triage_evidence=args.triage_evidence,
+            )
         case "assets":
             stage_assets(
                 load_config(args.config).assets, args.codex_home, args.skills_directory
@@ -62,7 +69,10 @@ def main() -> None:
         case "triage":
             report = pipeline.read_json(args.report / "report.json")
             args.prompt.parent.mkdir(parents=True, exist_ok=True)
-            args.prompt.write_text(triage_prompt(report), encoding="utf-8")
+            args.prompt.write_text(
+                triage_prompt(report, evidence_path=args.triage_evidence),
+                encoding="utf-8",
+            )
         case "publish":
             report = pipeline.read_json(args.report / "report.json")
             if report["mode"] != "draft":

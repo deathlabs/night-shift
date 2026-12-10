@@ -45,12 +45,24 @@ jobs:
           NIGHT_SHIFT_READ_APP_ID: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
           NIGHT_SHIFT_READ_APP_KEY: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
           MODE: ${{ inputs.dry_run && 'dry-run' || vars.NIGHT_SHIFT_DRAFTS == 'true' && 'draft' || 'report' }}
-        run: python3 -m night_shift collect .night-shift/report "$MODE"
+        run: >-
+          python3 -m night_shift collect .night-shift/report "$MODE"
+          --triage-evidence .night-shift/triage-evidence/evidence.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         id: evidence
         with:
           name: evidence
           path: .night-shift/report/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+      - name: Upload triage diagnostics
+        if: steps.collect.outputs.has_findings == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: triage-evidence
+          path: .night-shift/triage-evidence/evidence.json
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
@@ -77,13 +89,20 @@ jobs:
         with:
           name: evidence
           path: .night-shift/report
+      - name: Download triage diagnostics
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: triage-evidence
+          path: .night-shift/triage-evidence
       - name: Stage agents and skills
         run: |
           python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
           printf '%s\n' '[agents]' 'max_concurrent_threads_per_session = 8' \
             > "$RUNNER_TEMP/night-shift-codex/config.toml"
       - name: Prepare triage prompt
-        run: python3 -m night_shift triage .night-shift/report .night-shift/triage.md
+        run: >-
+          python3 -m night_shift triage .night-shift/report .night-shift/triage.md
+          --triage-evidence .night-shift/triage-evidence/evidence.json
       - uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}

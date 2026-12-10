@@ -81,6 +81,28 @@ class GitHubTests(unittest.TestCase):
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_generic_evidence_collection_skips_nonpublic_repositories_by_default(
+        self,
+    ) -> None:
+        public = {"full_name": "acme/public", "visibility": "public"}
+        private = {"full_name": "acme/private", "visibility": "private"}
+        client = Mock()
+        client.paginate.return_value = [public, private]
+        with (
+            patch.object(discovery, "installation_token", return_value="token"),
+            patch.object(discovery, "GitHub", return_value=client),
+            patch.object(discovery, "_discover_repository", return_value=[]),
+            patch.object(discovery, "EvidenceCollector") as collector,
+        ):
+            collector.return_value.collect.return_value = []
+            discovery.discover(
+                1, "private-key", ["acme"], [], collect_triage_evidence=True
+            )
+
+        collector.return_value.collect.assert_called_once_with(
+            client, "acme/public", []
+        )
+
     def test_reports_failed_job_with_github_evidence_links(self) -> None:
         repository = {
             "full_name": "acme/service",

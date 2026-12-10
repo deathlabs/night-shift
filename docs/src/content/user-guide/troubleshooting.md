@@ -14,6 +14,7 @@ The run summary and [daily issue](../GLOSSARY.md#daily-issue) show the discovery
 | **Run workflow** is missing    | Confirm you have write access. Ask a maintainer to confirm that Actions is enabled and the workflow is on the default branch. |
 | GitHub authentication fails    | Ask a maintainer to check the App ID, matching PEM, installation account, and permissions. See [Deploying Night Shift](../developer-guide/deploying-night-shift.md). |
 | A repository is missing        | Check the omitted count for private and internal findings. Ask a maintainer to check installation access and `exclude_repositories`. |
+| A failure has little evidence  | Check the source links in the daily issue. For omission reasons, download the `triage-evidence` artifact from the Night Shift run. |
 | OpenAI reports an API error    | Ask a maintainer to check the project API key, billing, model access, and usage limits. See [Deploying Night Shift](../developer-guide/deploying-night-shift.md). |
 | The triage job is skipped      | Read the reason in the run summary. Triage runs when there are findings eligible for reporting. |
 | The report is missing          | Confirm that you ran on the default branch and that the run was outside [dry run](../GLOSSARY.md#dry-run) mode. Ask a maintainer to check whether Issues is enabled and the **Record the daily issue** job succeeded. |
