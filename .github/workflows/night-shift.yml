@@ -78,7 +78,10 @@ jobs:
           name: evidence
           path: .night-shift/report
       - name: Stage agents and skills
-        run: python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+        run: |
+          python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+          printf '%s\n' '[agents]' 'max_concurrent_threads_per_session = 8' \
+            > "$RUNNER_TEMP/night-shift-codex/config.toml"
       - name: Prepare triage prompt
         run: python3 -m night_shift triage .night-shift/report .night-shift/triage.md
       - uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
@@ -88,7 +91,7 @@ jobs:
           codex-home: ${{ runner.temp }}/night-shift-codex
           safety-strategy: drop-sudo
           permission-profile: ':read-only'
-          codex-args: '["--ephemeral","-c","agents.max_concurrent_threads_per_session=8","-c","model_reasoning_effort=high"]'
+          codex-args: '["--ephemeral","-c","model_reasoning_effort=high"]'
           prompt-file: .night-shift/triage.md
           output-schema-file: .github/codex/findings.json
           output-file: ${{ github.workspace }}/.night-shift/findings.json

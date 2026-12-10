@@ -17,6 +17,8 @@ The workflow runs daily at 3:17 a.m. Eastern. GitHub Actions scheduling can be d
 
 The [reader GitHub App](../GLOSSARY.md#reader-github-app) collects Actions results and checks out target revisions. Register it under the `deathlabs` organization.
 
+Registration creates the app. Complete the installation to give it access to repositories in `deathlabs`.
+
 1. Open [Deathlabs GitHub Apps](https://github.com/organizations/deathlabs/settings/apps).
 2. Select **New GitHub App**.
 3. Enter `night-shift-reader` as the app name, or choose another available name.
@@ -38,7 +40,16 @@ The [reader GitHub App](../GLOSSARY.md#reader-github-app) collects Actions resul
 10. Select **All repositories** or choose **Only select repositories** and select each target repository.
 11. Review the permissions and click **Install**.
 
-The installation gives the app access to the repositories you select. [Register a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) · [Manage private keys](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps) · [Install a GitHub App](https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app)
+### Verify the App Installation
+
+1. Open **Settings** for the `deathlabs` organization.
+2. Under **Third-party Access**, select **GitHub Apps**.
+3. Select **Configure** next to the app.
+4. Confirm that **Repository access** includes each target repository.
+
+If the app is absent from the list, complete the **Install App** steps above. If the installation lookup returns HTTP 404, confirm that the App ID and private key identify the app installed in `deathlabs`.
+
+[Register a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) · [Manage private keys](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps) · [Install a GitHub App](https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app) · [Review an installation](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps)
 
 ### GitHub App Registration Settings
 

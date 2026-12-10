@@ -6,6 +6,8 @@ Enable draft publishing after you review the results from [report-only mode](../
 
 Create a separate [writer GitHub App](../GLOSSARY.md#writer-github-app) with its own private key.
 
+Registration creates the app. Complete the installation to give it access to the approved repositories in `deathlabs`.
+
 1. Open [Deathlabs GitHub Apps](https://github.com/organizations/deathlabs/settings/apps).
 2. Select **New GitHub App**.
 3. Enter `night-shift-writer` as the app name, or choose another available name.
@@ -24,6 +26,8 @@ Create a separate [writer GitHub App](../GLOSSARY.md#writer-github-app) with its
 9. Select **Install App**, then click **Install** next to `deathlabs`.
 10. Select **Only select repositories** and choose each approved pilot repository.
 11. Review the permissions and click **Install**.
+
+Confirm the writer can access each approved repository using the [installation verification steps](deploying-night-shift.md#verify-the-app-installation).
 
 The publisher requests a short-lived installation token scoped to one target repository. The [reader GitHub App](../GLOSSARY.md#reader-github-app) supplies read access for the verification job's checkout.
 
