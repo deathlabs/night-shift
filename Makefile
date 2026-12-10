@@ -3,6 +3,7 @@
 # ---------------------------------------------------------
 
 .DEFAULT_GOAL := check
+DEV_ADDR ?= localhost:8001
 
 # ---------------------------------------------------------
 # Check, test, and format the Night Shift source.
@@ -23,3 +24,14 @@ test:
 .SILENT: format
 format:
 	ruff format night_shift tests
+
+# ---------------------------------------------------------
+# Build and serve the docs locally.
+# ---------------------------------------------------------
+
+.PHONY: docs
+.SILENT: docs
+docs:
+	cd docs/src && \
+		uv run --locked zensical build --strict && \
+		exec uv run --locked zensical serve --dev-addr "$(DEV_ADDR)"
