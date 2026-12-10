@@ -1,0 +1,273 @@
+name: Night Shift
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview issue updates and draft PRs
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: night-shift
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect CI evidence
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+    outputs:
+      mode: ${{ steps.collect.outputs.mode }}
+      has_findings: ${{ steps.collect.outputs.has_findings }}
+      has_targets: ${{ steps.collect.outputs.has_targets }}
+      proposal_matrix: ${{ steps.collect.outputs.proposal_matrix }}
+      verify_matrix: ${{ steps.collect.outputs.verify_matrix }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Collect evidence and plan repairs
+        id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHT_SHIFT_READ_APP_ID: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
+          NIGHT_SHIFT_READ_APP_KEY: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
+          MODE: ${{ inputs.dry_run && 'dry-run' || vars.NIGHT_SHIFT_DRAFTS == 'true' && 'draft' || 'report' }}
+        run: python3 -m night_shift collect .night-shift/report "$MODE"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: evidence
+          path: .night-shift/report/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  triage:
+    name: Collect subagent findings
+    needs: collect
+    if: needs.collect.outputs.has_findings == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: evidence
+          path: .night-shift/report
+      - name: Stage agents and skills
+        run: python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+      - name: Prepare triage prompt
+        run: python3 -m night_shift triage .night-shift/report .night-shift/triage.md
+      - uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          codex-version: '0.175.0'
+          codex-home: ${{ runner.temp }}/night-shift-codex
+          safety-strategy: drop-sudo
+          permission-profile: ':read-only'
+          codex-args: '["--ephemeral","-c","agents.max_concurrent_threads_per_session=8","-c","model_reasoning_effort=high"]'
+          prompt-file: .night-shift/triage.md
+          output-schema-file: .github/codex/findings.json
+          output-file: ${{ github.workspace }}/.night-shift/findings.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: findings
+          path: .night-shift/findings.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  propose:
+    name: Propose a patch
+    needs: collect
+    if: needs.collect.outputs.has_targets == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.collect.outputs.proposal_matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: evidence
+          path: .night-shift/report
+      - name: Fetch the target revision
+        env:
+          NIGHT_SHIFT_READ_APP_ID: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
+          NIGHT_SHIFT_READ_APP_KEY: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
+        run: python3 -m night_shift checkout .night-shift/report "$TARGET" .night-shift/source
+      - name: Look up a reusable patch
+        id: proposal
+        run: python3 -m night_shift proposal .night-shift/report "$TARGET" .night-shift/source .night-shift/repair.md
+      - name: Stage agents and skills
+        if: steps.proposal.outputs.needs_codex == 'true'
+        run: python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+      - if: steps.proposal.outputs.needs_codex == 'true'
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          codex-version: '0.175.0'
+          codex-home: ${{ runner.temp }}/night-shift-codex
+          safety-strategy: drop-sudo
+          permission-profile: ':workspace'
+          codex-args: '["--ephemeral","-c","model_reasoning_effort=high"]'
+          working-directory: ${{ github.workspace }}/.night-shift/source
+          prompt-file: .night-shift/repair.md
+          output-schema-file: .github/codex/repair.json
+          output-file: ${{ github.workspace }}/.night-shift/patch/patch-${{ matrix.id }}/findings.json
+      - name: Collect the proposed patch
+        run: python3 -m night_shift capture .night-shift/report "$TARGET" .night-shift/source ".night-shift/patch/patch-$TARGET"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: patch-${{ matrix.id }}
+          path: .night-shift/patch/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 2
+
+  verify:
+    name: Verify a repository patch
+    needs: [collect, propose]
+    if: ${{ !cancelled() && needs.collect.outputs.has_targets == 'true' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.collect.outputs.verify_matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: evidence
+          path: .night-shift/report
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: patch-*
+          path: .night-shift/patches
+          merge-multiple: true
+      - name: Install the formatter and linter
+        run: pipx install ruff==0.16.2
+      - name: Fetch the target revision
+        env:
+          NIGHT_SHIFT_READ_APP_ID: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
+          NIGHT_SHIFT_READ_APP_KEY: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
+        run: python3 -m night_shift checkout .night-shift/report "$TARGET" .night-shift/source
+      - name: Check before and after applying the patch
+        run: python3 -m night_shift verify .night-shift/report "$TARGET" .night-shift/source .night-shift/patches ".night-shift/verified/verified-$TARGET"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: verified-${{ matrix.id }}
+          path: .night-shift/verified/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  publish:
+    name: Open verified draft PRs
+    needs: [collect, verify]
+    if: ${{ !cancelled() && needs.collect.outputs.mode == 'draft' && needs.collect.outputs.has_targets == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: evidence
+          path: .night-shift/report
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: verified-*
+          path: .night-shift/verified
+          merge-multiple: true
+      - name: Publish verified patches
+        env:
+          NIGHT_SHIFT_WRITE_APP_ID: ${{ vars.NIGHT_SHIFT_WRITE_APP_ID }}
+          NIGHT_SHIFT_WRITE_APP_KEY: ${{ secrets.NIGHT_SHIFT_WRITE_APP_KEY }}
+        run: python3 -m night_shift publish .night-shift/report .night-shift/verified .night-shift/published.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: published
+          path: .night-shift/published.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+
+  finish:
+    name: Record the daily issue
+    needs: [collect, triage, verify, publish]
+    if: ${{ !cancelled() && needs.collect.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: evidence
+          path: .night-shift/report
+      - if: needs.triage.result == 'success'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: findings
+          path: .night-shift/findings
+      - if: needs.collect.outputs.has_targets == 'true'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: verified-*
+          path: .night-shift/verified
+          merge-multiple: true
+      - if: needs.publish.result == 'success'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: published
+          path: .night-shift/published
+      - name: Summarize and record the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -m night_shift finish .night-shift/report
+          .night-shift/findings/findings.json .night-shift/verified
+          .night-shift/published/published.json

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent", "repository", "finding", "evidence_urls"],
+        "properties": {
+          "agent": {"type": "string"},
+          "repository": {"type": "string"},
+          "finding": {"type": "string"},
+          "evidence_urls": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
