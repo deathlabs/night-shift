@@ -249,6 +249,10 @@ def _daily_body(window: str, report: dict[str, Any]) -> str:
         f"<!-- night-shift:data:{encoded} -->",
         f"## Night Shift report for {window}",
         "",
+    ]
+    if status := report.get("discovery_status"):
+        lines.append(f"Discovery status: {_markdown_text(status)}")
+    lines += [
         f"Repositories checked: {_markdown_text(report.get('repositories_checked', 0))}",
         f"Private findings omitted: {_markdown_text(report.get('private_failures', 0))}",
         "",

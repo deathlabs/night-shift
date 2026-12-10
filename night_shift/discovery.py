@@ -46,7 +46,19 @@ def discover(
     excluded_repositories: list[str],
 ) -> dict[str, Any]:
     """Discover recent trusted failures and return safe, bounded evidence."""
-    result: dict[str, Any] = {"repositories_checked": 0, "failures": [], "errors": []}
+    result: dict[str, Any] = {
+        "repositories_checked": 0,
+        "failures": [],
+        "errors": [],
+        "warnings": [],
+    }
+    if not app_id or not private_key:
+        result["errors"].append(
+            "Reader GitHub App credentials are missing. Set NIGHT_SHIFT_READ_APP_ID "
+            "and NIGHT_SHIFT_READ_APP_KEY in the Night Shift repository."
+        )
+        return result
+
     excluded = set(excluded_repositories)
     for organization in organizations:
         try:
@@ -56,7 +68,12 @@ def discover(
                 organization,
                 permissions={"actions": "read", "checks": "read", "metadata": "read"},
             )
-            client = GitHub(token)
+        except GitHubError as exc:
+            result["errors"].append(f"Reader GitHub App. {exc}")
+            continue
+
+        client = GitHub(token)
+        try:
             repositories = list(
                 client.paginate(
                     "/installation/repositories",
@@ -66,9 +83,10 @@ def discover(
             )
         except GitHubError as exc:
             result["errors"].append(
-                _error_text(organization, "installation repositories", exc)
+                _error_text("Reader GitHub App repository listing", exc)
+                + " Check the installation's repository access."
             )
-            continue
+            repositories = []
 
         for repository in repositories:
             full_name = (
@@ -80,15 +98,18 @@ def discover(
                 continue
             if full_name.split("/", 1)[0].casefold() != organization.casefold():
                 continue
-            result["repositories_checked"] += 1
             try:
                 result["failures"].extend(_discover_repository(client, repository))
             except GitHubError as exc:
-                result["errors"].append(_error_text(full_name, "CI discovery", exc))
+                result["errors"].append(_error_text("Repository CI scan", exc))
+            else:
+                result["repositories_checked"] += 1
         try:
             client.revoke()
         except GitHubError as exc:
-            result["errors"].append(_error_text(organization, "token revocation", exc))
+            result["warnings"].append(
+                _error_text("Reader GitHub App token revocation", exc)
+            )
     return result
 
 
@@ -516,6 +537,6 @@ def _excluded(full_name: str, excluded: set[str]) -> bool:
     )
 
 
-def _error_text(subject: str, operation: str, error: GitHubError) -> str:
-    status = f" HTTP {error.status}" if error.status is not None else ""
-    return f"{subject}: {operation} failed{status}"
+def _error_text(operation: str, error: GitHubError) -> str:
+    status = f" (HTTP {error.status})" if error.status is not None else ""
+    return f"{operation} failed{status}."

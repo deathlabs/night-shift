@@ -70,14 +70,26 @@ def repository_token(repository: str, *, write: bool = False) -> Iterator[str]:
     """Mint a short-lived installation token for one target repository."""
     owner, name = repository.split("/", 1)
     kind = "WRITE" if write else "READ"
+    app_id_name = f"NIGHT_SHIFT_{kind}_APP_ID"
+    app_key_name = f"NIGHT_SHIFT_{kind}_APP_KEY"
+    app_id = environ.get(app_id_name)
+    app_key = environ.get(app_key_name)
+    if not app_id:
+        raise GitHubError(
+            f"Missing {app_id_name}. Configure the numeric GitHub App ID."
+        )
+    if not app_key:
+        raise GitHubError(
+            f"Missing {app_key_name}. Configure the complete GitHub App PEM private key."
+        )
     permissions = (
         {"contents": "write", "pull_requests": "write"}
         if write
         else {"contents": "read", "pull_requests": "read", "actions": "read"}
     )
     token = installation_token(
-        environ[f"NIGHT_SHIFT_{kind}_APP_ID"],
-        environ[f"NIGHT_SHIFT_{kind}_APP_KEY"],
+        app_id,
+        app_key,
         owner,
         repositories=[name],
         permissions=permissions,
@@ -242,8 +254,8 @@ def collect(config: Config, directory: Path, mode: str) -> None:
                 if item["repository"] in public_repositories
             ]
     result = discover(
-        environ["NIGHT_SHIFT_READ_APP_ID"],
-        environ["NIGHT_SHIFT_READ_APP_KEY"],
+        environ.get("NIGHT_SHIFT_READ_APP_ID", ""),
+        environ.get("NIGHT_SHIFT_READ_APP_KEY", ""),
         config.organizations,
         [repository.lower(), *config.exclusions],
     )
@@ -254,17 +266,26 @@ def collect(config: Config, directory: Path, mode: str) -> None:
         else [failure for failure in failures if failure["visibility"] == "public"]
     )
     errors = result["errors"]
+    repositories_checked = result["repositories_checked"]
+    if not repositories_checked:
+        discovery_status = "Discovery failed" if errors else "No eligible repositories"
+    else:
+        discovery_status = "Partial coverage" if errors else "Complete"
+    if discovery_status == "No eligible repositories":
+        errors = [
+            "Check the reader GitHub App's repository access and Night Shift exclusions."
+        ]
+    diagnostics = [*errors, *result["warnings"]]
+    for diagnostic in diagnostics:
+        print(diagnostic)
     report = {
         "window": window,
         "mode": mode,
-        "repositories_checked": result["repositories_checked"],
+        "repositories_checked": repositories_checked,
+        "discovery_status": discovery_status,
         "failures": visible,
         "private_failures": len(failures) - len(visible),
-        "errors": errors
-        if include_private or not errors
-        else [
-            f"Discovery could not complete {len(errors)} repository or organization checks."
-        ],
+        "errors": diagnostics,
         "trends": find_trends(visible, history),
     }
     targets, groups = plan_targets(report, config)
@@ -419,8 +440,10 @@ def publish_verified(targets: dict, verified: Path, result_path: Path) -> None:
                             token,
                         )
                     result = repair_record(target, published)
+            except GitHubError as exc:
+                print(f"Writer GitHub App could not open a draft pull request. {exc}")
+                result = repair_record(target, {"status": "publication-failed"})
             except (
-                GitHubError,
                 KeyError,
                 OSError,
                 subprocess.SubprocessError,
@@ -495,15 +518,32 @@ def finish(report_dir: Path, findings: Path, verified: Path, published: Path) ->
                     "evidence_urls": [target["failure"]["run_url"]],
                 }
             )
+    discovery_status = report.get("discovery_status")
     lines = [
         f"## Night Shift {report['window']}",
         "",
-        f"Repositories checked: {report['repositories_checked']}",
-        f"Reported failures: {len(report['failures'])}",
-        f"Private findings omitted: {report['private_failures']}",
-        f"Cross-repository trends: {len(report['trends'])}",
-        f"Repair candidates: {len(report['repairs'])}",
     ]
+    if discovery_status:
+        lines.append(f"Discovery status: {discovery_status}")
+    lines.extend(
+        [
+            f"Repositories checked: {report['repositories_checked']}",
+            f"Reported failures: {len(report['failures'])}",
+            f"Private findings omitted: {report['private_failures']}",
+            f"Cross-repository trends: {len(report['trends'])}",
+            f"Repair candidates: {len(report['repairs'])}",
+        ]
+    )
+    if not report["failures"]:
+        if discovery_status == "Discovery failed":
+            triage_reason = "discovery could not scan any repositories"
+        elif discovery_status == "No eligible repositories":
+            triage_reason = "the reader app had no eligible repositories to scan"
+        elif report["private_failures"]:
+            triage_reason = "all findings were private and omitted"
+        else:
+            triage_reason = "collection returned no reportable findings"
+        lines.append(f"Subagent triage skipped because {triage_reason}.")
     for error in report["errors"]:
         lines.append(f"- {error}")
     if report["mode"] != "dry-run":
@@ -527,3 +567,5 @@ def finish(report_dir: Path, findings: Path, verified: Path, published: Path) ->
     if (summary := getenv("GITHUB_STEP_SUMMARY")) is not None:
         Path(summary).write_text(content, encoding="utf-8")
     print(content, end="")
+    if discovery_status == "Discovery failed":
+        raise SystemExit("Discovery failed before completing any repository scans.")

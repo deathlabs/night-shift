@@ -221,22 +221,49 @@ def installation_token(
     permissions: Mapping[str, str] | None = None,
 ) -> str:
     """Create an installation token scoped to one organization's installation."""
-    jwt = _app_jwt(str(app_id), private_key)
+    try:
+        jwt = _app_jwt(str(app_id), private_key)
+    except (GitHubError, ValueError) as exc:
+        raise GitHubError(
+            f"GitHub App credential validation failed. {exc}. "
+            "Check the numeric App ID and complete PEM private key."
+        ) from exc
     app_client = GitHub(jwt)
-    installation = app_client.request("GET", f"/orgs/{owner}/installation")
+    try:
+        installation = app_client.request("GET", f"/orgs/{owner}/installation")
+    except GitHubError as exc:
+        raise GitHubError(
+            f"GitHub App installation lookup failed. {exc}. "
+            "Check the App ID, matching private key, and organization installation.",
+            exc.status,
+        ) from exc
     if not isinstance(installation, dict) or not installation.get("id"):
-        raise GitHubError(f"No GitHub App installation found for {owner}")
+        raise GitHubError(
+            "GitHub App installation lookup returned no installation ID. "
+            "Check that the app is installed on the organization."
+        )
 
     payload: dict[str, Any] = {}
     if repositories is not None:
         payload["repositories"] = repositories
     if permissions is not None:
         payload["permissions"] = dict(permissions)
-    response = app_client.request(
-        "POST", f"/app/installations/{installation['id']}/access_tokens", payload
-    )
-    if not isinstance(response, dict) or not isinstance(response.get("token"), str):
-        raise GitHubError("GitHub did not return an installation token")
+    try:
+        response = app_client.request(
+            "POST", f"/app/installations/{installation['id']}/access_tokens", payload
+        )
+    except GitHubError as exc:
+        raise GitHubError(
+            f"GitHub App installation token creation failed. {exc}. "
+            "Check the installation's approved permissions and repository access.",
+            exc.status,
+        ) from exc
+    if (
+        not isinstance(response, dict)
+        or not isinstance(response.get("token"), str)
+        or not response["token"]
+    ):
+        raise GitHubError("GitHub App installation token creation returned no token.")
     return response["token"]
 
 

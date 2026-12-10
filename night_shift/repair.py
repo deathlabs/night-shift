@@ -663,7 +663,9 @@ def publish(
         return _pull_request_result("created", pull_request, branch, fingerprint)
     except RepairError as exc:
         return {"status": "invalid", "reason": str(exc)}
-    except GitHubError:
+    except GitHubError as exc:
+        status = f" (HTTP {exc.status})" if exc.status is not None else ""
+        print(f"Draft publishing GitHub API request failed{status}.")
         return {"status": "error", "reason": "GitHub API request failed"}
     except (OSError, subprocess.SubprocessError):
         return {"status": "error", "reason": "repair publication failed"}

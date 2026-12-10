@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from night_shift import discovery
-from night_shift.github import GitHub, GitHubError
+from night_shift.github import GitHub, GitHubError, installation_token
 
 
 class GitHubTests(unittest.TestCase):
@@ -56,6 +56,28 @@ class GitHubTests(unittest.TestCase):
             '<https://example.com/steal>; rel="next"',
             "https://api.github.com/repos/x/y",
         )
+
+    def test_installation_error_identifies_the_failed_operation(self) -> None:
+        cases = (
+            ([], "installation lookup"),
+            ([{"id": 7}], "installation token creation"),
+        )
+        for responses, operation in cases:
+            with (
+                self.subTest(operation=operation),
+                patch("night_shift.github._app_jwt", return_value="token"),
+                patch.object(
+                    GitHub,
+                    "request",
+                    side_effect=[
+                        *responses,
+                        GitHubError("GitHub API returned HTTP 403", 403),
+                    ],
+                ),
+                self.assertRaisesRegex(GitHubError, f"{operation} failed") as raised,
+            ):
+                installation_token(123, "private-key", "acme")
+            self.assertEqual(raised.exception.status, 403)
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -180,6 +202,31 @@ class DiscoveryTests(unittest.TestCase):
         )
         lint_evidence = ["annotation:python-lint:F401"]
         self.assertTrue(discovery._signature(lint_evidence))
+
+    def test_missing_reader_credentials_are_reported_without_accessing_github(
+        self,
+    ) -> None:
+        with patch.object(discovery, "installation_token") as installation_token:
+            result = discovery.discover("", "", ["acme"], [])
+        installation_token.assert_not_called()
+        self.assertEqual(result["repositories_checked"], 0)
+        self.assertIn("NIGHT_SHIFT_READ_APP_ID", result["errors"][0])
+
+    def test_repository_listing_error_revokes_token_and_omits_private_details(
+        self,
+    ) -> None:
+        with (
+            patch.object(discovery, "installation_token", return_value="token"),
+            patch.object(discovery, "GitHub") as github,
+        ):
+            github.return_value.paginate.side_effect = discovery.GitHubError(
+                "acme/private-project", 403
+            )
+            result = discovery.discover(1, "private-key", ["acme"], [])
+        github.return_value.revoke.assert_called_once()
+        self.assertEqual(result["repositories_checked"], 0)
+        self.assertIn("repository listing failed (HTTP 403)", result["errors"][0])
+        self.assertNotIn("private-project", result["errors"][0])
 
     def test_successful_latest_run_prevents_reporting_older_failure(self) -> None:
         now = datetime.now(UTC)

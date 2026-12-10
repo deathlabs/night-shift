@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 # Local imports.
 from night_shift.config import Config
 from night_shift.pipeline import (
+    collect,
     finish,
     issue_window,
     plan_targets,
@@ -165,3 +166,60 @@ class PipelineTests(unittest.TestCase):
                 )
             publish.assert_not_called()
             self.assertIn("Planned updates", summary.read_text(encoding="utf-8"))
+
+    def test_discovery_status_controls_the_run_result(self) -> None:
+        cases = (
+            (0, ["Reader GitHub App installation lookup failed."], "Discovery failed"),
+            (2, ["Repository CI scan failed (HTTP 403)."], "Partial coverage"),
+            (0, [], "No eligible repositories"),
+            (2, [], "Complete"),
+        )
+        for count, errors, status in cases:
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as scratch:
+                directory = Path(scratch)
+                summary = directory / "summary.md"
+                environment = {
+                    "GH_TOKEN": "token",
+                    "GITHUB_REPOSITORY": "deathlabs/night-shift",
+                    "GITHUB_RUN_ID": "1",
+                    "GITHUB_STEP_SUMMARY": str(summary),
+                }
+                discovery = {
+                    "repositories_checked": count,
+                    "failures": [],
+                    "errors": errors,
+                    "warnings": [],
+                }
+                with (
+                    patch.dict("os.environ", environment),
+                    patch(
+                        "night_shift.pipeline.issue_window", return_value="2026-12-10"
+                    ),
+                    patch("night_shift.pipeline.load_history", return_value=[]),
+                    patch("night_shift.pipeline.discover", return_value=discovery),
+                    patch(
+                        "night_shift.pipeline.publish_daily", return_value="issue"
+                    ) as publish,
+                    patch("builtins.print"),
+                ):
+                    collect(self.config, directory, "report")
+                    outcome = (
+                        self.assertRaisesRegex(SystemExit, "Discovery failed")
+                        if status == "Discovery failed"
+                        else nullcontext()
+                    )
+                    with outcome:
+                        finish(
+                            directory,
+                            directory / "findings.json",
+                            directory / "verified",
+                            directory / "published.json",
+                        )
+
+                publish.assert_called_once()
+                self.assertEqual(publish.call_args.args[3]["discovery_status"], status)
+                content = summary.read_text(encoding="utf-8")
+                self.assertIn(f"Discovery status: {status}", content)
+                self.assertIn("Subagent triage skipped", content)
+                for error in errors:
+                    self.assertIn(error, content)
