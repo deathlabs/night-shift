@@ -35,7 +35,9 @@ Night Shift collects readable UTF-8 output regardless of the tool or artifact na
 
 The workflow uploads excerpts in a short-lived `triage-evidence` artifact for read-only triage. The [daily issue](../GLOSSARY.md#daily-issue) records summaries and source links. Night Shift uses structured diagnostic identifiers for [failure signatures](../GLOSSARY.md#failure-signature).
 
-If the report contains findings, Codex delegates triage to the named [subagents](../GLOSSARY.md#subagent). Night Shift stages agent definitions and skills from pinned commits in the [agents](https://github.com/cyberphor/agents) and [skills](https://github.com/cyberphor/skills) repositories. The triage job uses read-only workspace permissions and receives the evidence artifact.
+If the report contains findings, Codex delegates triage to the named [subagents](../GLOSSARY.md#subagent). The triage job uses read-only workspace permissions and receives the evidence artifact.
+
+The triage and patch proposal jobs install agent definitions and skills from pinned commits. The setup step writes `~/.codex/AGENTS.md` from the global instructions in the agents README. [Agents repository](https://github.com/cyberphor/agents) · [Skills repository](https://github.com/cyberphor/skills)
 
 By default, private and internal findings contribute only to counts. Night Shift collects detailed private evidence when `include_private_details` is enabled in a private reporting repository. Verify who can read the workflow artifacts and daily issues before enabling this setting. See [Configuration Reference](configuration-reference.md).
 
@@ -45,7 +47,7 @@ A [dry run](../GLOSSARY.md#dry-run) or draft-mode run can propose lint or format
 
 The verification job checks out the recorded failing commit with repository-scoped read access. At least one approved check must fail on that commit, and all approved checks must pass after the patch. Night Shift performs these checks for each target repository.
 
-In draft mode, a separate publishing job uses the [writer GitHub App](../GLOSSARY.md#writer-github-app). It checks that the failing commit is still the default-branch tip and looks for an existing repair pull request. If verification passed and the publisher can proceed, it opens a [draft pull request](../GLOSSARY.md#draft-pull-request) for maintainer review.
+In draft mode, the final job uses the [writer GitHub App](../GLOSSARY.md#writer-github-app) to publish verified patches. It checks that the failing commit is still the default-branch tip and looks for an existing repair pull request. If the checks pass, it opens a [draft pull request](../GLOSSARY.md#draft-pull-request) for maintainer review. The same job uses the publication results to write the report.
 
 In [report-only mode](../GLOSSARY.md#report-only-mode), the workflow records the report and skips repair planning. See [Configuring Draft Pull Requests](configuring-draft-pull-requests.md) to set up the optional pilot.
 

@@ -2,6 +2,7 @@
 
 # Standard library imports.
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -38,6 +39,16 @@ def stage_assets(refs: dict[str, str], codex_home: Path, skills_dir: Path) -> No
                 timeout=30,
             )
             if name == "agents":
+                readme = (checkout / "README.md").read_text(encoding="utf-8")
+                instructions = re.search(
+                    r"(?m)^.*`~/\.codex/AGENTS\.md`[^\n]*\n\n?```\n([\s\S]+?)^```$",
+                    readme,
+                )
+                if instructions is None or not instructions[1].strip():
+                    raise ValueError(
+                        "Missing global AGENTS.md example in agents README"
+                    )
+                (codex_home / "AGENTS.md").write_text(instructions[1], encoding="utf-8")
                 for definition in checkout.glob("*.toml"):
                     shutil.copyfile(definition, destination / definition.name)
             else:

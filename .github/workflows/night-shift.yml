@@ -96,9 +96,9 @@ jobs:
           path: .night-shift/triage-evidence
       - name: Stage agents and skills
         run: |
-          python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+          python3 -m night_shift assets "$HOME/.codex" "$HOME/.agents/skills"
           printf '%s\n' '[agents]' 'max_concurrent_threads_per_session = 8' \
-            > "$RUNNER_TEMP/night-shift-codex/config.toml"
+            > "$HOME/.codex/config.toml"
       - name: Prepare triage prompt
         run: >-
           python3 -m night_shift triage .night-shift/report .night-shift/triage.md
@@ -107,7 +107,7 @@ jobs:
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           codex-version: '0.175.0'
-          codex-home: ${{ runner.temp }}/night-shift-codex
+          codex-home: ~/.codex
           safety-strategy: drop-sudo
           permission-profile: ':read-only'
           codex-args: '["--ephemeral","-c","model_reasoning_effort=high"]'
@@ -155,13 +155,13 @@ jobs:
         run: python3 -m night_shift proposal .night-shift/report "$TARGET" .night-shift/source .night-shift/repair.md
       - name: Stage agents and skills
         if: steps.proposal.outputs.needs_codex == 'true'
-        run: python3 -m night_shift assets "$RUNNER_TEMP/night-shift-codex" "$HOME/.agents/skills"
+        run: python3 -m night_shift assets "$HOME/.codex" "$HOME/.agents/skills"
       - if: steps.proposal.outputs.needs_codex == 'true'
         uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           codex-version: '0.175.0'
-          codex-home: ${{ runner.temp }}/night-shift-codex
+          codex-home: ~/.codex
           safety-strategy: drop-sudo
           permission-profile: ':workspace'
           codex-args: '["--ephemeral","-c","model_reasoning_effort=high"]'
@@ -225,47 +225,12 @@ jobs:
           overwrite: true
           retention-days: 2
 
-  publish:
-    name: Open verified draft PRs
-    needs: [collect, verify]
-    if: ${{ !cancelled() && needs.collect.outputs.mode == 'draft' && needs.collect.outputs.has_targets == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: evidence
-          path: .night-shift/report
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          pattern: verified-*
-          path: .night-shift/verified
-          merge-multiple: true
-      - name: Publish verified patches
-        env:
-          NIGHT_SHIFT_WRITE_APP_ID: ${{ vars.NIGHT_SHIFT_WRITE_APP_ID }}
-          NIGHT_SHIFT_WRITE_APP_KEY: ${{ secrets.NIGHT_SHIFT_WRITE_APP_KEY }}
-        run: python3 -m night_shift publish .night-shift/report .night-shift/verified .night-shift/published.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: published
-          path: .night-shift/published.json
-          include-hidden-files: true
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 2
-
   finish:
-    name: Record the daily issue
-    needs: [collect, triage, verify, publish]
+    name: Publish draft PRs and record the daily issue
+    needs: [collect, triage, verify]
     if: ${{ !cancelled() && needs.collect.outputs.evidence_artifact != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       issues: write
@@ -274,29 +239,33 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        id: evidence
         with:
           name: evidence
           path: .night-shift/report
-      - if: needs.triage.result == 'success'
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: findings
-          path: .night-shift/findings
       - if: needs.collect.outputs.has_targets == 'true'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: verified-*
           path: .night-shift/verified
           merge-multiple: true
-      - if: needs.publish.result == 'success'
+      - name: Publish verified patches
+        if: needs.collect.outputs.mode == 'draft' && needs.collect.outputs.has_targets == 'true'
+        timeout-minutes: 15
+        env:
+          NIGHT_SHIFT_WRITE_APP_ID: ${{ vars.NIGHT_SHIFT_WRITE_APP_ID }}
+          NIGHT_SHIFT_WRITE_APP_KEY: ${{ secrets.NIGHT_SHIFT_WRITE_APP_KEY }}
+        run: python3 -m night_shift publish .night-shift/report .night-shift/verified .night-shift/published.json
+      - if: ${{ !cancelled() && steps.evidence.outcome == 'success' && needs.triage.result == 'success' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: published
-          path: .night-shift/published
+          name: findings
+          path: .night-shift/findings
       - name: Summarize and record the run
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           python3 -m night_shift finish .night-shift/report
           .night-shift/findings/findings.json .night-shift/verified
-          .night-shift/published/published.json
+          .night-shift/published.json
