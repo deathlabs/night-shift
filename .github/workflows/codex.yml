@@ -22,5 +22,6 @@ jobs:
       - uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          codex-version: '0.175.0'
           prompt: ${{ inputs.prompt }}
           permission-profile: ':read-only'
