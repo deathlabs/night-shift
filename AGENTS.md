@@ -1,4 +1,0 @@
-* Use the [glossary](docs/src/content/GLOSSARY.md), [workflow guide](docs/src/content/developer-guide/workflow.md), and [configuration reference](docs/src/content/developer-guide/configuration-reference.md) to understand the terms and behavior of Night Shift. If they disagree, the glossary takes precedence, followed by the configuration reference, then the workflow guide. Report disagreements.
-* When creating or editing Markdown files, link the first mention of each term defined in the [glossary](docs/src/content/GLOSSARY.md) to its entry. Do not add links to headers.
-* Keep the README and Zensical guides aligned with the current workflow, configuration, and source code. Explain user tasks in the User Guide and repository maintenance tasks in the Developer Guide.
-* Run `make check` and `make test` after source changes. Run `uv run --locked zensical build --strict` from `docs/src` after documentation changes.

@@ -1,9 +1,0 @@
-{
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["agent", "finding"],
-  "properties": {
-    "agent": {"type": "string"},
-    "finding": {"type": "string"}
-  }
-}
