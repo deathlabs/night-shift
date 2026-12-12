@@ -1,6 +1,6 @@
 # Workflow
 
-Night Shift runs on a schedule or by manual dispatch. GitHub Actions starts the collection, triage, repair, and reporting jobs. See the [workflow definition](https://github.com/deathlabs/night-shift/blob/main/.github/workflows/night-shift.yml) for dependencies, timeouts, and job permissions.
+Night Shift runs on a schedule or by manual dispatch. Scheduled runs and manual runs with preview off must run from the Night Shift repository's default branch. A manual [dry run](../GLOSSARY.md#dry-run) can use any branch in the Night Shift repository. GitHub Actions starts the collection, triage, repair, and reporting jobs. Collection still checks CI runs on each target repository's default branch. See the [workflow definition](https://github.com/deathlabs/night-shift/blob/main/.github/workflows/night-shift.yml) for dependencies, timeouts, and job permissions.
 
 ```mermaid
 flowchart TD

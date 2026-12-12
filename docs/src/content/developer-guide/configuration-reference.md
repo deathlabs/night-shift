@@ -23,7 +23,7 @@ The workflow uses the repository `GITHUB_TOKEN` for run metadata, issue history,
 | [Report-only mode](../GLOSSARY.md#report-only-mode) | A scheduled run or a manual run with `dry_run=false`. Draft mode is off. | Records the [daily issue](../GLOSSARY.md#daily-issue) and findings comments. |
 | Draft | A scheduled run or a manual run with `dry_run=false`. `NIGHT_SHIFT_DRAFTS` is set to `true`. | Records the daily issue and findings comments. It checks eligible patches and can publish verified [draft pull requests](../GLOSSARY.md#draft-pull-request). |
 
-Manual runs default to `dry_run=true`. All modes require the default branch.
+Manual runs default to `dry_run=true`. A manual dry run can use any branch in the Night Shift repository. Scheduled runs and manual runs with `dry_run=false` must use the Night Shift repository's default branch.
 
 ## `night-shift.json`
 
