@@ -23,5 +23,6 @@ jobs:
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           codex-version: '0.175.0'
+          codex-args: '["--ephemeral","-c","model_reasoning_effort=high"]'
           prompt: ${{ inputs.prompt }}
           permission-profile: ':read-only'
