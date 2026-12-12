@@ -20,7 +20,9 @@ concurrency:
 jobs:
   collect:
     name: Collect CI evidence
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.dry_run)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
@@ -264,7 +266,7 @@ jobs:
       - name: Summarize and record the run
         if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ needs.collect.outputs.mode != 'dry-run' && github.token || '' }}
         run: >-
           python3 -m night_shift finish .night-shift/report
           .night-shift/findings/findings.json .night-shift/verified

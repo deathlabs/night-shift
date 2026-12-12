@@ -11,7 +11,7 @@ Night Shift reads Actions results in configured repositories. It uses Codex to r
 * An OpenAI API organization has active billing or credits. You have access to create a project and service account.
 * The Night Shift workflow is on the repository's default branch.
 
-The workflow runs daily at 3:17 a.m. Eastern. GitHub Actions scheduling can be delayed. The workflow only collects evidence when the run uses the default branch.
+The workflow runs daily at 3:17 a.m. Eastern from the Night Shift repository's default branch. GitHub Actions scheduling can be delayed. Scheduled runs and manual runs with preview off must use that branch. Manual [dry runs](../GLOSSARY.md#dry-run) can use any branch in the Night Shift repository.
 
 ## Create the Reader GitHub App
 
@@ -111,14 +111,14 @@ The workflow sets `GITHUB_TOKEN` permissions per job. The finish job uses `issue
 
 ## Run a Manual Dry Run
 
-A [dry run](../GLOSSARY.md#dry-run) previews issue, comment, and [draft pull request](../GLOSSARY.md#draft-pull-request) updates. It can invoke Codex for eligible findings or repair candidates and incur API charges.
+A dry run previews issue, comment, and [draft pull request](../GLOSSARY.md#draft-pull-request) updates. It can invoke Codex for eligible findings or repair candidates and incur API charges.
 
 1. Open **Actions > Night Shift** in the repository.
-2. Select **Run workflow** on the default branch.
+2. Select **Run workflow** and choose any branch in the Night Shift repository.
 3. Keep **Preview issue updates and draft PRs** checked.
 4. Start the workflow and review its summary, logs, and artifacts.
 
-After review, clear the preview option and run again to confirm Night Shift creates or updates the issue for the run's UTC date. Scheduled runs use report-only mode when `NIGHT_SHIFT_DRAFTS` is unset or `false`.
+To confirm issue reporting, run Night Shift on the default branch with the preview option cleared. Night Shift creates or updates the issue for the run's UTC date. Scheduled runs use report-only mode when `NIGHT_SHIFT_DRAFTS` is unset or `false`.
 
 For CLI commands and failure checks, see [Running Night Shift](../user-guide/running-night-shift.md) and [Troubleshooting](../user-guide/troubleshooting.md).
 
