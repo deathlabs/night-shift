@@ -35,8 +35,8 @@ jobs:
           path: failing-workflows.jsonl
           overwrite: true
 
-  night-shift:
-    name: Start the Night Shift
+  fix:
+    name: Develop and propose fixes
     needs: context
     runs-on: ubuntu-latest
     steps:
