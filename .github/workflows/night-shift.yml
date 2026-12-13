@@ -8,150 +8,85 @@ permissions:
   contents: read
 
 jobs:
-  get-context:
+  context:
     name: Get context
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Create Night Shift reader token
+      - name: Create authz to read
         id: reader-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
+          owner: deathlabs
           app-id: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
           private-key: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
-          owner: deathlabs
           permission-actions: read
-      - name: Scan deathlabs
+      - name: Get context
         shell: sh
         env:
           GH_TOKEN: ${{ steps.reader-token.outputs.token }}
         run: ./scripts/get-failing-workflows.sh deathlabs
-      - name: Copy AGENTS.md
-        run: cp .github/codex/AGENTS.md AGENTS.md
-      - name: Download Codex Subagent definitions
+      - name: Upload context
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: failing-workflows.jsonl
+          path: failing-workflows.jsonl
+          overwrite: true
+
+  night-shift:
+    name: Start the Night Shift
+    needs: context
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Copy harness configuration file
+        run: cp -R .github/.codex/. "$HOME/.codex/"
+      - name: Download agent files
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: cyberphor/agents
-          path: agents
+          path: .codex/agents
           persist-credentials: false
       - name: Download agent skills
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: cyberphor/skills
-          path: skills
+          path: .agents/skills
           persist-credentials: false
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Download context
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: context
-          overwrite: true
-          path: |
-            AGENTS.md
-            agents/*.toml
-            failing-workflows.jsonl
-            skills/*/**/*
-
-  start-the-night-shift:
-    name: Start the Night Shift
-    needs: get-context
-    runs-on: ubuntu-latest
-    outputs:
-      publish-repositories: ${{ steps.collect-patches.outputs.repositories }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: context
-          path: ${{ runner.temp }}/night-shift-context
-      - name: Create Night Shift reader token
+          name: failing-workflows.jsonl
+          path: ${{ github.workspace }}
+      - name: Create authz to read
         id: reader-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
+          owner: deathlabs
           app-id: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
           private-key: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
-          owner: deathlabs
           permission-actions: read
           permission-contents: read
-      - name: Prepare repair context
-        shell: sh
-        env:
-          GH_TOKEN: ${{ steps.reader-token.outputs.token }}
-        run: |
-          cp -R -- "$RUNNER_TEMP/night-shift-context/." .
-          ./scripts/prepare-repair-context.sh
-      - uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          prompt-file: .github/codex/prompt-file.md
-          permission-profile: ':workspace'
-      - name: Collect verified patches
-        id: collect-patches
-        shell: bash
-        run: |
-          artifact_dir=$(mktemp -d "$RUNNER_TEMP/night-shift-patches.XXXXXX")
-          patch_targets=()
-          repositories=$(jq -rs '
-            map(.repository | select(type == "string")
-              | select(test("\\Adeathlabs/[A-Za-z0-9_.-]+\\z") and . != "deathlabs/." and . != "deathlabs/.."))
-            | unique[]
-          ' "$RUNNER_TEMP/night-shift-context/failing-workflows.jsonl")
-          while IFS= read -r repository; do
-            [[ -n "$repository" ]] || continue
-            patch="night-shift-patches/${repository#*/}"
-            files=("$patch.patch" "$patch.base" "$patch.verification")
-            for file in "${files[@]}"; do
-              [[ -f "$file" && ! -L "$file" && -s "$file" ]] || continue 2
-            done
-            cp -- "${files[@]}" "$artifact_dir/"
-            patch_targets+=("$repository")
-          done <<< "$repositories"
-          repositories=$(printf '%s\n' "${patch_targets[@]}" | jq -Rsc 'split("\n") | map(select(length > 0))')
-          printf 'repositories=%s\npath=%s\n' "$repositories" "$artifact_dir" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: steps.collect-patches.outputs.repositories != '[]'
-        with:
-          name: verified-patches
-          path: ${{ steps.collect-patches.outputs.path }}
-          include-hidden-files: true
-          if-no-files-found: error
-          overwrite: true
-
-  publish:
-    name: Publish draft PR (${{ matrix.repository }})
-    needs: start-the-night-shift
-    if: >-
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      needs.start-the-night-shift.outputs.publish-repositories != '' &&
-      needs.start-the-night-shift.outputs.publish-repositories != '[]'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        repository: ${{ fromJSON(needs.start-the-night-shift.outputs.publish-repositories) }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: verified-patches
-          path: ${{ runner.temp }}/night-shift-patches
-      - name: Create Night Shift writer token
+      - name: Create authz to write
         id: writer-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
+          owner: deathlabs
           app-id: ${{ vars.NIGHT_SHIFT_WRITE_APP_ID }}
           private-key: ${{ secrets.NIGHT_SHIFT_WRITE_APP_KEY }}
-          owner: deathlabs
-          repositories: ${{ matrix.repository }}
-      - name: Publish verified patch
-        shell: sh
-        working-directory: ${{ runner.temp }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - name: Start the Night Shift
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         env:
           GH_TOKEN: ${{ steps.writer-token.outputs.token }}
-          TARGET_REPOSITORY: ${{ matrix.repository }}
-        run: |
-          "$GITHUB_WORKSPACE/scripts/publish-repair.sh" "$TARGET_REPOSITORY"
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: night-shift
+          prompt-file: .github/.codex/prompt-file.md

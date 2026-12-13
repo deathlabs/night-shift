@@ -1,0 +1,12 @@
+[features]
+network_proxy = true
+
+[permissions.night-shift]
+extends = ":workspace"
+
+[permissions.night-shift.network]
+enabled = true
+
+[permissions.night-shift.network.domains]
+"api.github.com" = "allow"
+"github.com" = "allow"
