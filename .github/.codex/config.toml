@@ -10,3 +10,4 @@ enabled = true
 [permissions.night-shift.network.domains]
 "api.github.com" = "allow"
 "github.com" = "allow"
+"results-receiver.actions.githubusercontent.com" = "allow"
