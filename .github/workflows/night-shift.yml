@@ -82,10 +82,16 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
           permission-workflows: write
+      - name: Define where to cache files
+        id: cache
+        run: |
+          cache_dir=$(mktemp -d /tmp/night-shift-cache.XXX)
+          echo "path=$cache_dir" >> "$GITHUB_OUTPUT"
       - name: Start the Night Shift
         uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         env:
           GH_TOKEN: ${{ steps.writer-token.outputs.token }}
+          XDG_CACHE_HOME: ${{ steps.cache.outputs.path }}
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           permission-profile: night-shift
