@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  context:
-    name: Get context
+  find:
+    name: Find problems
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -36,8 +36,8 @@ jobs:
           overwrite: true
 
   fix:
-    name: Develop and propose fixes
-    needs: context
+    name: Propose fixes
+    needs: find
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -79,6 +79,7 @@ jobs:
           cache_dir=$(mktemp -d /tmp/night-shift-cache.XXX)
           echo "path=$cache_dir" >> "$GITHUB_OUTPUT"
       - name: Start the Night Shift
+        id: codex
         uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         env:
           GH_TOKEN: ${{ steps.writer-token.outputs.token }}
@@ -96,5 +97,42 @@ jobs:
         with:
           name: report
           path: report.md
+          if-no-files-found: error
+          overwrite: true
+      - name: Collect activity
+        id: activity
+        if: ${{ always() && steps.codex.outcome != '' && steps.codex.outcome != 'skipped' }}
+        shell: sh
+        run: ./scripts/collect-activity.sh "$HOME/.codex/sessions" .night-shift-activity.jsonl "$RUNNER_TEMP/activity.json"
+      - name: Upload activity
+        if: ${{ always() && steps.activity.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: night-shift-activity-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/activity.json
+          if-no-files-found: error
+          overwrite: true
+
+  measure:
+    needs: fix
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Measure run
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/measure-run.sh "$RUNNER_TEMP/measurement.json"
+      - name: Upload measurement
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: night-shift-measurement-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/measurement.json
           if-no-files-found: error
           overwrite: true
