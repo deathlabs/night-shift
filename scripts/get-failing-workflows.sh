@@ -211,7 +211,7 @@ save_report() (
 main() {
   validate_arguments "$@"
   repositories=$(list_repositories "$1") || return "$?"
-  save_report "$repositories" "${2-3}"
+  save_report "$repositories" "${2-4}"
 }
 
 main "$@"

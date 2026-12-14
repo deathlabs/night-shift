@@ -62,15 +62,6 @@ jobs:
         with:
           name: failing-workflows.jsonl
           path: ${{ github.workspace }}
-      - name: Get authz to read
-        id: reader-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          owner: deathlabs
-          client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
-          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
-          permission-actions: read
-          permission-contents: read
       - name: Get authz to write
         id: writer-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
