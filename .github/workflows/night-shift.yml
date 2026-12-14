@@ -20,8 +20,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           owner: deathlabs
-          app-id: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
-          private-key: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
+          app-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
           permission-actions: read
       - name: Get context
         shell: sh
@@ -67,8 +67,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           owner: deathlabs
-          app-id: ${{ vars.NIGHT_SHIFT_READ_APP_ID }}
-          private-key: ${{ secrets.NIGHT_SHIFT_READ_APP_KEY }}
+          app-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
           permission-actions: read
           permission-contents: read
       - name: Get authz to write
@@ -76,8 +76,8 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           owner: deathlabs
-          app-id: ${{ vars.NIGHT_SHIFT_WRITE_APP_ID }}
-          private-key: ${{ secrets.NIGHT_SHIFT_WRITE_APP_KEY }}
+          app-id: ${{ vars.NIGHT_SHIFT_WRITER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_WRITER_PRIVATE_KEY }}
           permission-contents: write
           permission-issues: write
           permission-pull-requests: write

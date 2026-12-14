@@ -1,2 +1,2 @@
 # `night-shift`
-The Night Shift helps keep [deathlabs](https://github.com/deathlabs) alive and secure. It is a meta-harness that combines Codex with cyberphor's [agents](https://github.com/cyberphor/agents) and [agent skills](https://github.com/cyberphor/skills) to help maintain projects under the deathlabs GitHub organization.
+Night Shift is a meta-harness for keeping [deathlabs](https://github.com/deathlabs) alive and secure. It combines Codex with cyberphor's [agent files](https://github.com/cyberphor/agents) and [agent skills](https://github.com/cyberphor/skills) to resolve GitHub Action Workflow failures.
