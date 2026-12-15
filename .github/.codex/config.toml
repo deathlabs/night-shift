@@ -14,3 +14,14 @@ enabled = true
 "pypi.org" = "allow"
 "release-assets.githubusercontent.com" = "allow"
 "results-receiver.actions.githubusercontent.com" = "allow"
+
+[permissions.night-shift-evaluate]
+extends = ":read-only"
+
+[permissions.night-shift-evaluate.network]
+enabled = true
+
+[permissions.night-shift-evaluate.network.domains]
+"api.github.com" = "allow"
+"github.com" = "allow"
+"results-receiver.actions.githubusercontent.com" = "allow"

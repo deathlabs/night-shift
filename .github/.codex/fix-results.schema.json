@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Night Shift Fix Results",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases"
+  ],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_url",
+          "status",
+          "diagnosis",
+          "evidence",
+          "pr_url",
+          "proposed_head_sha",
+          "reason"
+        ],
+        "properties": {
+          "run_url": {
+            "type": "string",
+            "pattern": "^https://github[.]com/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "skipped",
+              "failed",
+              "no_change",
+              "pr_proposed"
+            ]
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pr_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https://github[.]com/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/pull/[1-9][0-9]*$"
+          },
+          "proposed_head_sha": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

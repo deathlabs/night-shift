@@ -3,6 +3,8 @@ name: Night Shift
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'
 
 permissions:
   contents: read
@@ -11,11 +13,14 @@ jobs:
   find:
     name: Find problems
     runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.discovery.outputs.artifact_name }}
+      repositories: ${{ steps.discovery.outputs.repositories }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Create authz to read
+      - name: Create discovery token
         id: reader-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -23,116 +28,354 @@ jobs:
           client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
           private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
           permission-actions: read
-      - name: Get context
+      - name: Discover failing public workflows
+        id: discovery
         shell: sh
         env:
           GH_TOKEN: ${{ steps.reader-token.outputs.token }}
-        run: ./scripts/get-failing-workflows.sh deathlabs
-      - name: Upload context
+          # Artifacts in this public repository are readable by signed-in users.
+          NIGHT_SHIFT_PUBLIC_ONLY: 'true'
+        run: |
+          ./scripts/get-failing-workflows.sh deathlabs
+          repositories=$(jq -sr 'map(.repository | split("/")[1]) | unique | join(",")' failing-workflows.jsonl)
+          printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
+          printf 'artifact_name=failing-workflows-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Upload failing workflows
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: failing-workflows.jsonl
+          name: ${{ steps.discovery.outputs.artifact_name }}
           path: failing-workflows.jsonl
-          overwrite: true
+          if-no-files-found: error
 
   fix:
     name: Propose fixes
     needs: find
     runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.results.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Copy harness configuration file
-        run: cp -R .github/.codex/. "$HOME/.codex/"
+      - name: Download failing workflows
+        id: inventory
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.find.outputs.artifact_name }}
+      - name: Install Night Shift configuration
+        if: needs.find.outputs.repositories != ''
+        run: |
+          mkdir -p "$HOME/.codex"
+          cp .github/.codex/config.toml .github/.codex/AGENTS.md "$HOME/.codex/"
       - name: Download agent files
+        if: needs.find.outputs.repositories != ''
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: cyberphor/agents
           path: .codex/agents
           persist-credentials: false
       - name: Download agent skills
+        if: needs.find.outputs.repositories != ''
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: cyberphor/skills
           path: .agents/skills
           persist-credentials: false
-      - name: Download context
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: failing-workflows.jsonl
-          path: ${{ github.workspace }}
-      - name: Get authz to write
+      - name: Create repair token
+        if: needs.find.outputs.repositories != ''
         id: writer-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           owner: deathlabs
+          repositories: ${{ needs.find.outputs.repositories }}
           client-id: ${{ vars.NIGHT_SHIFT_WRITER_CLIENT_ID }}
           private-key: ${{ secrets.NIGHT_SHIFT_WRITER_PRIVATE_KEY }}
+          permission-actions: read
           permission-contents: write
-          permission-issues: write
+          permission-issues: read
           permission-pull-requests: write
           permission-workflows: write
-      - name: Define where to cache files
-        id: cache
-        run: |
-          cache_dir=$(mktemp -d /tmp/night-shift-cache.XXX)
-          echo "path=$cache_dir" >> "$GITHUB_OUTPUT"
-      - name: Start the Night Shift
-        id: codex
+      - name: Propose repairs
+        if: needs.find.outputs.repositories != ''
+        id: proposal
         uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
         env:
           GH_TOKEN: ${{ steps.writer-token.outputs.token }}
-          XDG_CACHE_HOME: ${{ steps.cache.outputs.path }}
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           permission-profile: night-shift
           prompt-file: .github/.codex/prompt-file.md
-          output-file: ${{ runner.temp }}/report.raw
-      - name: Save report
+          output-schema-file: .github/.codex/fix-results.schema.json
+          output-file: ${{ runner.temp }}/agent-results.json
+      - name: Collect structured fix results
+        if: ${{ !cancelled() && steps.inventory.outcome == 'success' }}
+        id: results
         shell: sh
-        run: ./scripts/save-final-message.sh report.md < "$RUNNER_TEMP/report.raw"
-      - name: Upload report
+        env:
+          PROPOSAL_OUTCOME: ${{ steps.proposal.outcome }}
+        run: |
+          selection_known=true
+          if [ ! -s failing-workflows.jsonl ]; then
+            printf '{"cases":[]}\n' > "$RUNNER_TEMP/agent-results.json"
+          elif [ "$PROPOSAL_OUTCOME" != success ]; then
+            selection_known=false
+          fi
+          if [ "$selection_known" = true ] &&
+            ! ./scripts/collect-fix-results.sh failing-workflows.jsonl \
+              "$RUNNER_TEMP/agent-results.json" "$RUNNER_TEMP/fix-results.json"; then
+            selection_known=false
+          fi
+          if [ "$selection_known" = false ]; then
+            printf '::warning::Fix did not produce validated results. Preserving discovery with unknown selection.\n'
+            printf '{"cases":[]}\n' > "$RUNNER_TEMP/empty-results.json"
+            ./scripts/collect-fix-results.sh failing-workflows.jsonl \
+              "$RUNNER_TEMP/empty-results.json" "$RUNNER_TEMP/discovery-only.json"
+            jq '. + {selection_known: false}' "$RUNNER_TEMP/discovery-only.json" > "$RUNNER_TEMP/fix-results.json"
+          fi
+          printf 'artifact_name=fix-results-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          printf 'selection_known=%s\n' "$selection_known" >> "$GITHUB_OUTPUT"
+      - name: Upload fix results
+        if: ${{ !cancelled() && steps.results.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: report
-          path: report.md
+          name: ${{ steps.results.outputs.artifact_name }}
+          path: ${{ runner.temp }}/fix-results.json
           if-no-files-found: error
-          overwrite: true
-      - name: Collect activity
-        id: activity
-        if: ${{ always() && steps.codex.outcome != '' && steps.codex.outcome != 'skipped' }}
+      - name: Mark incomplete Fix results
+        if: steps.results.outputs.selection_known == 'false'
         shell: sh
-        run: ./scripts/collect-activity.sh "$HOME/.codex/sessions" .night-shift-activity.jsonl "$RUNNER_TEMP/activity.json"
-      - name: Upload activity
-        if: ${{ always() && steps.activity.outcome == 'success' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: night-shift-activity-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/activity.json
-          if-no-files-found: error
-          overwrite: true
+        run: exit 1
 
   measure:
+    name: Measure value added
     needs: fix
-    if: ${{ always() }}
+    if: ${{ !cancelled() && needs.fix.outputs.artifact_name != '' }}
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
+    outputs:
+      artifact_name: ${{ steps.measurement.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Measure run
+      - name: Download fix results
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.fix.outputs.artifact_name }}
+          path: ${{ runner.temp }}
+      - name: Create measurement token
+        id: reader-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          owner: deathlabs
+          client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
+          permission-actions: read
+          permission-pull-requests: read
+      - name: Measure run and proposed repairs
+        id: measurement
         shell: sh
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./scripts/measure-run.sh "$RUNNER_TEMP/measurement.json"
+          GH_TOKEN: ${{ steps.reader-token.outputs.token }}
+        run: |
+          ./scripts/measure-run.sh "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/fix-results.json"
+          printf 'artifact_name=measurement-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Upload measurement
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: night-shift-measurement-${{ github.run_attempt }}
+          name: ${{ steps.measurement.outputs.artifact_name }}
           path: ${{ runner.temp }}/measurement.json
           if-no-files-found: error
-          overwrite: true
+
+  evaluate:
+    name: Evaluate competence
+    needs: [find, measure]
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.measure.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.evaluation.outputs.artifact_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download measurement
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.measure.outputs.artifact_name }}
+      - name: Check for attempted repairs
+        id: evidence
+        shell: sh
+        run: |
+          attempted=$(jq -er '(.metrics.attempted // 0) | numbers' measurement.json)
+          printf 'attempted=%s\n' "$attempted" >> "$GITHUB_OUTPUT"
+      - name: Create evaluation token
+        if: steps.evidence.outputs.attempted != '0'
+        id: reader-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          owner: deathlabs
+          repositories: ${{ needs.find.outputs.repositories }}
+          client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
+          permission-actions: read
+          permission-contents: read
+          permission-pull-requests: read
+      - name: Install read-only evaluation profile
+        if: steps.reader-token.outcome == 'success'
+        shell: sh
+        run: |
+          mkdir -p "$HOME/.codex"
+          cp .github/.codex/config.toml "$HOME/.codex/config.toml"
+      - name: Collect independent judgments
+        if: steps.reader-token.outcome == 'success'
+        id: judge
+        continue-on-error: true
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
+        env:
+          GH_TOKEN: ${{ steps.reader-token.outputs.token }}
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: night-shift-evaluate
+          prompt-file: .github/.codex/evaluation-prompt.md
+          output-schema-file: .github/.codex/evaluation.schema.json
+          output-file: ${{ runner.temp }}/judgments.json
+      - name: Evaluate measured results
+        id: evaluation
+        shell: sh
+        env:
+          TOKEN_OUTCOME: ${{ steps.reader-token.outcome }}
+          JUDGE_OUTCOME: ${{ steps.judge.outcome }}
+        run: |
+          set -- measurement.json "$RUNNER_TEMP/evaluation.json"
+          if [ "$JUDGE_OUTCOME" = success ]; then
+            if ! ./scripts/evaluate-run.sh "$@" "$RUNNER_TEMP/judgments.json"; then
+              printf '::warning::Independent judgments could not be applied. Publishing deterministic evaluation.\n'
+              ./scripts/evaluate-run.sh "$@"
+            fi
+          else
+            if [ "$TOKEN_OUTCOME" = failure ] || [ "$JUDGE_OUTCOME" = failure ]; then
+              printf '::warning::Independent judgment was unavailable. Publishing deterministic evaluation.\n'
+            fi
+            ./scripts/evaluate-run.sh "$@"
+          fi
+          printf 'artifact_name=evaluation-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Upload evaluation
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ steps.evaluation.outputs.artifact_name }}
+          path: ${{ runner.temp }}/evaluation.json
+          if-no-files-found: error
+
+  report:
+    name: Report results
+    needs: [measure, evaluate]
+    if: ${{ !cancelled() && needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: night-shift-report
+      queue: max
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      HISTORY_BRANCH: night-shift-history
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download measurement
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.measure.outputs.artifact_name }}
+          path: ${{ runner.temp }}
+      - name: Download evaluation
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.evaluate.outputs.artifact_name }}
+          path: ${{ runner.temp }}
+      - name: Load report history
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          history="$RUNNER_TEMP/report-history"
+          git init -q -b "$HISTORY_BRANCH" "$history"
+          git -C "$history" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if git -C "$history" ls-remote --exit-code origin "refs/heads/$HISTORY_BRANCH" >/dev/null; then
+            git -C "$history" fetch --depth=1 origin "refs/heads/$HISTORY_BRANCH"
+            git -C "$history" checkout -B "$HISTORY_BRANCH" FETCH_HEAD
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              exit "$status"
+            fi
+          fi
+      - name: Create outcomes token
+        id: reader-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          owner: deathlabs
+          client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
+          permission-actions: read
+          permission-pull-requests: read
+      - name: Refresh tracked repair outcomes
+        id: outcomes
+        continue-on-error: true
+        shell: sh
+        env:
+          GH_TOKEN: ${{ steps.reader-token.outputs.token }}
+        run: |
+          ./scripts/refresh-repair-outcomes.sh "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json"
+      - name: Build public report
+        shell: sh
+        env:
+          OUTCOMES_STATUS: ${{ steps.outcomes.outcome }}
+        run: |
+          set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" \
+            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/site/data"
+          if [ "$OUTCOMES_STATUS" = success ]; then
+            set -- "$@" "$RUNNER_TEMP/outcomes.json"
+          else
+            printf '::warning::Outcome refresh failed. Using the previous observed outcomes.\n'
+          fi
+          ./scripts/build-report.sh "$@"
+      - name: Save report history
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/report-history"
+          git add -- .
+          if git diff --cached --quiet; then
+            exit 0
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+          fi
+          git -c 'user.name=github-actions[bot]' \
+            -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Record Night Shift run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          git push origin "HEAD:refs/heads/$HISTORY_BRANCH"
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Upload public site data
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/site
+      - name: Deploy site data
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - name: Link to published data
+        shell: sh
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          printf '[Night Shift historical data](%s/data/index.json)\n' "${PAGE_URL%/}" >> "$GITHUB_STEP_SUMMARY"

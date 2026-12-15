@@ -32,10 +32,15 @@ validate_arguments() {
 
 list_repositories() {
   repositories_endpoint=$(printf "$ORG_REPOSITORIES_ENDPOINT" "$1")
+  if [ "${NIGHT_SHIFT_PUBLIC_ONLY:-false}" = true ]; then
+    repositories_endpoint=$repositories_endpoint\&type=public
+  fi
   repository_pages=$(gh api --paginate "$repositories_endpoint") || return "$?"
-  printf '%s\n' "$repository_pages" | jq --compact-output '
+  printf '%s\n' "$repository_pages" | jq --compact-output \
+    --arg public_only "${NIGHT_SHIFT_PUBLIC_ONLY:-false}" '
     .[]
     | select(.archived == false)
+    | select($public_only != "true" or (.private == false and .visibility == "public"))
     | {full_name, default_branch}
   '
 }
