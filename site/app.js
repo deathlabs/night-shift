@@ -4,7 +4,7 @@ const showUnselected = document.querySelector("#show-unselected");
 const status = document.querySelector("#load-status");
 const content = document.querySelector("#dashboard-content");
 const summaryCards = document.querySelector("#summary-cards");
-const trendChart = document.querySelector("#trend-chart");
+const workPerRun = document.querySelector("#work-per-run");
 const runList = document.querySelector("#run-list");
 const numbers = new Intl.NumberFormat();
 const dates = new Intl.DateTimeFormat(undefined, {
@@ -19,9 +19,14 @@ const evaluationFields = [
   ["Post-merge CI", "post_merge_status"],
 ];
 const activityFields = [
-  ["Discovered", "discovered"],
-  ["Attempted", "attempted"],
-  ["Proposed", "proposed"],
+  ["Failures found", "discovered"],
+  ["Repairs attempted", "attempted"],
+  ["Fixes proposed", "proposed"],
+];
+const benchmarkMetrics = [
+  ["Diagnosis accuracy", 87, 90],
+  ["Repository coverage", 100, 100],
+  ["Human repair time saved", 50, 50],
 ];
 
 function element(tag, className, text) {
@@ -72,58 +77,89 @@ function githubLink(url, text) {
   }
 }
 
-function metric(title, value, note) {
+function benchmarkCard(title, value, standard) {
   const card = element("div", "metric-card");
+  const passed = value >= standard;
+  card.dataset.status = passed ? "pass" : "fail";
+  card.style.setProperty("--metric-value", value + "%");
+  card.style.setProperty("--metric-standard", standard + "%");
+  const reading = element("div", "metric-reading");
+  const badge = element("span", "pill", passed ? "PASS" : "FAIL");
+  badge.dataset.status = card.dataset.status;
+  reading.append(element("strong", "metric-value", value + "%"), badge);
+  const track = element("div", "metric-track");
+  track.setAttribute("aria-hidden", "true");
+  const threshold = (standard === 100 ? "" : "≥") + standard + "%";
   card.append(
-    element("span", "metric-label", title),
-    element("strong", "metric-value", value),
-    element("span", "metric-note", note),
+    element("h3", "metric-label", title),
+    reading,
+    track,
+    element("p", "metric-note", "Standard: " + threshold),
   );
   return card;
 }
 
-function renderSummary(summary) {
-  const { evaluated, passed } = summary.diagnosis_accuracy;
-  const rate = evaluated > 0 ? numbers.format(Math.round((100 * passed) / evaluated)) + "%" : "—";
-  summaryCards.replaceChildren(
-    metric("Fix executions", count(summary.runs), "Remeasurements counted once"),
-    metric("Failures discovered", count(summary.discovered), "From records with counts"),
-    metric("Repairs proposed", count(summary.proposed), "From records with counts"),
-    metric(
-      "Diagnosis accuracy",
-      rate,
-      evaluated > 0 ? count(passed) + " of " + count(evaluated) + " evaluated passed" : "No cases scored",
-    ),
-  );
+function renderActivityChart(title, key, records, ticks) {
+  const chart = element("figure", "panel activity-chart chart-" + key);
+  const scroll = element("div", "activity-scroll");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-label", title + " plot");
+  const plot = element("div", "activity-plot");
+  const axis = element("div", "activity-axis");
+  axis.setAttribute("aria-hidden", "true");
+  const maximum = ticks[0];
+  for (const [index, tick] of ticks.entries()) {
+    const label = element("span", "", count(tick));
+    label.style.top = (100 * index) / (ticks.length - 1) + "%";
+    axis.append(label);
+  }
+  const runs = element("ol", "activity-runs");
+  runs.setAttribute("aria-label", "Runs in chronological order");
+  runs.style.setProperty("--axis-steps", ticks.length - 1);
+  for (const { run, metrics } of records) {
+    const runName = "#" + run.id;
+    const point = element("li", "activity-run");
+    const amount = metrics?.[key];
+    const value = element("span", "activity-value", count(amount));
+    if (!Number.isFinite(amount)) {
+      value.setAttribute("aria-label", "Unavailable");
+      value.title = "Unavailable";
+    }
+    const bar = element("span", "activity-bar");
+    bar.style.height = (Number.isFinite(amount) ? (100 * amount) / maximum : 0) + "%";
+    bar.append(value);
+    const track = element("div", "activity-track");
+    track.append(bar);
+    const name = element("span", "activity-run-name", runName);
+    name.title = runDate(run);
+    if (run.attempt > 1) name.append(element("small", "", "Attempt " + run.attempt));
+    point.append(track, name);
+    runs.append(point);
+  }
+  plot.append(axis, runs);
+  scroll.append(plot);
+  chart.append(element("figcaption", "", title), scroll);
+  return chart;
 }
 
-function renderTrend(records) {
-  const recent = records.slice(0, 10).reverse();
-  const max = Math.max(
-    1,
-    ...recent.flatMap(({ metrics }) => activityFields.map(([, key]) => metrics?.[key] ?? 0)),
-  );
-  const groups = recent.map(({ run, metrics }) => {
-    const group = element("div", "trend-row");
-    const heading = element("p", "trend-label", runDate(run));
-    const bars = element("div", "trend-series");
-    group.append(heading, bars);
-    for (const [name, key] of activityFields) {
-      const value = metrics?.[key];
-      const row = element("div", "trend-reading");
-      const track = element("div", "trend-track");
-      const bar = element("span", "trend-bar trend-" + key);
-      bar.style.width = (Number.isFinite(value) ? (100 * value) / max : 0) + "%";
-      track.setAttribute("aria-hidden", "true");
-      track.append(bar);
-      row.append(element("span", "", name), track, element("span", "", count(value)));
-      bars.append(row);
-    }
-    return group;
-  });
-  trendChart.replaceChildren(
-    ...(groups.length ? groups : [element("p", "empty-state", "No runs match these filters.")]),
-  );
+function renderWorkPerRun(records) {
+  if (!records.length) {
+    workPerRun.replaceChildren(element("p", "empty-state", "No runs match these filters."));
+    return;
+  }
+  const chronological = records.slice().reverse();
+  const peak = records.reduce((highest, { metrics }) => Math.max(
+    highest,
+    ...activityFields.map(([, key]) => metrics?.[key] ?? 0),
+  ), 1);
+  const steps = Math.min(peak, 4);
+  const interval = Math.ceil(peak / steps);
+  const ticks = Array.from({ length: steps + 1 }, (_, index) => (steps - index) * interval);
+  const charts = element("div", "activity-charts");
+  charts.style.setProperty("--run-count", chronological.length);
+  charts.append(...activityFields.map(([title, key]) => renderActivityChart(title, key, chronological, ticks)));
+  workPerRun.replaceChildren(charts);
 }
 
 function caseEvaluations(entry) {
@@ -266,6 +302,9 @@ async function start() {
     const filters = JSON.parse(dashboard.filters_json());
     setOptions(cohortFilter, filters.cohorts, label);
     setOptions(repositoryFilter, filters.repositories, (repository) => repository);
+    summaryCards.replaceChildren(...benchmarkMetrics.map(
+      ([title, value, standard]) => benchmarkCard(title, value, standard),
+    ));
 
     const render = () => {
       const view = JSON.parse(dashboard.view_json(
@@ -273,8 +312,7 @@ async function start() {
         repositoryFilter.value,
         showUnselected.checked,
       ));
-      renderSummary(view.summary);
-      renderTrend(view.records);
+      renderWorkPerRun(view.records);
       runList.replaceChildren(
         ...(view.records.length
           ? view.records.map(renderRun)

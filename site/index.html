@@ -11,14 +11,14 @@
   <main class="page">
     <header class="page-header">
       <h1>Night Shift</h1>
-      <p>CI failures, repair attempts, and evaluation results for Deathlabs repositories.</p>
     </header>
 
     <p id="load-status" class="load-status" role="status">Loading run history…</p>
     <noscript><p class="load-status">JavaScript is required to display run history.</p></noscript>
 
-    <div id="dashboard-content" hidden>
-      <section class="filters" aria-label="Dashboard filters">
+    <div id="dashboard-content" class="dashboard-layout" hidden>
+      <section class="filters" aria-labelledby="filters-title">
+        <h2 id="filters-title">Filters</h2>
         <div class="filter-field">
           <label for="cohort-filter">Cohort</label>
           <select id="cohort-filter">
@@ -37,24 +37,19 @@
         </label>
       </section>
 
-      <section id="summary-cards" class="summary-cards" aria-label="Run summary"></section>
+      <div>
+        <section class="benchmark-section" aria-labelledby="benchmark-title">
+          <h2 id="benchmark-title">Benchmark snapshot</h2>
+          <div id="summary-cards" class="summary-cards"></div>
+        </section>
 
-      <section class="panel" aria-labelledby="trend-title">
-        <header class="panel-header">
-          <h2 id="trend-title">Work per run</h2>
-          <ul class="chart-legend" aria-label="Chart legend">
-            <li class="legend-discovered">Discovered</li>
-            <li class="legend-attempted">Attempted</li>
-            <li class="legend-proposed">Proposed</li>
-          </ul>
-        </header>
-        <div id="trend-chart" class="trend-chart"></div>
-      </section>
+        <div id="work-per-run" class="work-section"></div>
 
-      <section class="history" aria-labelledby="history-title">
-        <h2 id="history-title">Run history</h2>
-        <div id="run-list" class="run-list"></div>
-      </section>
+        <section class="history" aria-labelledby="history-title">
+          <h2 id="history-title">Run history</h2>
+          <div id="run-list" class="run-list"></div>
+        </section>
+      </div>
     </div>
   </main>
   <script type="module" src="./app.js"></script>
