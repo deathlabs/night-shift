@@ -145,6 +145,7 @@ measure_fix_results() {
 
   jq -e --argjson fix "$fix_job" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
     --argjson fix_attempt "$attempt" --arg cohort "$cohort" \
+    --arg branch "${GITHUB_REF_NAME:-}" \
     --slurpfile fix_results "$fix_results" \
     --slurpfile cases "$temporary_directory/observations.jsonl" \
     --slurpfile usage "$temporary_directory/usage.json" '
@@ -154,6 +155,7 @@ measure_fix_results() {
     | {
       schema_version: 1,
       run: {id, url: .html_url, $attempt, $fix_attempt, $cohort,
+            branch: (if $branch == "" then null else $branch end),
             started_at: $started, finished_at: $finished,
             duration_seconds: (if $finished == null then null else
                 (($finished | fromdateiso8601) - ($started | fromdateiso8601)) end),

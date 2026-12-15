@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep history updates and Pages deployments in order for each ref.
+concurrency:
+  group: night-shift-${{ github.ref }}
+  queue: max
+
 jobs:
   find:
     name: Find problems
@@ -147,7 +152,7 @@ jobs:
         run: exit 1
 
   measure:
-    name: Measure value added
+    name: Measure output
     needs: fix
     if: ${{ !cancelled() && needs.fix.outputs.artifact_name != '' }}
     runs-on: ubuntu-latest
@@ -187,7 +192,7 @@ jobs:
           if-no-files-found: error
 
   evaluate:
-    name: Evaluate competence
+    name: Evaluate value added
     needs: [find, measure]
     if: ${{ !cancelled() && needs.find.result == 'success' && needs.measure.result == 'success' }}
     runs-on: ubuntu-latest
@@ -271,16 +276,10 @@ jobs:
     needs: [measure, evaluate]
     if: ${{ !cancelled() && needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
     runs-on: ubuntu-latest
-    concurrency:
-      group: night-shift-report
-      queue: max
     permissions:
       contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      pages_artifact: ${{ steps.dashboard.outputs.pages_artifact }}
     env:
       HISTORY_BRANCH: night-shift-history
     steps:
@@ -345,7 +344,31 @@ jobs:
             printf '::warning::Outcome refresh failed. Using the previous observed outcomes.\n'
           fi
           ./scripts/build-report.sh "$@"
+      - name: Build dashboard
+        id: dashboard
+        shell: sh
+        env:
+          BINDGEN_RELEASE: wasm-bindgen-0.2.114-x86_64-unknown-linux-musl
+          BINDGEN_SHA256: ce21be002bdbc22ede2a5cf250cb801d2106956fc3c529c75d9452729db3490c
+        run: |
+          rustup target add wasm32-unknown-unknown
+          target="$RUNNER_TEMP/dashboard-target"
+          cargo build --manifest-path site/dashboard/Cargo.toml \
+            --target wasm32-unknown-unknown --release --locked --target-dir "$target"
+          archive="$RUNNER_TEMP/$BINDGEN_RELEASE.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.114/$BINDGEN_RELEASE.tar.gz" \
+            --output "$archive"
+          printf '%s  %s\n' "$BINDGEN_SHA256" "$archive" > "$RUNNER_TEMP/bindgen.sha256"
+          sha256sum --check "$RUNNER_TEMP/bindgen.sha256"
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/$BINDGEN_RELEASE/wasm-bindgen" --target web --no-typescript \
+            --out-dir "$RUNNER_TEMP/site/pkg" \
+            "$target/wasm32-unknown-unknown/release/night_shift_dashboard.wasm"
+          cp -- site/index.html site/style.css site/app.js "$RUNNER_TEMP/site/"
+          printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Save report history
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         shell: sh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -364,18 +387,43 @@ jobs:
             -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "Record Night Shift run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
           git push origin "HEAD:refs/heads/$HISTORY_BRANCH"
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - name: Upload public site data
+      - name: Upload dashboard for GitHub Pages
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
+          name: ${{ steps.dashboard.outputs.pages_artifact }}
           path: ${{ runner.temp }}/site
-      - name: Deploy site data
+      - name: Upload branch preview
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: night-shift-preview-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+
+  deploy:
+    name: Publish dashboard
+    needs: report
+    if: ${{ !cancelled() && needs.report.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy dashboard
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
-      - name: Link to published data
+        with:
+          artifact_name: ${{ needs.report.outputs.pages_artifact }}
+      - name: Link to published dashboard
         shell: sh
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          printf '[Night Shift historical data](%s/data/index.json)\n' "${PAGE_URL%/}" >> "$GITHUB_STEP_SUMMARY"
+          printf '[Night Shift dashboard](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

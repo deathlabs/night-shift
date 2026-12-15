@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Night Shift</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Night Shift</h1>
+      <p>CI failures, repair attempts, and evaluation results for Deathlabs repositories.</p>
+    </header>
+
+    <p id="load-status" class="load-status" role="status">Loading run history…</p>
+    <noscript><p class="load-status">JavaScript is required to display run history.</p></noscript>
+
+    <div id="dashboard-content" hidden>
+      <section class="filters" aria-label="Dashboard filters">
+        <div class="filter-field">
+          <label for="cohort-filter">Cohort</label>
+          <select id="cohort-filter">
+            <option value="">All cohorts</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="repository-filter">Repository</label>
+          <select id="repository-filter">
+            <option value="">All repositories</option>
+          </select>
+        </div>
+        <label class="checkbox-field" for="show-unselected">
+          <input type="checkbox" id="show-unselected">
+          Show unselected failures
+        </label>
+      </section>
+
+      <section id="summary-cards" class="summary-cards" aria-label="Run summary"></section>
+
+      <section class="panel" aria-labelledby="trend-title">
+        <header class="panel-header">
+          <h2 id="trend-title">Work per run</h2>
+          <ul class="chart-legend" aria-label="Chart legend">
+            <li class="legend-discovered">Discovered</li>
+            <li class="legend-attempted">Attempted</li>
+            <li class="legend-proposed">Proposed</li>
+          </ul>
+        </header>
+        <div id="trend-chart" class="trend-chart"></div>
+      </section>
+
+      <section class="history" aria-labelledby="history-title">
+        <h2 id="history-title">Run history</h2>
+        <div id="run-list" class="run-list"></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

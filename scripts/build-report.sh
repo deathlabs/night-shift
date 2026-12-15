@@ -61,7 +61,7 @@ stage_record() {
     | (all(.cases[]; .source_run.public == true)) as $all_public
     | {
         schema_version: 1,
-        run: (.run | {id, attempt, fix_attempt, cohort, started_at, finished_at, duration_seconds, conclusion}
+        run: (.run | {id, url, branch, attempt, fix_attempt, cohort, started_at, finished_at, duration_seconds, conclusion}
           | if $all_public then . else del(.duration_seconds, .finished_at) end),
         cases: [.cases[] | select(.source_run.public == true) | public_case($scores[.run_url])],
         metrics: (if $all_public then .metrics else null end)
