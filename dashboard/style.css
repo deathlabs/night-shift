@@ -248,3 +248,51 @@ section > p, section > ul {
     justify-self: start;
   }
 }
+
+.standards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+.standards p {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+#dashboard-content :is(select, button, input) {
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: #0b111b;
+  border: 1px solid #53647a;
+  border-radius: 0.35rem;
+}
+
+#dashboard-content select {
+  margin-left: 0.4rem;
+}
+
+#dashboard-content button:enabled:hover {
+  border-color: var(--pass);
+  cursor: pointer;
+}
+
+#dashboard-content button:disabled {
+  opacity: 0.5;
+}
+
+#dashboard-content input {
+  width: 6rem;
+  max-width: 100%;
+}
+
+#dashboard-content input:invalid {
+  border-color: #ffb2bd;
+}

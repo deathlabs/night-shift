@@ -1,0 +1,21 @@
+{
+  "monthly_minutes": {
+    "lint": 60,
+    "formatting": 30,
+    "sca": 60,
+    "sast": 60,
+    "dast": 60
+  },
+  "percentages": {
+    "scan": 100,
+    "coverage": 95,
+    "precision": 95,
+    "diagnosis": 90,
+    "style": 100,
+    "quality": 100,
+    "security": 100,
+    "repair": 90,
+    "post_merge": 95,
+    "end_to_end": 80
+  }
+}

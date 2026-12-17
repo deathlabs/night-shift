@@ -1,7 +1,12 @@
 const status = document.querySelector("#load-status");
 const content = document.querySelector("#dashboard-content");
 const percentages = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const monthlyTargets = { lint: 60, formatting: 30, sca: 60, sast: 60, dast: 60 };
+const mode = document.querySelector("#standards-mode");
+const reset = document.querySelector("#reset");
+const download = document.querySelector("#export");
+const note = document.querySelector("#standards-note");
+const storageKey = "night-shift.standards.v1";
+let standards;
 
 // Success criteria from AGENTS.md.
 const criteria = {
@@ -23,52 +28,42 @@ const criteria = {
   scan: {
     title: "Repository scan coverage",
     outcome: "of eligible repositories are scanned",
-    target: 100,
   },
   coverage: {
     title: "Workflow failure detection coverage",
     outcome: "of verified failures are detected",
-    target: 95,
   },
   precision: {
     title: "Workflow failure detection precision",
     outcome: "of failure reports are correct",
-    target: 95,
   },
   diagnosis: {
     title: "Root cause identification accuracy",
     outcome: "of diagnoses are correct",
-    target: 90,
   },
   style: {
     title: "Style compliance",
     outcome: "of PRs pass style checks",
-    target: 100,
   },
   quality: {
     title: "Quality compliance",
     outcome: "of PRs pass quality checks",
-    target: 100,
   },
   security: {
     title: "Security compliance",
     outcome: "of PRs pass security checks",
-    target: 100,
   },
   repair: {
     title: "Root cause resolution rate",
     outcome: "of repairs resolve the root cause",
-    target: 90,
   },
   post_merge: {
     title: "Post-merge workflow success rate",
     outcome: "of workflows pass after merge",
-    target: 95,
   },
   end_to_end: {
     title: "End-to-end repair success rate",
     outcome: "of eligible failures are resolved end to end",
-    target: 80,
   },
 };
 
@@ -114,21 +109,63 @@ function monthlySavings(minutes) {
   return parts.join(", ") + " saved per month";
 }
 
+function standardField(key, targets, unit, formatted, update) {
+  if (mode.value === "official") return formatted;
+  const label = element("label");
+  const input = element("input");
+  input.type = "number";
+  input.required = true;
+  input.min = 0;
+  input.max = unit === "%" ? 100 : Number.MAX_SAFE_INTEGER;
+  input.step = unit === "%" ? "any" : 1;
+  input.value = targets[key];
+  input.setAttribute("aria-label", criteria[key].title + " (" + unit + ")");
+  label.append(input, " " + unit);
+  input.oninput = () => {
+    input.setCustomValidity("");
+    if (input.validity.valid) {
+      const previous = targets[key];
+      targets[key] = input.valueAsNumber;
+      if (!Number.isSafeInteger(monthlyTotal(standards.monthly_minutes))) {
+        targets[key] = previous;
+        input.setCustomValidity("The monthly total is too large.");
+      } else {
+        saveSettings();
+      }
+    }
+    if (!input.validity.valid) input.reportValidity();
+    update(input.validity.valid ? targets[key] : null);
+    download.disabled = !!content.querySelector("input:invalid");
+  };
+  return label;
+}
+
+function monthlyTotal(minutes) {
+  return Object.values(minutes).reduce((sum, value) => sum + value, 0);
+}
+
 function monthlyRows(minutes = {}) {
+  const monthlyTargets = standards.monthly_minutes;
   const entries = Object.entries(monthlyTargets);
-  const target = entries.reduce((sum, [, value]) => sum + value, 0);
+  const target = monthlyTotal(monthlyTargets);
   const total = entries.reduce((sum, [key]) => sum + Math.round((minutes[key] ?? 0) * 60), 0) / 60;
   const summary = metricRow("Total maintainer time saved", monthlySavings(target),
     monthlySavings(total), judgementBadge(total, target));
   const categories = entries.map(([key, standard]) => {
     const value = minutes[key] ?? 0;
-    return metricRow(criteria[key].title, monthlySavings(standard), monthlySavings(value),
-      judgementBadge(value, standard));
+    const field = standardField(key, monthlyTargets, "min/month", monthlySavings(standard), next => {
+      row.cells[3].replaceChildren(judgementBadge(value, next));
+      const sum = content.querySelector("#efficiency input:invalid") ? null : monthlyTotal(monthlyTargets);
+      summary.cells[1].textContent = monthlySavings(sum);
+      summary.cells[3].replaceChildren(judgementBadge(total, sum));
+    });
+    const row = metricRow(criteria[key].title, field, monthlySavings(value), judgementBadge(value, standard));
+    return row;
   });
   return [summary, ...categories];
 }
 
-function renderMonths(view) {
+function configureMonths(view) {
   const selector = document.querySelector("#month");
   const months = new Set(Object.keys(view.monthly_minutes));
   for (const { run } of view.records) {
@@ -139,18 +176,24 @@ function renderMonths(view) {
   selector.onchange = () => {
     const rows = monthlyRows(view.monthly_minutes[selector.value]);
     document.querySelector("#efficiency").replaceChildren(...rows);
+    download.disabled = !!content.querySelector("input:invalid");
   };
-  selector.onchange();
+  return selector.onchange;
 }
 
 function capabilityRows(discovery, capabilities) {
   const rows = [];
   function rate(key, passed, total, detail) {
-    const { title, outcome, target } = criteria[key];
+    const { title, outcome } = criteria[key];
+    const target = standards.percentages[key];
     const percent = total && passed != null ? 100 * passed / total : null;
     const result = percent == null ? "Unavailable" : percentages.format(percent) + "% " + outcome;
-    rows.push(metricRow(title, target + "% " + outcome, result,
-      judgementBadge(percent, target), detail || (passed == null ? "" : passed + " of " + total)));
+    const field = standardField(key, standards.percentages, "%", target + "% " + outcome, next => {
+      row.cells[3].replaceChildren(judgementBadge(percent, next));
+    });
+    const row = metricRow(title, field, result, judgementBadge(percent, target),
+      detail || (passed == null ? "" : passed + " of " + total));
+    rows.push(row);
   }
   function assessed(key) {
     const counts = capabilities[key];
@@ -189,14 +232,87 @@ async function loadReport() {
   return JSON.parse(dashboard.view_json("", "", false));
 }
 
+async function loadStandards() {
+  const response = await fetch("./standards.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error("Could not load standards.json");
+  return response.json();
+}
+
+let custom;
+
+function saveSettings(clear = false) {
+  try {
+    if (clear) {
+      localStorage.removeItem(storageKey);
+      return;
+    }
+    localStorage.setItem(storageKey, JSON.stringify({ mode: mode.value, custom }));
+  } catch {
+    note.textContent = "Browser storage is unavailable. Changes apply only to this page.";
+  }
+}
+
+function configureStandards(view, official) {
+  mode.value = "official";
+  custom = structuredClone(official);
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved) {
+      for (const [group, targets] of Object.entries(custom)) {
+        for (const key of Object.keys(targets)) {
+          const value = saved.custom?.[group]?.[key];
+          if (typeof value === "number" && value >= 0 &&
+              (group === "percentages" ? value <= 100 : Number.isSafeInteger(value))) {
+            targets[key] = value;
+          }
+        }
+      }
+      if (!Number.isSafeInteger(monthlyTotal(custom.monthly_minutes))) custom = structuredClone(official);
+      if (saved.mode === "custom") mode.value = "custom";
+    }
+  } catch {
+    // Use official standards if storage is blocked or corrupt.
+  }
+
+  const renderMonth = configureMonths(view);
+  function render() {
+    const editing = mode.value === "custom";
+    standards = editing ? custom : official;
+    reset.hidden = download.hidden = !editing;
+    note.textContent = editing
+      ? "Edit the Standard column. Changes apply to all months in this browser only."
+      : "All months use the current project standards. Select Custom to try different values.";
+    document.querySelector("#effectiveness").replaceChildren(...capabilityRows(view.discovery, view.capabilities));
+    renderMonth();
+  }
+
+  mode.onchange = () => {
+    render();
+    saveSettings();
+  };
+  reset.onclick = () => {
+    custom = structuredClone(official);
+    mode.value = "official";
+    render();
+    saveSettings(true);
+    mode.focus();
+  };
+  download.onclick = () => {
+    const link = element("a");
+    link.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(custom, null, 2) + "\n");
+    link.download = "standards.json";
+    link.click();
+  };
+  render();
+}
+
 async function renderDashboard() {
   content.hidden = true;
   status.hidden = false;
   status.textContent = "Loading metrics…";
   try {
-    const view = await loadReport();
-    renderMonths(view);
-    document.querySelector("#effectiveness").replaceChildren(...capabilityRows(view.discovery, view.capabilities));
+    const [view, official] = await Promise.all([loadReport(), loadStandards()]);
+    configureStandards(view, official);
     content.hidden = false;
     status.hidden = true;
   } catch (error) {

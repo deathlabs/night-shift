@@ -59,13 +59,14 @@ backfill:
 .PHONY: build
 .SILENT: build
 build: $(if $(REPORT),,$(CACHED_REPORT)) $(BINDGEN)
+	jq -es -f "$(DASHBOARD_DIR)/validate-standards.jq" "$(DASHBOARD_DIR)/standards.json" >/dev/null
 	echo "[*] Building the dashboard"
 	rustup target add "$(WASM_TARGET)"
 	cargo build --manifest-path "$(DASHBOARD_DIR)/Cargo.toml" \
 		--target "$(WASM_TARGET)" --release --locked --target-dir "$(TARGET_DIR)"
 	mkdir -p "$(PREVIEW_DIR)/data"
 	"$(BINDGEN)" --target web --no-typescript --out-dir "$(PREVIEW_DIR)/pkg" "$(WASM_FILE)"
-	cp "$(DASHBOARD_DIR)/index.html" "$(DASHBOARD_DIR)/style.css" "$(DASHBOARD_DIR)/app.js" "$(PREVIEW_DIR)/"
+	cp "$(DASHBOARD_DIR)/index.html" "$(DASHBOARD_DIR)/style.css" "$(DASHBOARD_DIR)/app.js" "$(DASHBOARD_DIR)/standards.json" "$(PREVIEW_DIR)/"
 	jq -e --slurpfile history "$(DASHBOARD_DIR)/historical-repairs.json" \
 		'INDEX(.records[].cases[]? | select(.pr_url != null and (.fixes | length) > 0); .pr_url) as $$tracked | .historical_repairs = [$$history[0][] | select($$tracked[.pr_url] == null)]' \
 		"$${NIGHT_SHIFT_PREVIEW_REPORT:-$(CACHED_REPORT)}" > "$(PREVIEW_DIR)/data/index.json.tmp"
