@@ -19,7 +19,8 @@
           "evidence",
           "pr_url",
           "proposed_head_sha",
-          "reason"
+          "reason",
+          "fixes"
         ],
         "properties": {
           "run_url": {
@@ -66,6 +67,33 @@
               "string",
               "null"
             ]
+          },
+          "fixes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "category"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "lint",
+                    "formatting",
+                    "sca",
+                    "sast",
+                    "dast"
+                  ]
+                }
+              }
+            }
           }
         }
       }

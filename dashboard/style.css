@@ -49,9 +49,31 @@ p {
   color: var(--pass);
 }
 
+.moe-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.moe-intro p {
+  flex: 1 1 24rem;
+}
+
+.moe-intro label {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+#dashboard-content > p {
+  margin-bottom: 1rem;
+}
+
+.moe-intro p,
 #dashboard-content > p {
   max-width: 56rem;
-  margin-bottom: 1rem;
   color: var(--muted);
 }
 

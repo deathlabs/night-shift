@@ -1,7 +1,7 @@
 const status = document.querySelector("#load-status");
 const content = document.querySelector("#dashboard-content");
 const percentages = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const showSampleData = true;
+const monthlyTargets = { lint: 60, formatting: 30, sca: 60, sast: 60, dast: 60 };
 
 // Success criteria from AGENTS.md.
 const criteria = {
@@ -79,25 +79,6 @@ function element(tag, className, text) {
   return result;
 }
 
-
-// Illustrative totals for one month, with overhead counted once per pull request.
-const sample = {
-  monthlyTargets: { lint: 60, formatting: 30, sca: 60, sast: 60, dast: 60 },
-  monthlyMinutes: { lint: 150, formatting: 75, sca: 150, sast: 100, dast: 80 },
-  discovery: {
-    completed_scans: 120, eligible_scans: 120, audited_scans: 80,
-    found_failures: 57, expected_failures: 60, assessed_reports: 58, resolved_failures: 47,
-  },
-  capabilities: {
-    diagnosis: { passed: 54, failed: 4 },
-    style: { passed: 52, failed: 0 },
-    quality: { passed: 51, failed: 1 },
-    security: { passed: 50, failed: 0, not_applicable: 2 },
-    repair: { passed: 49, failed: 3 },
-    post_merge: { passed: 43, failed: 2 },
-  },
-};
-
 const headers = document.querySelector(".metrics-table").tHead.rows[0].cells;
 
 function metricRow(title, standard, result, badge, detail) {
@@ -124,27 +105,42 @@ function judgementBadge(value, target) {
 
 function monthlySavings(minutes) {
   if (minutes == null) return "Unavailable";
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
+  const seconds = Math.round(minutes * 60);
+  const hours = Math.floor(seconds / 3600);
+  const remainder = (seconds % 3600) / 60;
   const parts = [];
   if (hours) parts.push(hours + (hours === 1 ? " hour" : " hours"));
-  if (remainder || !hours) parts.push(remainder + (remainder === 1 ? " minute" : " minutes"));
+  if (remainder || !hours) parts.push(percentages.format(remainder) + (remainder === 1 ? " minute" : " minutes"));
   return parts.join(", ") + " saved per month";
 }
 
-function monthlyRows(monthlyMinutes, targets) {
-  // The published report's median percentages cannot be summed into monthly minutes.
-  const entries = Object.entries(monthlyMinutes ?? {});
-  const monthlyTargetMinutes = targets ? Object.values(targets).reduce((sum, target) => sum + target, 0) : null;
-  const total = entries.length ? entries.reduce((sum, [, minutes]) => sum + minutes, 0) : null;
-  const summary = metricRow("Total maintainer time saved", monthlySavings(monthlyTargetMinutes),
-    monthlySavings(total), judgementBadge(total, monthlyTargetMinutes));
-  const categories = entries.map(([key, minutes]) => {
-    const target = targets[key];
-    return metricRow(criteria[key].title, monthlySavings(target), monthlySavings(minutes),
-      judgementBadge(minutes, target));
+function monthlyRows(minutes = {}) {
+  const entries = Object.entries(monthlyTargets);
+  const target = entries.reduce((sum, [, value]) => sum + value, 0);
+  const total = entries.reduce((sum, [key]) => sum + Math.round((minutes[key] ?? 0) * 60), 0) / 60;
+  const summary = metricRow("Total maintainer time saved", monthlySavings(target),
+    monthlySavings(total), judgementBadge(total, target));
+  const categories = entries.map(([key, standard]) => {
+    const value = minutes[key] ?? 0;
+    return metricRow(criteria[key].title, monthlySavings(standard), monthlySavings(value),
+      judgementBadge(value, standard));
   });
   return [summary, ...categories];
+}
+
+function renderMonths(view) {
+  const selector = document.querySelector("#month");
+  const months = new Set(Object.keys(view.monthly_minutes));
+  for (const { run } of view.records) {
+    if (run.started_at) months.add(run.started_at.slice(0, 7));
+  }
+  if (!months.size) months.add(new Date().toISOString().slice(0, 7));
+  selector.replaceChildren(...Array.from(months).sort().reverse().map(month => new Option(month, month)));
+  selector.onchange = () => {
+    const rows = monthlyRows(view.monthly_minutes[selector.value]);
+    document.querySelector("#efficiency").replaceChildren(...rows);
+  };
+  selector.onchange();
 }
 
 function capabilityRows(discovery, capabilities) {
@@ -154,7 +150,7 @@ function capabilityRows(discovery, capabilities) {
     const percent = total && passed != null ? 100 * passed / total : null;
     const result = percent == null ? "Unavailable" : percentages.format(percent) + "% " + outcome;
     rows.push(metricRow(title, target + "% " + outcome, result,
-      judgementBadge(percent, target), detail));
+      judgementBadge(percent, target), detail || (passed == null ? "" : passed + " of " + total)));
   }
   function assessed(key) {
     const counts = capabilities[key];
@@ -184,7 +180,7 @@ async function loadReport() {
   moduleUrl.search = binaryUrl.search = new URL(import.meta.url).search;
   const [wasm, response] = await Promise.all([
     import(moduleUrl),
-    fetch("./data/index.json"),
+    fetch("./data/index.json", { cache: "no-cache" }),
   ]);
   if (!response.ok) throw new Error("Expected the published report (HTTP " + response.status + ").");
   await wasm.default({ module_or_path: binaryUrl });
@@ -198,9 +194,8 @@ async function renderDashboard() {
   status.hidden = false;
   status.textContent = "Loading metrics…";
   try {
-    const view = showSampleData ? sample : await loadReport();
-    const savings = monthlyRows(view.monthlyMinutes, view.monthlyTargets);
-    document.querySelector("#efficiency").replaceChildren(...savings);
+    const view = await loadReport();
+    renderMonths(view);
     document.querySelector("#effectiveness").replaceChildren(...capabilityRows(view.discovery, view.capabilities));
     content.hidden = false;
     status.hidden = true;

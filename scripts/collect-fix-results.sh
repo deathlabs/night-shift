@@ -29,10 +29,17 @@ collect_results() {
         and (split("/") | last | IN(".", "..") | not))
       and (.workflow | type == "string" and length > 0)
       and (.repository as $repository | .run_url | valid_url($repository; "/actions/runs/"));
+    def valid_fixes:
+      type == "array" and length == (unique_by(.id) | length)
+      and all(.[];
+        (.id | type == "string" and test("\\A[a-z0-9][a-z0-9_-]{0,79}\\z"))
+        and (.category | IN("lint", "formatting", "sca", "sast", "dast")));
     def valid_result:
       type == "object"
       and (.run_url | type == "string")
       and (.status | IN("skipped", "failed", "no_change", "pr_proposed"))
+      and ((.fixes // []) | valid_fixes)
+      and (.status == "pr_proposed" or (.fixes // []) == [])
       and (.diagnosis | nullable_string) and (.reason | nullable_string)
       and (.evidence | type == "array" and all(.[]; type == "string"))
       and (if .status == "pr_proposed" then (.pr_url | type == "string")
@@ -59,6 +66,7 @@ collect_results() {
                 {repository, workflow, run_url,
                  status: ($result.status // "unselected"), diagnosis: $result.diagnosis,
                  evidence: ($result.evidence // []), pr_url: $result.pr_url,
+                 fixes: [$result.fixes[]? | {id, category}],
                  proposed_head_sha: $result.proposed_head_sha, reason: $result.reason}
               end
           ]}

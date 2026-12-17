@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Night Shift</title>
-  <link rel="stylesheet" href="./style.css?v=27">
+  <link rel="stylesheet" href="./style.css?v=28">
 </head>
 <body>
   <main class="page">
@@ -40,7 +40,10 @@
 
       <div id="dashboard-content" hidden>
         <h3 id="moe">Measures of Effectiveness (MOEs)</h3>
-        <p id="moe-description">These measures estimate how much maintenance time Night Shift saves developers each month. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.</p>
+        <div class="moe-intro">
+          <p id="moe-description">These measures estimate how much maintenance time Night Shift saves developers each month. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.</p>
+          <label>Month <select id="month"></select></label>
+        </div>
         <table class="metrics-table" aria-labelledby="moe" aria-describedby="moe-description">
           <thead>
             <tr>
@@ -53,7 +56,7 @@
           <tbody id="efficiency"></tbody>
         </table>
         <h3 id="mop">Measures of Performance (MOPs)</h3>
-        <p id="mop-description">These measures show how reliably Night Shift finds workflow failures, identifies their causes, and proposes fixes that meet repository requirements. Each percentage shows how often Night Shift succeeds at that task.</p>
+        <p id="mop-description">These measures show how reliably Night Shift finds workflow failures, identifies their causes, and proposes fixes that meet repository requirements. Percentages cover all reported runs.</p>
         <table class="metrics-table" aria-labelledby="mop" aria-describedby="mop-description">
           <thead>
             <tr>
@@ -68,6 +71,6 @@
       </div>
     </section>
   </main>
-  <script type="module" src="./app.js?v=31"></script>
+  <script type="module" src="./app.js?v=32"></script>
 </body>
 </html>

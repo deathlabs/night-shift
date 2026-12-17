@@ -16,7 +16,23 @@ check_file_target() {
 select_outcomes() {
   if [ -n "$outcomes_file" ]; then
     staged_outcomes=$history_workspace/outcomes.json
-    cat -- "$outcomes_file" > "$staged_outcomes"
+    # Retain the first verified pass even when a later rerun fails.
+    previous=/dev/null
+    if [ -f "$outcomes_history" ]; then
+      previous=$outcomes_history
+    fi
+    jq -e --slurpfile previous "$previous" '
+      def identity: [.url, .workflow_id] | @json;
+      INDEX($previous[0].pull_requests[]?; identity) as $prior
+      | .pull_requests |= map(
+          $prior[identity] as $old
+          | .first_passed_at = ([
+              .first_passed_at,
+              (if .post_merge_status == "pass" then .observed_at else null end),
+              $old.first_passed_at,
+              (if $old.post_merge_status == "pass" then $old.observed_at else null end)
+            ] | map(strings) | min))
+    ' "$outcomes_file" > "$staged_outcomes"
     outcome_snapshot=$staged_outcomes
   elif [ -f "$outcomes_history" ]; then
     outcome_snapshot=$outcomes_history
@@ -44,7 +60,8 @@ stage_record() {
         {judgment: (.judgment | {status, rubric_version})} end);
     def public_case($scores):
       .repository as $repository
-      | {repository, workflow, workflow_id: .source_run.workflow_id, run_url, status, pr_url, proposed_head_sha}
+      | {repository, workflow, workflow_id: .source_run.workflow_id, run_url, status, pr_url, proposed_head_sha,
+         fixes: [.fixes[]? | {id, category}]}
       + ($scores | {
         task_compliance: (.task_compliance | public_evaluation($repository)),
         diagnosis_accuracy: (.diagnosis_accuracy | public_evaluation($repository)),
@@ -123,7 +140,7 @@ stage_index() {
          | unique_by([.url, .workflow_id])
          | map(.post_merge_status) | score_counts)};
     def public_outcome:
-      {url, workflow_id, state, merged_at, observed_at, post_merge_status, post_merge_evidence_url, review_counts};
+      {url, workflow_id, state, merged_at, observed_at, first_passed_at, post_merge_status, post_merge_evidence_url, review_counts};
 
     if ($outcomes | length) > 1 or (($outcomes | length) == 1 and
        ($outcomes[0].schema_version != 1 or ($outcomes[0].pull_requests | type) != "array")) then

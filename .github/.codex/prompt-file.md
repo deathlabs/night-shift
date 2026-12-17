@@ -12,3 +12,5 @@ Return one JSON object matching `.github/.codex/fix-results.schema.json`. Includ
 - `failed` when you attempted the investigation or repair without completing it.
 
 Include the diagnosis if known, concise references to evidence, and the reason for any non-proposal outcome. Use null for inapplicable fields and an empty evidence array when evidence is unavailable. Prefer references to runs, steps, or source files over copying logs.
+
+For each proposed pull request, list the distinct maintenance fixes addressing this failure in `fixes`. Give each fix one category (`lint`, `formatting`, `sca`, `sast`, or `dast`) and a short public lowercase slug as its ID. Reuse the same ID and category across failures or revisions for the same fix in a pull request. Count each fix once regardless of how many files it touches. Use an empty array for other outcomes or when no fix fits these categories.

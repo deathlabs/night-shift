@@ -9,6 +9,8 @@ pub struct Report {
     pub schema_version: u32,
     #[serde(default)]
     pub records: Vec<Record>,
+    #[serde(default)]
+    pub historical_repairs: Vec<Case>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -86,6 +88,14 @@ pub struct Case {
     pub pull_request_outcome: Option<PullRequestOutcome>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub maintainer_time: Option<MaintainerTime>,
+    #[serde(default)]
+    pub fixes: Vec<Fix>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct Fix {
+    pub id: String,
+    pub category: FixCategory,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -161,6 +171,7 @@ pub struct PullRequestOutcome {
     pub state: Option<String>,
     #[serde(default)]
     pub merged_at: Option<String>,
+    pub first_passed_at: Option<String>,
     #[serde(default)]
     pub post_merge_status: Option<String>,
     #[serde(default)]
@@ -192,6 +203,7 @@ struct Summary {
 struct View {
     summary: Summary,
     time_savings: Vec<TimeSavings>,
+    monthly_minutes: HashMap<String, HashMap<FixCategory, f64>>,
     discovery: DiscoverySummary,
     capabilities: Capabilities,
     records: Vec<Record>,
@@ -329,7 +341,7 @@ struct Capabilities {
 }
 
 impl Capabilities {
-    fn from_records(records: &[Record]) -> Self {
+    fn from_records(records: &[Record], historical: &[&Case]) -> Self {
         let mut capabilities = Self::default();
         let mut diagnoses = HashMap::new();
         let mut repairs = HashMap::new();
@@ -380,14 +392,23 @@ impl Capabilities {
                         .security
                         .observe(proposal_checks.map(|checks| checks.security.as_str()));
                 }
-                if let Some(outcome) = &case.pull_request_outcome
-                    && outcome.merged_at.is_some()
-                    && merged_workflows.insert((pr_url, case.workflow_id))
-                {
-                    capabilities
-                        .post_merge
-                        .observe(outcome.post_merge_status.as_deref());
-                }
+            }
+        }
+        for case in records
+            .iter()
+            .flat_map(|record| &record.cases)
+            .chain(historical.iter().copied())
+        {
+            if let (Some("pr_proposed"), Some(pr_url), Some(outcome)) = (
+                case.status.as_deref(),
+                case.pr_url.as_deref(),
+                &case.pull_request_outcome,
+            ) && outcome.merged_at.is_some()
+                && merged_workflows.insert((pr_url, case.workflow_id))
+            {
+                capabilities
+                    .post_merge
+                    .observe(outcome.post_merge_status.as_deref());
             }
         }
         for verdict in diagnoses.into_values() {
@@ -427,6 +448,69 @@ impl FixCategory {
             Self::Sca | Self::Sast | Self::Dast => 30,
         }
     }
+}
+
+fn monthly_minutes<'a>(
+    cases: impl Iterator<Item = &'a Case>,
+) -> HashMap<String, HashMap<FixCategory, f64>> {
+    // A fix can resolve multiple workflows. Keep its earliest verified success.
+    let mut proposals = HashMap::new();
+    for case in cases {
+        let (Some("pr_proposed"), Some(url), Some(outcome)) = (
+            case.status.as_deref(),
+            case.pr_url.as_deref(),
+            &case.pull_request_outcome,
+        ) else {
+            continue;
+        };
+        let (Some(merged), Some(passed)) = (
+            outcome.merged_at.as_deref(),
+            outcome.first_passed_at.as_deref(),
+        ) else {
+            continue;
+        };
+        let Some(month) = merged.max(passed).get(..7) else {
+            continue;
+        };
+        if case.fixes.is_empty() {
+            continue;
+        }
+        let fixes = proposals.entry(url).or_insert_with(HashMap::new);
+        for fix in &case.fixes {
+            let credit = fixes.entry(&fix.id).or_insert((month, fix.category));
+            if month < credit.0 {
+                *credit = (month, fix.category);
+            }
+        }
+    }
+
+    // Seconds divide exactly for every possible number of categories (1–5).
+    let mut totals: HashMap<String, HashMap<FixCategory, u64>> = HashMap::new();
+    for fixes in proposals.into_values() {
+        let mut first_months = HashMap::new();
+        for (month, category) in fixes.into_values() {
+            let seconds = totals.entry(month.to_owned()).or_default();
+            *seconds.entry(category).or_default() += u64::from(category.minutes()) * 60;
+            let first = first_months.entry(category).or_insert(month);
+            *first = month.min(*first);
+        }
+        // Allocate one share per category in its first credited month.
+        let share = 1200 / first_months.len() as u64;
+        for (category, month) in first_months {
+            let seconds = totals.entry(month.to_owned()).or_default();
+            *seconds.entry(category).or_default() += share;
+        }
+    }
+    totals
+        .into_iter()
+        .map(|(month, seconds)| {
+            let minutes = seconds
+                .into_iter()
+                .map(|(category, value)| (category, value as f64 / 60.0))
+                .collect();
+            (month, minutes)
+        })
+        .collect()
 }
 
 impl MaintainerTime {
@@ -555,6 +639,12 @@ impl Dashboard {
                             .map(|scan| scan.repository.clone()),
                     )
             })
+            .chain(
+                self.report
+                    .historical_repairs
+                    .iter()
+                    .filter_map(|case| case.repository.clone()),
+            )
             .collect();
         repositories.sort();
         repositories.dedup();
@@ -564,6 +654,9 @@ impl Dashboard {
             .iter()
             .filter_map(|record| record.run.cohort.clone())
             .collect();
+        if !self.report.historical_repairs.is_empty() {
+            cohorts.push("intervention".to_owned());
+        }
         cohorts.sort();
         cohorts.dedup();
         serde_json::to_string(&Filters {
@@ -606,7 +699,16 @@ impl Dashboard {
 
         let summary: Summary = Summary::from_records(&records);
         let time_savings = TimeSavings::from_records(&records);
-        let capabilities = Capabilities::from_records(&records);
+        let historical: Vec<&Case> = self
+            .report
+            .historical_repairs
+            .iter()
+            .filter(|case| {
+                (cohort.is_empty() || cohort == "intervention")
+                    && (repository.is_empty() || case.repository.as_deref() == Some(repository))
+            })
+            .collect();
+        let capabilities = Capabilities::from_records(&records, &historical);
         if !show_unselected {
             for record in &mut records {
                 record
@@ -618,6 +720,12 @@ impl Dashboard {
         let view: View = View {
             summary,
             time_savings,
+            monthly_minutes: monthly_minutes(
+                records
+                    .iter()
+                    .flat_map(|record| &record.cases)
+                    .chain(historical),
+            ),
             discovery,
             capabilities,
             records,

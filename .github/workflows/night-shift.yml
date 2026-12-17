@@ -352,7 +352,7 @@ jobs:
           OUTCOMES_STATUS: ${{ steps.outcomes.outcome }}
         run: |
           set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" \
-            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/dashboard/data"
+            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/report-data"
           if [ "$OUTCOMES_STATUS" = success ]; then
             set -- "$@" "$RUNNER_TEMP/outcomes.json"
           else
@@ -366,10 +366,6 @@ jobs:
           BINDGEN_RELEASE: wasm-bindgen-0.2.114-x86_64-unknown-linux-musl
           BINDGEN_SHA256: ce21be002bdbc22ede2a5cf250cb801d2106956fc3c529c75d9452729db3490c
         run: |
-          rustup target add wasm32-unknown-unknown
-          target="$RUNNER_TEMP/dashboard-target"
-          cargo build --manifest-path dashboard/Cargo.toml \
-            --target wasm32-unknown-unknown --release --locked --target-dir "$target"
           archive="$RUNNER_TEMP/$BINDGEN_RELEASE.tar.gz"
           curl --fail --silent --show-error --location --retry 3 \
             "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.114/$BINDGEN_RELEASE.tar.gz" \
@@ -377,10 +373,9 @@ jobs:
           printf '%s  %s\n' "$BINDGEN_SHA256" "$archive" > "$RUNNER_TEMP/bindgen.sha256"
           sha256sum --check "$RUNNER_TEMP/bindgen.sha256"
           tar -xzf "$archive" -C "$RUNNER_TEMP"
-          "$RUNNER_TEMP/$BINDGEN_RELEASE/wasm-bindgen" --target web --no-typescript \
-            --out-dir "$RUNNER_TEMP/dashboard/pkg" \
-            "$target/wasm32-unknown-unknown/release/night_shift_dashboard.wasm"
-          cp -- dashboard/index.html dashboard/style.css dashboard/app.js "$RUNNER_TEMP/dashboard/"
+          make build REPORT="$RUNNER_TEMP/report-data/index.json" \
+            PREVIEW_DIR="$RUNNER_TEMP/dashboard" \
+            BINDGEN="$RUNNER_TEMP/$BINDGEN_RELEASE/wasm-bindgen"
           printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Save report history
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

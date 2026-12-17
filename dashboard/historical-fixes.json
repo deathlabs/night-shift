@@ -1,0 +1,23 @@
+{
+  "swordfish/12": {
+    "failed_run": 49061965276,
+    "lint": ["import-order", "public-exports", "modern-annotations", "class-variables", "dependency-defaults", "exception-handling"]
+  },
+  "kaiju/12": {
+    "failed_run": 49065728227,
+    "sca": ["django"]
+  },
+  "dolores/12": {
+    "failed_run": 49065282167,
+    "lint": ["import-order", "modern-annotations", "class-variables", "query-default", "exception-handling"],
+    "sca": [
+      "anyio", "authlib", "certifi", "cryptography", "django", "dnspython",
+      "fastmcp-slim", "fastmcp", "gitpython", "joserfc", "langgraph-sdk",
+      "langgraph", "mcp", "opentelemetry-api", "pyjwt", "sqlparse", "urllib3"
+    ]
+  },
+  "shinobi/3": {"failed_run": 49065041499},
+  "cookiecutter-fastmcp/3": {"failed_run": 49061449973},
+  "cookiecutter-fastmcp/6": {"failed_run": 49137378061},
+  "cookiecutter-react-fastapi-postgres/7": {"failed_run": 49064314017}
+}

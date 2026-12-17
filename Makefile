@@ -27,9 +27,10 @@ $(BINDGEN):
 	cargo install wasm-bindgen-cli --version "$(BINDGEN_VERSION)" --locked --root "$(BINDGEN_DIR)"
 
 # ---------------------------------------------------------
-# Download the published report when the cache is empty.
+# Refresh the published report unless a local file was supplied.
 # ---------------------------------------------------------
 
+.PHONY: $(CACHED_REPORT)
 .SILENT: $(CACHED_REPORT)
 $(CACHED_REPORT):
 	echo "[*] Downloading the published Night Shift report"
@@ -38,9 +39,18 @@ $(CACHED_REPORT):
 		download=$$(mktemp "$@.XXXXXX"); \
 		trap 'rm -f -- "$$download"' 0; \
 		trap 'exit 1' HUP INT TERM; \
-		curl --fail --silent --show-error --location --output "$$download" "$(REPORT_URL)"; \
-		python3 -m json.tool "$$download" > /dev/null; \
+		curl --retry 3 --fail --silent --show-error --location --output "$$download" "$(REPORT_URL)"; \
+		jq -e '.schema_version == 1 and (.records | type == "array")' "$$download" >/dev/null; \
 		mv -f -- "$$download" "$@"
+
+# ---------------------------------------------------------
+# Recheck the public PRs that predate structured reporting.
+# ---------------------------------------------------------
+
+.PHONY: backfill
+.SILENT: backfill
+backfill:
+	./scripts/backfill-repairs.sh
 
 # ---------------------------------------------------------
 # Build the dashboard and prepare the report data.
@@ -56,7 +66,10 @@ build: $(if $(REPORT),,$(CACHED_REPORT)) $(BINDGEN)
 	mkdir -p "$(PREVIEW_DIR)/data"
 	"$(BINDGEN)" --target web --no-typescript --out-dir "$(PREVIEW_DIR)/pkg" "$(WASM_FILE)"
 	cp "$(DASHBOARD_DIR)/index.html" "$(DASHBOARD_DIR)/style.css" "$(DASHBOARD_DIR)/app.js" "$(PREVIEW_DIR)/"
-	cp -- "$${NIGHT_SHIFT_PREVIEW_REPORT:-$(CACHED_REPORT)}" "$(PREVIEW_DIR)/data/index.json"
+	jq -e --slurpfile history "$(DASHBOARD_DIR)/historical-repairs.json" \
+		'INDEX(.records[].cases[]? | select(.pr_url != null and (.fixes | length) > 0); .pr_url) as $$tracked | .historical_repairs = [$$history[0][] | select($$tracked[.pr_url] == null)]' \
+		"$${NIGHT_SHIFT_PREVIEW_REPORT:-$(CACHED_REPORT)}" > "$(PREVIEW_DIR)/data/index.json.tmp"
+	mv -- "$(PREVIEW_DIR)/data/index.json.tmp" "$(PREVIEW_DIR)/data/index.json"
 
 # ---------------------------------------------------------
 # Serve the local dashboard.

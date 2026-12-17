@@ -38,7 +38,7 @@ collect_targets() {
              and (ltrimstr($prefix) | test("\\A[1-9][0-9]*\\z")))
            and (.workflow_id | type == "number" and . > 0 and floor == .)
         then {url: .pr_url, repository, workflow_id,
-              proposed_head_sha: (.proposed_head_sha | strings | select(test("\\A[0-9a-f]{40}\\z")) // null)}
+              proposed_head_sha: ((.proposed_head_sha | strings | select(test("\\A[0-9a-f]{40}\\z"))) // null)}
         else error("Invalid PR or workflow identity in history") end
     ' "$history_record" >> "$target_file" || fail "Could not parse history record $history_record"
   done
@@ -104,6 +104,7 @@ collect_one_outcome() (
 
   status=not_applicable
   evidence=null
+  first_pass=null
   if jq -e '.merged_at != null' "$pr_file" >/dev/null; then
     sha=$(jq -er '.merge_commit_sha | strings | select(length > 0)' "$pr_file") ||
       fail "Merged pull request $pr_url has no merge SHA"
@@ -118,7 +119,9 @@ collect_one_outcome() (
     jq -s --arg sha "$sha" --arg branch "$branch" --argjson workflow "$workflow_id" '
       [.[].workflow_runs[]
        | select(.workflow_id == $workflow and .head_sha == $sha and .event == "push" and .head_branch == $branch)]
-      | sort_by(.created_at, .id, .run_attempt) | last
+      | sort_by(.created_at, .id, .run_attempt)
+      | (map(select(.status == "completed" and .conclusion == "success") | .updated_at | strings) | min) as $first
+      | if length > 0 then last + {first_passed_at: $first} else null end
     ' "$runs_file" > "$match_file"
     status=$(jq -r '
       if . == null then "pending"
@@ -127,14 +130,15 @@ collect_one_outcome() (
       elif (.conclusion | IN("failure", "timed_out", "startup_failure")) then "fail"
       else "unavailable" end
     ' "$match_file")
+    first_pass=$(jq -c '.first_passed_at' "$match_file")
     evidence=$(jq -c '.html_url // null' "$match_file")
   fi
 
   jq -nc --arg url "$pr_url" --argjson workflow "$workflow_id" --arg status "$status" \
-    --arg observed "$observed_at" --argjson reviews "$reviews" --argjson evidence "$evidence" \
+    --argjson first "$first_pass" --arg observed "$observed_at" --argjson reviews "$reviews" --argjson evidence "$evidence" \
     --slurpfile pr "$pr_file" --slurpfile checks "$temporary_directory/proposal-checks.jsonl" '
     {url:$url,workflow_id:$workflow,state:$pr[0].state,merged_at:$pr[0].merged_at,
-     observed_at:$observed,review_counts:$reviews,post_merge_status:$status,
+     observed_at:$observed,first_passed_at:$first,review_counts:$reviews,post_merge_status:$status,
      post_merge_evidence_url:$evidence, proposal_checks: $checks}
   '
 )
