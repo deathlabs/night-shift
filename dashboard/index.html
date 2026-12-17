@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Night Shift</title>
+  <link rel="stylesheet" href="./style.css?v=27">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Night Shift</h1>
+    </header>
+
+    <section>
+      <h2>What problem is this solving?</h2>
+      <p>Night Shift reduces the maintenance burden of managing multiple projects in the deathlabs GitHub organization.</p>
+    </section>
+
+    <section>
+      <h2>What value is this adding?</h2>
+      <p>The motivation behind Night Shift is to help deathlabs developers spend less time doing routine maintenance tasks like removing lint, formatting code, updating dependencies, and/or addressing vulnerabilities.</p>
+    </section>
+
+    <section>
+      <h2>What can it do?</h2>
+      <ul>
+        <li>Dynamically find failing GitHub Actions Workflows within the deathlabs GitHub organization</li>
+        <li>Accurately identify the root cause of a failing GitHub Actions Workflow</li>
+        <li>Produce software that align's with deathlabs's style, quality, and security requirements</li>
+        <li>Propose changes that address the root cause of a failing GitHub Actions Workflow completely</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How well is it doing?</h2>
+      <p id="load-status" class="load-status" role="status">Loading metrics…</p>
+      <noscript><p class="load-status">JavaScript is required to display metrics.</p></noscript>
+
+      <div id="dashboard-content" hidden>
+        <h3 id="moe">Measures of Effectiveness (MOEs)</h3>
+        <p id="moe-description">These measures estimate how much maintenance time Night Shift saves developers each month. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.</p>
+        <table class="metrics-table" aria-labelledby="moe" aria-describedby="moe-description">
+          <thead>
+            <tr>
+              <th scope="col">MOE</th>
+              <th scope="col">Standard</th>
+              <th scope="col">Estimated Value Added</th>
+              <th scope="col">Judgement</th>
+            </tr>
+          </thead>
+          <tbody id="efficiency"></tbody>
+        </table>
+        <h3 id="mop">Measures of Performance (MOPs)</h3>
+        <p id="mop-description">These measures show how reliably Night Shift finds workflow failures, identifies their causes, and proposes fixes that meet repository requirements. Each percentage shows how often Night Shift succeeds at that task.</p>
+        <table class="metrics-table" aria-labelledby="mop" aria-describedby="mop-description">
+          <thead>
+            <tr>
+              <th scope="col">MOP</th>
+              <th scope="col">Standard</th>
+              <th scope="col">Estimated Value Added</th>
+              <th scope="col">Judgement</th>
+            </tr>
+          </thead>
+          <tbody id="effectiveness"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./app.js?v=31"></script>
+</body>
+</html>

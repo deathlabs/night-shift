@@ -161,6 +161,7 @@ measure_fix_results() {
                 (($finished | fromdateiso8601) - ($started | fromdateiso8601)) end),
             conclusion: $fix.conclusion},
       cases: $cases,
+      discovery: $fix_results[0].discovery,
       metrics: {
         discovered: ($cases | length),
         repositories_discovered: ($cases | map(.repository) | unique | length),

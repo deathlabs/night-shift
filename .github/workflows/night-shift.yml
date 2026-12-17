@@ -40,16 +40,22 @@ jobs:
           GH_TOKEN: ${{ steps.reader-token.outputs.token }}
           # Artifacts in this public repository are readable by signed-in users.
           NIGHT_SHIFT_PUBLIC_ONLY: 'true'
+          NIGHT_SHIFT_DISCOVERY_ATTEMPT: ${{ github.run_attempt }}
         run: |
           ./scripts/get-failing-workflows.sh deathlabs
-          repositories=$(jq -sr 'map(.repository | split("/")[1]) | unique | join(",")' failing-workflows.jsonl)
+          repositories=
+          if jq -e 'all(.repositories[]; .scanned)' discovery-coverage.json >/dev/null; then
+            repositories=$(jq -sr 'map(.repository | split("/")[1]) | unique | join(",")' failing-workflows.jsonl)
+          fi
           printf 'repositories=%s\n' "$repositories" >> "$GITHUB_OUTPUT"
           printf 'artifact_name=failing-workflows-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Upload failing workflows
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ steps.discovery.outputs.artifact_name }}
-          path: failing-workflows.jsonl
+          path: |
+            failing-workflows.jsonl
+            discovery-coverage.json
           if-no-files-found: error
 
   fix:
@@ -120,7 +126,10 @@ jobs:
           PROPOSAL_OUTCOME: ${{ steps.proposal.outcome }}
         run: |
           selection_known=true
-          if [ ! -s failing-workflows.jsonl ]; then
+          if [ -f discovery-coverage.json ] &&
+            jq -e 'any(.repositories[]; .scanned == false)' discovery-coverage.json >/dev/null; then
+            selection_known=false
+          elif [ ! -s failing-workflows.jsonl ]; then
             printf '{"cases":[]}\n' > "$RUNNER_TEMP/agent-results.json"
           elif [ "$PROPOSAL_OUTCOME" != success ]; then
             selection_known=false
@@ -136,6 +145,11 @@ jobs:
             ./scripts/collect-fix-results.sh failing-workflows.jsonl \
               "$RUNNER_TEMP/empty-results.json" "$RUNNER_TEMP/discovery-only.json"
             jq '. + {selection_known: false}' "$RUNNER_TEMP/discovery-only.json" > "$RUNNER_TEMP/fix-results.json"
+          fi
+          if [ -f discovery-coverage.json ]; then
+            jq --slurpfile discovery discovery-coverage.json '. + {discovery: $discovery[0]}' \
+              "$RUNNER_TEMP/fix-results.json" > "$RUNNER_TEMP/fix-results-with-coverage.json"
+            mv -- "$RUNNER_TEMP/fix-results-with-coverage.json" "$RUNNER_TEMP/fix-results.json"
           fi
           printf 'artifact_name=fix-results-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           printf 'selection_known=%s\n' "$selection_known" >> "$GITHUB_OUTPUT"
@@ -330,14 +344,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.reader-token.outputs.token }}
         run: |
-          ./scripts/refresh-repair-outcomes.sh "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json"
+          ./scripts/refresh-repair-outcomes.sh "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json" \
+            "$RUNNER_TEMP/measurement.json"
       - name: Build public report
         shell: sh
         env:
           OUTCOMES_STATUS: ${{ steps.outcomes.outcome }}
         run: |
           set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" \
-            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/site/data"
+            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/dashboard/data"
           if [ "$OUTCOMES_STATUS" = success ]; then
             set -- "$@" "$RUNNER_TEMP/outcomes.json"
           else
@@ -353,7 +368,7 @@ jobs:
         run: |
           rustup target add wasm32-unknown-unknown
           target="$RUNNER_TEMP/dashboard-target"
-          cargo build --manifest-path site/dashboard/Cargo.toml \
+          cargo build --manifest-path dashboard/Cargo.toml \
             --target wasm32-unknown-unknown --release --locked --target-dir "$target"
           archive="$RUNNER_TEMP/$BINDGEN_RELEASE.tar.gz"
           curl --fail --silent --show-error --location --retry 3 \
@@ -363,9 +378,9 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/bindgen.sha256"
           tar -xzf "$archive" -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/$BINDGEN_RELEASE/wasm-bindgen" --target web --no-typescript \
-            --out-dir "$RUNNER_TEMP/site/pkg" \
+            --out-dir "$RUNNER_TEMP/dashboard/pkg" \
             "$target/wasm32-unknown-unknown/release/night_shift_dashboard.wasm"
-          cp -- site/index.html site/style.css site/app.js "$RUNNER_TEMP/site/"
+          cp -- dashboard/index.html dashboard/style.css dashboard/app.js "$RUNNER_TEMP/dashboard/"
           printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Save report history
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -392,13 +407,13 @@ jobs:
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           name: ${{ steps.dashboard.outputs.pages_artifact }}
-          path: ${{ runner.temp }}/site
+          path: ${{ runner.temp }}/dashboard
       - name: Upload branch preview
         if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: night-shift-preview-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/site
+          path: ${{ runner.temp }}/dashboard
           if-no-files-found: error
 
   visualize:

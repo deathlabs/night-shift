@@ -5,6 +5,7 @@ readonly ORG_REPOSITORIES_ENDPOINT='orgs/%s/repos?per_page=100'
 readonly REPOSITORY_WORKFLOWS_ENDPOINT='repos/%s/actions/workflows?per_page=100'
 readonly WORKFLOW_RUNS_ENDPOINT='repos/%s/actions/workflows/%s/runs'
 readonly REPORT_FILE='failing-workflows.jsonl'
+readonly COVERAGE_FILE='discovery-coverage.json'
 
 usage() {
   printf 'Usage: %s ORGANIZATION [WORKERS]\n' "${0##*/}" >&2
@@ -187,8 +188,14 @@ scan_repositories() {
     repository_name=$(printf '%s\n' "$repository" | jq -r '.full_name')
     default_branch=$(printf '%s\n' "$repository" | jq -r '.default_branch')
 
+    scanned=true
     if ! scan_repository "$repository_name" "$default_branch" "$worker_limit"; then
+      scanned=false
       scan_failed=1
+    fi
+    if [ -n "$coverage_rows" ]; then
+      jq -nc --arg repository "$repository_name" --argjson scanned "$scanned" \
+        '{$repository, $scanned}' >> "$coverage_rows" || return 2
     fi
   done <<REPOSITORIES
 $repository_list
@@ -206,10 +213,32 @@ save_report() (
   report_directory=./.failing-workflows.$$
   staged_report=$report_directory/$REPORT_FILE
   mkdir -m 700 -- "$report_directory" || return 1
-  trap 'rm -f -- "$staged_report"; rmdir -- "$report_directory"' 0
+  coverage_rows=
+  staged_coverage=$report_directory/$COVERAGE_FILE
+  coverage_records=$report_directory/coverage.jsonl
+  trap 'rm -f -- "$staged_report" "$staged_coverage" "$coverage_records"; rmdir -- "$report_directory"' 0
   trap 'exit 1' HUP INT TERM
 
-  scan_repositories "$@" > "$staged_report" || return "$?"
+  if [ -n "${NIGHT_SHIFT_DISCOVERY_ATTEMPT:-}" ]; then
+    [ "${NIGHT_SHIFT_PUBLIC_ONLY:-false}" = true ] || return 2
+    coverage_rows=$coverage_records
+    : > "$coverage_rows"
+  fi
+  scan_status=0
+  scan_repositories "$@" > "$staged_report" || scan_status=$?
+  if [ -n "$coverage_rows" ] && [ "$scan_status" -le 1 ]; then
+    jq -es --arg attempt "$NIGHT_SHIFT_DISCOVERY_ATTEMPT" '
+      if ($attempt | test("\\A[1-9][0-9]*\\z")) then
+        {attempt: ($attempt | tonumber), repositories: .}
+      else error("Expected a positive discovery attempt") end
+    ' "$coverage_rows" > "$staged_coverage"
+    mv -f -- "$staged_coverage" "$COVERAGE_FILE"
+    if [ "$scan_status" -eq 1 ]; then
+      printf 'Some public repositories could not be fully scanned. Reporting partial coverage.\n' >&2
+    fi
+  elif [ "$scan_status" -ne 0 ]; then
+    return "$scan_status"
+  fi
   mv -f -- "$staged_report" "$REPORT_FILE"
 )
 

@@ -28,6 +28,12 @@ select_outcomes() {
 stage_record() {
   jq -es --slurpfile evaluation "$evaluation_file" '
     def positive_integer: type == "number" and . >= 1 and floor == .;
+    def valid_discovery:
+      . == null or (
+        (.attempt | positive_integer)
+        and (.repositories | type == "array" and length == (unique_by(.repository) | length)
+          and all(.[]; (.repository | type == "string" and test("\\A[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\\z"))
+            and (.scanned | type == "boolean"))));
     def public_evaluation($repository):
       ("https://github.com/" + $repository) as $prefix
       | {status, rubric_version, evidence: [
@@ -38,7 +44,7 @@ stage_record() {
         {judgment: (.judgment | {status, rubric_version})} end);
     def public_case($scores):
       .repository as $repository
-      | {repository, workflow, workflow_id: .source_run.workflow_id, run_url, status, pr_url}
+      | {repository, workflow, workflow_id: .source_run.workflow_id, run_url, status, pr_url, proposed_head_sha}
       + ($scores | {
         task_compliance: (.task_compliance | public_evaluation($repository)),
         diagnosis_accuracy: (.diagnosis_accuracy | public_evaluation($repository)),
@@ -48,6 +54,7 @@ stage_record() {
     | if .schema_version != 1 or (.cases | type) != "array"
        or (.run.id | positive_integer | not) or (.run.attempt | positive_integer | not)
        or (.run.cohort | IN("baseline", "intervention") | not)
+       or (.discovery | valid_discovery | not)
        or ($evaluation | length) != 1 or $evaluation[0].schema_version != 1
        or $evaluation[0].run != .run or ($evaluation[0].cases | type) != "array" then
       error("Invalid measurement or evaluation, or mismatched runs")
@@ -64,6 +71,8 @@ stage_record() {
         run: (.run | {id, url, branch, attempt, fix_attempt, cohort, started_at, finished_at, duration_seconds, conclusion}
           | if $all_public then . else del(.duration_seconds, .finished_at) end),
         cases: [.cases[] | select(.source_run.public == true) | public_case($scores[.run_url])],
+        discovery: (.discovery | if . == null then null else
+          {attempt, repositories: [.repositories[] | {repository, scanned}]} end),
         metrics: (if $all_public then .metrics else null end)
       }
   ' < "$measurement_file" > "$staged_record"
@@ -78,8 +87,29 @@ stage_index() {
       set -- "$@" "$prior_record"
     fi
   done
-  jq -se --slurpfile outcomes "$outcome_snapshot" '
+  jq -se --slurpfile outcomes "$outcome_snapshot" --slurpfile maintainer_time "$maintainer_time_file" \
+    --slurpfile discovery_audits "$discovery_audits_file" '
     def outcome_key($url; $workflow): [$url, $workflow] | @json;
+    def scan_key($id; $attempt): [$id, $attempt] | @json;
+    def github_url($path):
+      type == "string" and test("\\Ahttps://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/" + $path + "/[1-9][0-9]*\\z");
+    def timing_case:
+      type == "object"
+      and (.run_url | github_url("actions/runs"))
+      and (.pr_url | github_url("pull"))
+      and (.fix_count | type == "number" and . >= 1 and . <= 4294967295 and floor == .)
+      and (.hands_on_minutes | type == "number" and isfinite and . >= 0)
+      and (.categories | type == "array" and length > 0
+        and length == (unique | length)
+        and all(.[]; IN("lint", "formatting", "sca", "sast", "dast")));
+    def valid_audit:
+      .repository as $repo
+      | (.run_id | type == "number" and . >= 1 and floor == .)
+        and (.discovery_attempt | type == "number" and . >= 1 and floor == .)
+        and ($repo | type == "string" and test("\\A[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\\z"))
+        and (.expected_failed_run_urls | type == "array" and length == (unique | length)
+          and all(.[]; github_url("actions/runs")
+            and startswith("https://github.com/" + $repo + "/actions/runs/")));
     def score_counts:
       {eligible: (map(select(. != "not_applicable")) | length),
        evaluated: (map(select(IN("pass", "fail"))) | length),
@@ -99,12 +129,44 @@ stage_index() {
        ($outcomes[0].schema_version != 1 or ($outcomes[0].pull_requests | type) != "array")) then
       error("Invalid outcomes")
     else . end
+    | if ($maintainer_time | length) != 1 or ($maintainer_time[0] | type) != "array"
+         or any($maintainer_time[0][]; timing_case | not)
+         or ($maintainer_time[0] | length != (unique_by(.run_url) | length)) then
+        error("Expected valid maintainer timing entries with one entry per failed workflow run")
+      else . end
     | INDEX($outcomes[0].pull_requests[]?; outcome_key(.url; .workflow_id)) as $by_pr
+    | INDEX($maintainer_time[0][]; .run_url) as $by_run
+    | if ($discovery_audits | length) != 1 or ($discovery_audits[0] | type) != "array"
+         or any($discovery_audits[0][]; valid_audit | not)
+         or ($discovery_audits[0] | length != (unique_by([.run_id, .discovery_attempt, .repository]) | length)) then
+        error("Expected one valid discovery audit per repository and scan attempt")
+      else . end
+    | ($discovery_audits[0] | group_by([.run_id, .discovery_attempt])
+        | INDEX(.[]; scan_key(.[0].run_id; .[0].discovery_attempt))) as $audits_by_scan
     | sort_by(.run.started_at, .run.id, .run.attempt)
     | map(.cases |= map(
         $by_pr[outcome_key(.pr_url; .workflow_id)] as $observation
+        | $by_run[.run_url // ""] as $timing
         | if $observation == null then .
-          else . + {pull_request_outcome: ($observation | public_outcome)} end))
+          else .proposed_head_sha as $head
+            | . + {pull_request_outcome: ($observation | public_outcome),
+                   proposal_checks: ([$observation.proposal_checks[]? | select(.head == $head) | .checks] | first)}
+          end
+        | if $timing != null and .pr_url == $timing.pr_url then
+            . + {maintainer_time: ($timing | {fix_count: (.fix_count | floor), categories, hands_on_minutes})}
+          else . end)
+        | if .discovery == null then .
+          else . as $record
+            | .discovery.audited_failures = [
+                $audits_by_scan[scan_key(.run.id; .discovery.attempt)][]?
+                | .repository as $repo
+                | select(any($record.discovery.repositories[]; .repository == $repo))
+                | .expected_failed_run_urls as $expected
+                | {repository, expected: ($expected | length),
+                   found: ([$record.cases[] | select(.repository == $repo) | .run_url] | unique
+                     | map(select(. as $url | $expected | index($url) != null)) | length)}
+              ]
+          end)
     | . as $records
     | (group_by([.run.cohort, .run.id, .run.fix_attempt])
        | map(max_by(.run.attempt))) as $cohort_records
@@ -194,6 +256,8 @@ main() {
   history_directory=$3
   site_directory=$4
   outcomes_file=${5-}
+  maintainer_time_file=$(dirname -- "$0")/../dashboard/maintainer-time.json
+  discovery_audits_file=$(dirname -- "$0")/../dashboard/discovery-audits.json
   outcomes_history=$history_directory/$OUTCOMES_NAME
   index_file=$site_directory/$INDEX_NAME
 

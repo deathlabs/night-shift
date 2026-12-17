@@ -1,0 +1,25 @@
+{
+  "deathlabs/design-system": {
+    "style": [
+      {"workflow": "ci.yaml", "job": "Build, test, and scan", "step": "Lint the Component Library"}
+    ],
+    "quality": [
+      {"workflow": "ci.yaml", "job": "Build, test, and scan", "step": "Build the Component Library"},
+      {"workflow": "ci.yaml", "job": "Build, test, and scan", "step": "Run Unit Tests"}
+    ],
+    "security": [
+      {"workflow": "ci.yaml", "job": "Build, test, and scan", "step": "Scan for first-party vulnerabilities"},
+      {"workflow": "ci.yaml", "job": "Build, test, and scan", "step": "Scan for third-party vulnerabilities"}
+    ]
+  },
+  "deathlabs/sunshower": {
+    "style": [
+      {"workflow": "integrate.yaml", "job": "Quality Assurance", "step": "Check code formatting"}
+    ],
+    "quality": [],
+    "security": [
+      {"workflow": "integrate.yaml", "job": "Secrets", "step": "Run Trufflehog"},
+      {"workflow": "integrate.yaml", "job": "Software Composition Analysis", "step": "Check for CVEs"}
+    ]
+  }
+}

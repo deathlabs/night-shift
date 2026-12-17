@@ -5,7 +5,7 @@ readonly WORKSPACE_PREFIX='.refresh-repair-outcomes'
 readonly INDEX_NAME='index.json'
 
 usage() {
-  printf 'Usage: %s HISTORY_DIR OUTPUT\n' "${0##*/}" >&2
+  printf 'Usage: %s HISTORY_DIR OUTPUT [MEASUREMENT_JSON]\n' "${0##*/}" >&2
   exit 2
 }
 
@@ -17,12 +17,19 @@ fail() {
 collect_targets() {
   history_directory=$1
   target_file=$2
-  for history_record in "$history_directory"/*.json; do
+  measurement=${3-}
+  set -- "$history_directory"/*.json
+  if [ -n "$measurement" ]; then
+    set -- "$@" "$measurement"
+  fi
+  for history_record do
     [ -f "$history_record" ] && [ "${history_record##*/}" != "$INDEX_NAME" ] || continue
     jq -sc '
       if length != 1 or (.[0] | .schema_version != 1 or (.cases | type) != "array") then
         error("Expected one history record")
       else .[0].cases[] end
+      | select((has("source_run") | not) or .source_run.public == true)
+      | .workflow_id = (.workflow_id // .source_run.workflow_id)
       | select(.pr_url != null and .workflow_id != null)
       | ("https://github.com/" + .repository + "/pull/") as $prefix
       | if (.repository | test("\\A[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\\z")
@@ -30,12 +37,32 @@ collect_targets() {
            and (.pr_url | startswith($prefix)
              and (ltrimstr($prefix) | test("\\A[1-9][0-9]*\\z")))
            and (.workflow_id | type == "number" and . > 0 and floor == .)
-        then {url: .pr_url, repository, workflow_id}
+        then {url: .pr_url, repository, workflow_id,
+              proposed_head_sha: (.proposed_head_sha | strings | select(test("\\A[0-9a-f]{40}\\z")) // null)}
         else error("Invalid PR or workflow identity in history") end
     ' "$history_record" >> "$target_file" || fail "Could not parse history record $history_record"
   done
-  jq -sc 'unique_by([.url, .workflow_id])[]' "$target_file" > "$target_file.unique" ||
+  jq -sc 'group_by([.url, .workflow_id])[]
+    | .[0] + {proposed_heads: (map(.proposed_head_sha | strings) | unique)}
+    | del(.proposed_head_sha)' "$target_file" > "$target_file.unique" ||
     fail "Could not deduplicate repair targets"
+}
+
+collect_proposal_checks() {
+  if ! jq -e --arg repository "$repository" 'has($repository)' "$check_config" >/dev/null; then
+    return 0
+  fi
+  jq -r '.proposed_heads[]' "$target_file" > "$temporary_directory/check-heads"
+  while IFS= read -r head; do
+    if ! checks=$(sh "$check_script" "$repository" "$head" "$pr_file" "$check_config" "$temporary_directory"); then
+      printf 'Could not assess proposal checks for %s at %s\n' "$pr_url" "$head" >&2
+      checks=$(jq -c --arg repository "$repository" '
+        .[$repository] | . as $map | reduce ["style", "quality", "security"][] as $category ({};
+          .[$category] = (if $map[$category] == [] then "not_applicable" else "unavailable" end))
+      ' "$check_config")
+    fi
+    jq -nc --arg head "$head" --argjson checks "$checks" '{$head, $checks}'
+  done < "$temporary_directory/check-heads"
 }
 
 collect_one_outcome() (
@@ -73,6 +100,7 @@ collect_one_outcome() (
     fail "Invalid review response for $pr_url"
   reviews=$(jq -s '[.[][] | .state | select(IN("APPROVED", "CHANGES_REQUESTED", "COMMENTED", "DISMISSED", "PENDING"))]
     | group_by(.) | map({key:.[0],value:length}) | from_entries' "$reviews_file")
+  collect_proposal_checks > "$temporary_directory/proposal-checks.jsonl"
 
   status=not_applicable
   evidence=null
@@ -104,10 +132,10 @@ collect_one_outcome() (
 
   jq -nc --arg url "$pr_url" --argjson workflow "$workflow_id" --arg status "$status" \
     --arg observed "$observed_at" --argjson reviews "$reviews" --argjson evidence "$evidence" \
-    --slurpfile pr "$pr_file" '
+    --slurpfile pr "$pr_file" --slurpfile checks "$temporary_directory/proposal-checks.jsonl" '
     {url:$url,workflow_id:$workflow,state:$pr[0].state,merged_at:$pr[0].merged_at,
      observed_at:$observed,review_counts:$reviews,post_merge_status:$status,
-     post_merge_evidence_url:$evidence}
+     post_merge_evidence_url:$evidence, proposal_checks: $checks}
   '
 )
 
@@ -118,9 +146,12 @@ cleanup() {
 }
 
 main() {
-  [ "$#" -eq 2 ] && [ -n "$1" ] && [ -n "$2" ] || usage
+  [ "$#" -ge 2 ] && [ "$#" -le 3 ] && [ -n "$1" ] && [ -n "$2" ] || usage
   history_directory=$1
   output_file=$2
+  check_script=$(dirname -- "$0")/observe-proposal-checks.sh
+  check_config=$(dirname -- "$0")/../dashboard/proposal-checks.json
+  jq -e 'type == "object"' "$check_config" >/dev/null || fail "Expected repository check mappings"
   command -v gh >/dev/null 2>&1 || fail "gh is required"
   command -v jq >/dev/null 2>&1 || fail "jq is required"
 
@@ -136,7 +167,7 @@ main() {
   observed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 
   : > "$temporary_directory/targets.jsonl"
-  collect_targets "$history_directory" "$temporary_directory/targets.jsonl"
+  collect_targets "$history_directory" "$temporary_directory/targets.jsonl" "${3-}"
   while IFS= read -r target; do
     collect_one_outcome "$target"
   done < "$temporary_directory/targets.jsonl.unique" > "$temporary_directory/outcomes.jsonl"

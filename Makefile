@@ -4,8 +4,7 @@
 
 .DEFAULT_GOAL := preview
 
-SITE_DIR := site
-DASHBOARD_DIR := $(SITE_DIR)/dashboard
+DASHBOARD_DIR := dashboard
 TARGET_DIR := $(DASHBOARD_DIR)/target
 WASM_TARGET := wasm32-unknown-unknown
 WASM_FILE := $(TARGET_DIR)/$(WASM_TARGET)/release/night_shift_dashboard.wasm
@@ -16,7 +15,7 @@ PREVIEW_DIR := $(TARGET_DIR)/preview
 CACHED_REPORT := $(TARGET_DIR)/report/index.json
 REPORT_URL := https://deathlabs.github.io/night-shift/data/index.json
 PORT ?= 8000
-REPORT ?= $(wildcard $(SITE_DIR)/data/index.json)
+REPORT ?= $(wildcard $(DASHBOARD_DIR)/data/index.json)
 export NIGHT_SHIFT_PREVIEW_PORT := $(PORT)
 export NIGHT_SHIFT_PREVIEW_REPORT := $(REPORT)
 
@@ -56,7 +55,7 @@ build: $(if $(REPORT),,$(CACHED_REPORT)) $(BINDGEN)
 		--target "$(WASM_TARGET)" --release --locked --target-dir "$(TARGET_DIR)"
 	mkdir -p "$(PREVIEW_DIR)/data"
 	"$(BINDGEN)" --target web --no-typescript --out-dir "$(PREVIEW_DIR)/pkg" "$(WASM_FILE)"
-	cp "$(SITE_DIR)/index.html" "$(SITE_DIR)/style.css" "$(SITE_DIR)/app.js" "$(PREVIEW_DIR)/"
+	cp "$(DASHBOARD_DIR)/index.html" "$(DASHBOARD_DIR)/style.css" "$(DASHBOARD_DIR)/app.js" "$(PREVIEW_DIR)/"
 	cp -- "$${NIGHT_SHIFT_PREVIEW_REPORT:-$(CACHED_REPORT)}" "$(PREVIEW_DIR)/data/index.json"
 
 # ---------------------------------------------------------
