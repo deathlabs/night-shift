@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Night Shift</title>
-  <link rel="stylesheet" href="./style.css?v=29">
+  <link rel="stylesheet" href="./style.css?v=32">
 </head>
 <body>
   <main class="page">
@@ -39,21 +39,13 @@
       <noscript><p class="load-status">JavaScript is required to display metrics.</p></noscript>
 
       <div id="dashboard-content" hidden>
-        <div class="standards">
-          <label>Standards
-            <select id="standards-mode">
-              <option value="official">Official</option>
-              <option value="custom">Custom</option>
-            </select>
-          </label>
-          <button id="reset" hidden>Reset to official</button>
-          <button id="export" hidden>Download standards.json</button>
-          <p id="standards-note" role="status"></p>
-        </div>
         <h3 id="moe">Measures of Effectiveness (MOEs)</h3>
         <div class="moe-intro">
           <p id="moe-description">These measures estimate how much maintenance time Night Shift saves developers each month. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.</p>
-          <label>Month <select id="month"></select></label>
+          <div class="month-controls">
+            <select id="month" aria-label="Month"></select>
+            <button id="reset" type="button" aria-label="Reset all standards to defaults" hidden>Reset</button>
+          </div>
         </div>
         <table class="metrics-table" aria-labelledby="moe" aria-describedby="moe-description">
           <thead>
@@ -82,6 +74,6 @@
       </div>
     </section>
   </main>
-  <script type="module" src="./app.js?v=33"></script>
+  <script type="module" src="./app.js?v=34"></script>
 </body>
 </html>

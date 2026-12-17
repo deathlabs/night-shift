@@ -1,10 +1,7 @@
 const status = document.querySelector("#load-status");
 const content = document.querySelector("#dashboard-content");
 const percentages = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const mode = document.querySelector("#standards-mode");
 const reset = document.querySelector("#reset");
-const download = document.querySelector("#export");
-const note = document.querySelector("#standards-note");
 const storageKey = "night-shift.standards.v1";
 let standards;
 
@@ -109,8 +106,7 @@ function monthlySavings(minutes) {
   return parts.join(", ") + " saved per month";
 }
 
-function standardField(key, targets, unit, formatted, update) {
-  if (mode.value === "official") return formatted;
+function standardField(key, targets, unit, update) {
   const label = element("label");
   const input = element("input");
   input.type = "number";
@@ -135,7 +131,6 @@ function standardField(key, targets, unit, formatted, update) {
     }
     if (!input.validity.valid) input.reportValidity();
     update(input.validity.valid ? targets[key] : null);
-    download.disabled = !!content.querySelector("input:invalid");
   };
   return label;
 }
@@ -153,7 +148,7 @@ function monthlyRows(minutes = {}) {
     monthlySavings(total), judgementBadge(total, target));
   const categories = entries.map(([key, standard]) => {
     const value = minutes[key] ?? 0;
-    const field = standardField(key, monthlyTargets, "min/month", monthlySavings(standard), next => {
+    const field = standardField(key, monthlyTargets, "min/month", next => {
       row.cells[3].replaceChildren(judgementBadge(value, next));
       const sum = content.querySelector("#efficiency input:invalid") ? null : monthlyTotal(monthlyTargets);
       summary.cells[1].textContent = monthlySavings(sum);
@@ -176,7 +171,6 @@ function configureMonths(view) {
   selector.onchange = () => {
     const rows = monthlyRows(view.monthly_minutes[selector.value]);
     document.querySelector("#efficiency").replaceChildren(...rows);
-    download.disabled = !!content.querySelector("input:invalid");
   };
   return selector.onchange;
 }
@@ -188,7 +182,7 @@ function capabilityRows(discovery, capabilities) {
     const target = standards.percentages[key];
     const percent = total && passed != null ? 100 * passed / total : null;
     const result = percent == null ? "Unavailable" : percentages.format(percent) + "% " + outcome;
-    const field = standardField(key, standards.percentages, "%", target + "% " + outcome, next => {
+    const field = standardField(key, standards.percentages, "%", next => {
       row.cells[3].replaceChildren(judgementBadge(percent, next));
     });
     const row = metricRow(title, field, result, judgementBadge(percent, target),
@@ -238,37 +232,34 @@ async function loadStandards() {
   return response.json();
 }
 
-let custom;
-
 function saveSettings(clear = false) {
   try {
     if (clear) {
       localStorage.removeItem(storageKey);
       return;
     }
-    localStorage.setItem(storageKey, JSON.stringify({ mode: mode.value, custom }));
+    localStorage.setItem(storageKey, JSON.stringify(standards));
   } catch {
-    note.textContent = "Browser storage is unavailable. Changes apply only to this page.";
+    console.warn("Browser storage is unavailable. Changes apply only to this page.");
   }
 }
 
 function configureStandards(view, official) {
-  mode.value = "official";
-  custom = structuredClone(official);
+  standards = structuredClone(official);
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    const saved = stored?.mode === "custom" ? stored.custom : stored;
     if (saved) {
-      for (const [group, targets] of Object.entries(custom)) {
+      for (const [group, targets] of Object.entries(standards)) {
         for (const key of Object.keys(targets)) {
-          const value = saved.custom?.[group]?.[key];
+          const value = saved[group]?.[key];
           if (typeof value === "number" && value >= 0 &&
               (group === "percentages" ? value <= 100 : Number.isSafeInteger(value))) {
             targets[key] = value;
           }
         }
       }
-      if (!Number.isSafeInteger(monthlyTotal(custom.monthly_minutes))) custom = structuredClone(official);
-      if (saved.mode === "custom") mode.value = "custom";
+      if (!Number.isSafeInteger(monthlyTotal(standards.monthly_minutes))) standards = structuredClone(official);
     }
   } catch {
     // Use official standards if storage is blocked or corrupt.
@@ -276,32 +267,15 @@ function configureStandards(view, official) {
 
   const renderMonth = configureMonths(view);
   function render() {
-    const editing = mode.value === "custom";
-    standards = editing ? custom : official;
-    reset.hidden = download.hidden = !editing;
-    note.textContent = editing
-      ? "Edit the Standard column. Changes apply to all months in this browser only."
-      : "All months use the current project standards. Select Custom to try different values.";
     document.querySelector("#effectiveness").replaceChildren(...capabilityRows(view.discovery, view.capabilities));
     renderMonth();
   }
 
-  mode.onchange = () => {
-    render();
-    saveSettings();
-  };
+  reset.hidden = false;
   reset.onclick = () => {
-    custom = structuredClone(official);
-    mode.value = "official";
-    render();
+    standards = structuredClone(official);
     saveSettings(true);
-    mode.focus();
-  };
-  download.onclick = () => {
-    const link = element("a");
-    link.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(custom, null, 2) + "\n");
-    link.download = "standards.json";
-    link.click();
+    render();
   };
   render();
 }

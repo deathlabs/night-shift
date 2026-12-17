@@ -62,7 +62,10 @@ p {
   flex: 1 1 24rem;
 }
 
-.moe-intro label {
+.month-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-left: auto;
   white-space: nowrap;
 }
@@ -249,24 +252,8 @@ section > p, section > ul {
   }
 }
 
-.standards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--surface);
-  font-size: 0.875rem;
-}
-
-.standards p {
-  flex-basis: 100%;
-  color: var(--muted);
-}
-
-#dashboard-content :is(select, button, input) {
+#reset,
+#dashboard-content :is(select, input) {
   padding: 0.35rem 0.5rem;
   font: inherit;
   color: inherit;
@@ -275,17 +262,13 @@ section > p, section > ul {
   border-radius: 0.35rem;
 }
 
-#dashboard-content select {
-  margin-left: 0.4rem;
-}
-
-#dashboard-content button:enabled:hover {
+#reset:hover {
   border-color: var(--pass);
   cursor: pointer;
 }
 
-#dashboard-content button:disabled {
-  opacity: 0.5;
+#reset {
+  font-size: 0.875rem;
 }
 
 #dashboard-content input {
