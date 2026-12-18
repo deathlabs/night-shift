@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-readonly FIX_JOB_NAME='Propose fixes'
-readonly FIND_JOB_NAME='Find problems'
+readonly FIX_JOB_NAME='Fix'
+readonly FIND_JOB_NAME='Find'
 readonly ACTIVITY_STEP_NAME='Upload activity'
 readonly ACTIVITY_ARTIFACT_PREFIX='night-shift-activity'
 readonly WORKSPACE_PREFIX='.night-shift-measure'
