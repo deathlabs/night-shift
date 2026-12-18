@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   find:
-    name: Find problems
+    name: Find
     runs-on: ubuntu-latest
     outputs:
       artifact_name: ${{ steps.discovery.outputs.artifact_name }}
@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: error
 
   fix:
-    name: Propose fixes
+    name: Fix
     needs: find
     runs-on: ubuntu-latest
     outputs:
@@ -166,7 +166,7 @@ jobs:
         run: exit 1
 
   measure:
-    name: Measure output
+    name: Measure
     needs: fix
     if: ${{ !cancelled() && needs.fix.outputs.artifact_name != '' }}
     runs-on: ubuntu-latest
@@ -206,7 +206,7 @@ jobs:
           if-no-files-found: error
 
   evaluate:
-    name: Evaluate value added
+    name: Evaluate
     needs: [find, measure]
     if: ${{ !cancelled() && needs.find.result == 'success' && needs.measure.result == 'success' }}
     runs-on: ubuntu-latest
@@ -286,7 +286,7 @@ jobs:
           if-no-files-found: error
 
   report:
-    name: Report results
+    name: Report
     needs: [measure, evaluate]
     if: ${{ !cancelled() && needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
     runs-on: ubuntu-latest
@@ -379,7 +379,7 @@ jobs:
           if-no-files-found: error
 
   visualize:
-    name: Update dashboard
+    name: Visualize
     needs: report
     if: ${{ !cancelled() && needs.report.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
