@@ -96,14 +96,20 @@ stage_record() {
 }
 
 stage_index() {
-  # Rebuild from the staged attempt and the other persisted attempts.
-  set -- "$staged_record"
+  set --
+  if [ -n "$record" ]; then
+    set -- "$staged_record"
+  fi
   for prior_record in "$history_directory"/*.json; do
     if [ -f "$prior_record" ] && [ "$prior_record" != "$record" ] &&
       [ "${prior_record##*/}" != "$INDEX_NAME" ]; then
       set -- "$@" "$prior_record"
     fi
   done
+  if [ "$#" -eq 0 ]; then
+    printf 'Cannot refresh a report without run history.\n' >&2
+    return 1
+  fi
   jq -se --slurpfile outcomes "$outcome_snapshot" --slurpfile maintainer_time "$maintainer_time_file" \
     --slurpfile historical "$historical_repairs_file" --slurpfile discovery_audits "$discovery_audits_file" '
     def outcome_key($url; $workflow): [$url, $workflow] | @json;
@@ -223,18 +229,22 @@ publish_file() {
 }
 
 publish_report() {
-  check_file_target "$record"
+  if [ -n "$record" ]; then
+    check_file_target "$record"
+    backup_target "$record" "$history_workspace/previous-record"
+  fi
   check_file_target "$outcomes_history"
   check_file_target "$index_file"
 
-  backup_target "$record" "$history_workspace/previous-record"
   if [ -n "$staged_outcomes" ]; then
     backup_target "$outcomes_history" "$history_workspace/previous-outcomes"
   fi
 
   # Publish the index last. Until then the previous index remains usable.
   publication_started=true
-  publish_file "$staged_record" "$record"
+  if [ -n "$record" ]; then
+    publish_file "$staged_record" "$record"
+  fi
   if [ -n "$staged_outcomes" ]; then
     publish_file "$staged_outcomes" "$outcomes_history"
   fi
@@ -246,7 +256,7 @@ cleanup() {
   # A successful rename removes the staged index. If it is still there,
   # restore any history files that were replaced before publication failed.
   if [ "$publication_started" = true ] && [ -f "$staged_index" ]; then
-    if ! restore_target "$record" "$history_workspace/previous-record"; then
+    if [ -n "$record" ] && ! restore_target "$record" "$history_workspace/previous-record"; then
       printf 'Could not restore report history from %s\n' "$history_workspace" >&2
       exit 1
     fi
@@ -266,16 +276,23 @@ cleanup() {
 }
 
 main() {
-  if [ "$#" -lt 4 ] || [ "$#" -gt 5 ]; then
+  if [ "${1-}" = --refresh ] && [ "$#" -eq 4 ] && [ -n "$4" ]; then
+    measurement_file=
+    history_directory=$2
+    site_directory=$3
+    outcomes_file=$4
+  elif [ "${1-}" != --refresh ] && [ "$#" -ge 4 ] && [ "$#" -le 5 ] && [ -n "$1" ]; then
+    measurement_file=$1
+    evaluation_file=$2
+    history_directory=$3
+    site_directory=$4
+    outcomes_file=${5-}
+  else
     printf 'Usage: %s MEASUREMENT_JSON EVALUATION_JSON HISTORY_DIR SITE_DATA_DIR [OUTCOMES_JSON]\n' "${0##*/}" >&2
+    printf '       %s --refresh HISTORY_DIR SITE_DATA_DIR OUTCOMES_JSON\n' "${0##*/}" >&2
     return 2
   fi
 
-  measurement_file=$1
-  evaluation_file=$2
-  history_directory=$3
-  site_directory=$4
-  outcomes_file=${5-}
   historical_repairs_file=$history_directory/reference/historical-repairs.json
   maintainer_time_file=$history_directory/reference/maintainer-time.json
   discovery_audits_file=$history_directory/reference/discovery-audits.json
@@ -308,9 +325,12 @@ main() {
   staged_record=$history_workspace/record.json
   staged_index=$site_workspace/index.json
   select_outcomes
-  stage_record
-  record_name=$(jq -r '.run | "\(.id)-\(.attempt).json"' "$staged_record")
-  record=$history_directory/$record_name
+  record=
+  if [ -n "$measurement_file" ]; then
+    stage_record
+    record_name=$(jq -r '.run | "\(.id)-\(.attempt).json"' "$staged_record")
+    record=$history_directory/$record_name
+  fi
   stage_index
   publish_report
 }

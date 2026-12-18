@@ -1,12 +1,15 @@
 name: Build and upload dashboard
 description: Update repair history and prepare the dashboard for Pages or branch preview.
 inputs:
+  refresh-only:
+    description: Recalculate existing records without adding a Night Shift run
+    default: 'false'
   measurement:
     description: Measurement artifact name
-    required: true
+    required: false
   evaluation:
     description: Evaluation artifact name
-    required: true
+    required: false
   reader-client-id:
     description: Reader app client ID
     required: true
@@ -21,11 +24,13 @@ runs:
   using: composite
   steps:
     - name: Download measurement
+      if: inputs.refresh-only != 'true'
       uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
       with:
         name: ${{ inputs.measurement }}
         path: ${{ runner.temp }}
     - name: Download evaluation
+      if: inputs.refresh-only != 'true'
       uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
       with:
         name: ${{ inputs.evaluation }}
@@ -47,20 +52,29 @@ runs:
         permission-pull-requests: read
     - name: Refresh tracked repair outcomes
       id: outcomes
-      continue-on-error: true
+      continue-on-error: ${{ inputs.refresh-only != 'true' }}
       shell: sh
       env:
         GH_TOKEN: ${{ steps.reader-token.outputs.token }}
+        REFRESH_ONLY: ${{ inputs.refresh-only }}
       run: |
-        ./scripts/refresh-repair-outcomes.sh "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json" \
-          "$RUNNER_TEMP/measurement.json"
+        set -- "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json"
+        if [ "$REFRESH_ONLY" != true ]; then
+          set -- "$@" "$RUNNER_TEMP/measurement.json"
+        fi
+        ./scripts/refresh-repair-outcomes.sh "$@"
     - name: Build public report
       shell: sh
       env:
         OUTCOMES_STATUS: ${{ steps.outcomes.outcome }}
+        REFRESH_ONLY: ${{ inputs.refresh-only }}
       run: |
-        set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" \
-          "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/report-data"
+        set -- "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/report-data"
+        if [ "$REFRESH_ONLY" = true ]; then
+          set -- --refresh "$@"
+        else
+          set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" "$@"
+        fi
         if [ "$OUTCOMES_STATUS" = success ]; then
           set -- "$@" "$RUNNER_TEMP/outcomes.json"
         else

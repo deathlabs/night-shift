@@ -49,7 +49,10 @@ main() {
     run=$(jq -er 'select(.expired == false) | .workflow_run.id' "$work/latest")
     name=$(jq -er '.name' "$work/latest")
     gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$work/run"
-    jq -e '.path == ".github/workflows/night-shift.yml" and (.event == "schedule" or .event == "workflow_dispatch")' \
+    jq -e '
+      (.path == ".github/workflows/night-shift.yml" and (.event | IN("schedule", "workflow_dispatch")))
+      or (.path == ".github/workflows/update-docs.yml" and .event == "workflow_dispatch")
+    ' \
       "$work/run" >/dev/null
     gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$history"
   fi

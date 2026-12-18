@@ -1,0 +1,116 @@
+name: Weekly discussion
+description: Compare tracked items and preview or publish the run comment.
+inputs:
+  inventory:
+    description: Find artifact, when available
+    required: false
+  repairs:
+    description: Fix artifact, when available
+    required: false
+  reader-client-id:
+    description: Reader app client ID
+    required: true
+  reader-private-key:
+    description: Reader app private key
+    required: true
+  writer-client-id:
+    description: Writer app client ID
+    required: true
+  writer-private-key:
+    description: Writer app private key
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Read reporting settings and original run date
+      id: settings
+      shell: sh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        jq -er -f scripts/discussion-config.jq config/reporting.json >> "$GITHUB_OUTPUT"
+        test -f "/usr/share/zoneinfo/$(jq -er .discussions.timezone config/reporting.json)"
+        started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+        printf 'started=%s\n' "$started" >> "$GITHUB_OUTPUT"
+        if [ "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH" ]; then
+          echo 'mode=publish' >> "$GITHUB_OUTPUT"
+        else
+          echo 'mode=preview' >> "$GITHUB_OUTPUT"
+        fi
+    - name: Download original inventory
+      if: steps.settings.outputs.enabled == 'true' && inputs.inventory != ''
+      id: inventory
+      continue-on-error: true
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: ${{ inputs.inventory }}
+    - name: Download repair results
+      if: steps.inventory.outcome == 'success' && inputs.repairs != ''
+      continue-on-error: true
+      uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: ${{ inputs.repairs }}
+    - name: Restore last complete discussion snapshot
+      if: steps.inventory.outcome == 'success'
+      id: baseline
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      shell: sh
+      run: ./scripts/restore-discussion.sh
+    - name: Create inventory token
+      if: steps.baseline.outcome == 'success'
+      id: reader
+      continue-on-error: true
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        owner: deathlabs
+        client-id: ${{ inputs.reader-client-id }}
+        private-key: ${{ inputs.reader-private-key }}
+        permission-actions: read
+        permission-issues: read
+        permission-pull-requests: read
+    - name: Refresh items after repairs
+      if: steps.reader.outcome == 'success'
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ steps.reader.outputs.token }}
+      shell: sh
+      run: ./scripts/get-tracked-items.sh --report
+    - name: Render run report
+      if: steps.settings.outputs.enabled == 'true'
+      id: render
+      env:
+        FIRST: ${{ steps.baseline.outputs.first }}
+        RUN_STARTED_AT: ${{ steps.settings.outputs.started }}
+      shell: sh
+      run: ./scripts/build-discussion.sh > "$RUNNER_TEMP/discussion.md"
+    - name: Create discussion token
+      if: steps.render.outcome == 'success' && steps.settings.outputs.mode == 'publish'
+      id: writer
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        owner: ${{ steps.settings.outputs.owner }}
+        repositories: ${{ steps.settings.outputs.repo }}
+        client-id: ${{ inputs.writer-client-id }}
+        private-key: ${{ inputs.writer-private-key }}
+        permission-discussions: write
+    - name: Preview or publish weekly discussion comment
+      if: steps.render.outcome == 'success'
+      id: comment
+      env:
+        GH_TOKEN: ${{ steps.writer.outputs.token }}
+        RUN_STARTED_AT: ${{ steps.settings.outputs.started }}
+        MODE: ${{ steps.settings.outputs.mode }}
+      shell: sh
+      run: ./scripts/publish-discussion.sh "$RUNNER_TEMP/discussion.md" "$MODE"
+    - name: Save complete published inventory
+      if: steps.comment.outputs.published == 'true' && steps.render.outputs.complete == 'true'
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: night-shift-discussion-${{ github.run_attempt }}
+        path: snapshot.json
+        if-no-files-found: error
+        retention-days: 90

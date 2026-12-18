@@ -1,0 +1,35 @@
+---
+name: Visualize
+
+on:
+  workflow_call:
+    inputs:
+      pages_artifact:
+        required: true
+        type: string
+
+jobs:
+  visualize:
+    name: Visualize
+    if: ${{ !cancelled() && inputs.pages_artifact != '' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy dashboard
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: ${{ inputs.pages_artifact }}
+      - name: Link to published dashboard
+        shell: sh
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          printf '[Night Shift dashboard](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

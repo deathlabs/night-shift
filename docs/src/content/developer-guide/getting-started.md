@@ -3,10 +3,27 @@
 Use this guide to configure the [Night Shift workflow](https://github.com/deathlabs/night-shift/blob/main/.github/workflows/night-shift.yml) in `deathlabs/night-shift`.
 For a local dashboard preview, follow the [documentation setup steps](proposing-a-change-to-the-docs.md).
 
-**Every run can open pull requests and incur OpenAI API charges.**
+**Every Night Shift run can open pull requests and incur OpenAI API charges.**
 The workflow has no dry-run option.
 Runs on other branches skip history uploads and Pages deployment, but can still propose repairs.
 Maintainers decide whether to merge proposed repairs.
+
+## Refresh Dashboard Numbers
+
+To refresh existing metrics after a review, merge, or CI run, open [Update Docs](https://github.com/deathlabs/night-shift/actions/workflows/update-docs.yml), select **Run workflow**, and keep the default branch selected.
+No inputs are required. You can also run it from the command line.
+
+```bash
+gh workflow run update-docs.yml --repo deathlabs/night-shift
+```
+
+**Report** restores the latest saved history and checks the tracked pull requests and workflow results again.
+**Visualize** publishes the rebuilt [dashboard](../dashboard.md) on the default branch. Other branches produce a preview artifact.
+Update Docs shares a queue with Night Shift, so an active run on the same branch finishes first.
+
+The refresh uses the reader app and skips discovery, repairs, evaluation, and discussion publication.
+It adds no Night Shift run to the metrics. An approval alone does not earn credit. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.
+If history cannot be restored or the outcome refresh fails, the published site stays unchanged.
 
 ## Prepare the Repository
 

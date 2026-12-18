@@ -24,7 +24,8 @@ case "$1 $2" in
       workflow_run:{id:.,head_branch:(if .==3 then "preview" else "main" end),head_repository_id:123}}'
     ;;
   'api repos/example/project/actions/runs/2')
-    printf '{"path":".github/workflows/night-shift.yml","event":"schedule"}\n'
+    jq -nc --arg path "${WORKFLOW:-night-shift.yml}" --arg event "${EVENT:-schedule}" \
+      '{path:(".github/workflows/" + $path), $event}'
     ;;
   'run download')
     test "$3" = 2
@@ -40,6 +41,13 @@ jq '.run.id = 2' "$SNAPSHOT/1-1.json" > "$work/empty.json"
 ./scripts/build-report.sh "$work/empty.json" "$work/empty.json" "$work/restored" "$work/data"
 jq -e '.history_storage == "artifact" and (.records | length == 2)' "$work/data/index.json" >/dev/null
 test -s "$work/restored/.outcomes.json"
+
+WORKFLOW=update-docs.yml EVENT=workflow_dispatch ./scripts/restore-history.sh "$work/refresh"
+cmp "$SNAPSHOT/1-1.json" "$work/refresh/1-1.json"
+if WORKFLOW=update-docs.yml EVENT=pull_request ./scripts/restore-history.sh "$work/untrusted" 2>/dev/null; then
+  printf 'Accepted a history snapshot from a pull request\n' >&2
+  exit 1
+fi
 
 rm "$SNAPSHOT/.outcomes.json"
 if ./scripts/restore-history.sh "$work/broken" 2>/dev/null; then
