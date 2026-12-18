@@ -139,15 +139,17 @@ gh run view RUN_ID --repo deathlabs/night-shift
 3. Review `failing-workflows.jsonl` for failures on each repository's default branch.
 4. Check `tracked-items.json` for prior issues, pull requests, and reply IDs.
 5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
-6. Check **Measure output** and **Evaluate value added** for results.
-7. For a default-branch run, verify that **Update dashboard** succeeded and open the [dashboard](../dashboard.md).
-8. For a default-branch run, verify that the **Discussion** job succeeded and open the [Night Shift discussion category](https://github.com/orgs/deathlabs/discussions/categories/night-shift). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
+6. Check **Measure** and **Evaluate** for results.
+7. For a default-branch run, verify that **Visualize** succeeded and open the [dashboard](../dashboard.md).
+8. For a default-branch run, verify that the **Preview or publish weekly discussion comment** step in **Report** succeeded and open the [Night Shift discussion category](https://github.com/orgs/deathlabs/discussions/categories/night-shift). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
 
-Runs on other branches show a preview in the Actions job summary. They do not publish comments or update the comparison snapshot.
+Runs on other branches show a preview in the **Report** job summary. They do not publish comments or update the comparison snapshot.
 
-### How the Discussion job works
+**Report** can publish a discussion even if **Measure** or **Evaluate** fails or skips. The dashboard requires both jobs to succeed. A discussion failure marks **Report** as failed, but **Visualize** can still deploy a successfully uploaded dashboard.
 
-After **Fix**, **Discussion** refreshes the inventory. It checks the latest Actions runs for each open pull request's head commit.
+### How Report publishes discussions
+
+**Report** refreshes the inventory after repairs. It checks the latest Actions runs for each open pull request's head commit.
 The report includes public item titles and links. It omits comment and review text.
 
 After publication, the job saves a complete inventory as `snapshot.json` in the `night-shift-discussion-<attempt>` artifact for 90 days.
@@ -166,5 +168,5 @@ Use `triggers` to enable scheduled or manual reports. Use `sections` to select t
 * **Token creation fails.** Check the app's client ID, matching PEM, installation, repository selection, and permissions.
 * **Propose repairs was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.
 * **Codex reports an authentication or quota error.** Check the project key, billing, model access, and usage limits.
-* **The dashboard did not update.** Check **Report results** and the Pages deployment. Other branches produce a `night-shift-preview-*` artifact.
-* **No discussion comment appeared.** Check the **Discussion** job, the writer app's Discussions permission and installation on `deathlabs/.github`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.
+* **The dashboard did not update.** Check **Build and upload dashboard** in **Report** and the **Visualize** job. Other branches produce a `night-shift-preview-*` artifact.
+* **No discussion comment appeared.** Check the publication step in **Report**, the writer app's Discussions permission and installation on `deathlabs/.github`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.

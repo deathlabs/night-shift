@@ -295,133 +295,17 @@ jobs:
 
   report:
     name: Report
-    needs: [measure, evaluate]
-    if: ${{ !cancelled() && needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
+    needs: [find, fix, measure, evaluate]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     outputs:
-      pages_artifact: ${{ steps.dashboard.outputs.pages_artifact }}
+      pages_artifact: ${{ steps.site.outcome == 'success' && steps.site.outputs.pages_artifact || '' }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Download measurement
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ needs.measure.outputs.artifact_name }}
-          path: ${{ runner.temp }}
-      - name: Download evaluation
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ needs.evaluate.outputs.artifact_name }}
-          path: ${{ runner.temp }}
-      - name: Restore cumulative history
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: ./scripts/restore-history.sh "$RUNNER_TEMP/report-history"
-      - name: Create outcomes token
-        id: reader-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          owner: deathlabs
-          client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
-          private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
-          permission-actions: read
-          permission-pull-requests: read
-      - name: Refresh tracked repair outcomes
-        id: outcomes
-        continue-on-error: true
-        shell: sh
-        env:
-          GH_TOKEN: ${{ steps.reader-token.outputs.token }}
-        run: |
-          ./scripts/refresh-repair-outcomes.sh "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/outcomes.json" \
-            "$RUNNER_TEMP/measurement.json"
-      - name: Build public report
-        shell: sh
-        env:
-          OUTCOMES_STATUS: ${{ steps.outcomes.outcome }}
-        run: |
-          set -- "$RUNNER_TEMP/measurement.json" "$RUNNER_TEMP/evaluation.json" \
-            "$RUNNER_TEMP/report-history" "$RUNNER_TEMP/report-data"
-          if [ "$OUTCOMES_STATUS" = success ]; then
-            set -- "$@" "$RUNNER_TEMP/outcomes.json"
-          else
-            printf '::warning::Outcome refresh failed. Using the previous observed outcomes.\n'
-          fi
-          ./scripts/build-report.sh "$@"
-      - name: Save cumulative history
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: night-shift-history-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/report-history
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 90
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Build dashboard
-        id: dashboard
-        shell: sh
-        run: |
-          ./scripts/build-dashboard.sh "$RUNNER_TEMP/report-data/index.json" "$RUNNER_TEMP/docs"
-          uvx --from "$(cat docs/requirements.txt)" zensical build --strict \
-            --config-file "$RUNNER_TEMP/docs/zensical.toml"
-          printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - name: Upload dashboard for GitHub Pages
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
-        with:
-          name: ${{ steps.dashboard.outputs.pages_artifact }}
-          path: ${{ runner.temp }}/docs/public
-      - name: Upload branch preview
-        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: night-shift-preview-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/docs/public
-          if-no-files-found: error
-
-  visualize:
-    name: Visualize
-    needs: report
-    if: ${{ !cancelled() && needs.report.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - name: Deploy dashboard
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
-        with:
-          artifact_name: ${{ needs.report.outputs.pages_artifact }}
-      - name: Link to published dashboard
-        shell: sh
-        env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          printf '[Night Shift dashboard](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
-
-  discussion:
-    name: Discussion
-    needs: [find, fix]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - id: checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Read reporting settings and original run date
@@ -512,3 +396,41 @@ jobs:
           path: snapshot.json
           if-no-files-found: error
           retention-days: 90
+      # A failed discussion must not block a dashboard with complete inputs.
+      - name: Build and upload dashboard
+        id: site
+        if: >-
+          ${{ !cancelled() && steps.checkout.outcome == 'success' &&
+              needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
+        uses: ./.github/actions/dashboard
+        with:
+          measurement: ${{ needs.measure.outputs.artifact_name }}
+          evaluation: ${{ needs.evaluate.outputs.artifact_name }}
+          reader-client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          reader-private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
+
+  visualize:
+    name: Visualize
+    needs: report
+    if: ${{ !cancelled() && needs.report.outputs.pages_artifact != '' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy dashboard
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: ${{ needs.report.outputs.pages_artifact }}
+      - name: Link to published dashboard
+        shell: sh
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          printf '[Night Shift dashboard](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
