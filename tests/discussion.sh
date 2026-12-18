@@ -13,6 +13,9 @@ cat > gh <<'MOCK'
 set -eu
 case "$*" in
   *'query('*'discussionCategory('*)
+    test "$4" = owner=deathlabs
+    test "$6" = name=night-shift
+    test "$8" = slug=general
     echo '{"data":{"repository":{"id":"repo","discussionCategory":{"id":"category"}}}}' ;;
   *'discussions(first:'*)
     test "$3" = --paginate

@@ -64,7 +64,7 @@ If the apps already exist, check their permissions and installations before crea
 GitHub grants Metadata access automatically.
 Leave all other repository, organization, and account permissions at **No access**.
 
-Install the writer app on the `deathlabs/.github` repository. Night Shift uses it to publish reports in the organization's Discussions.
+Install the writer app on the `deathlabs/night-shift` repository. Night Shift uses it to publish reports in the repository’s Discussions.
 
 ### Save Credentials and Install Each App
 
@@ -130,7 +130,7 @@ Use **New repository secret** on the [Secrets tab](https://github.com/deathlabs/
 Include the `BEGIN` and `END` lines in each PEM value.
 Keep private keys and API keys out of source control.
 
-The workflow creates a separate writer token for Discussions. Grant the writer app Discussions read and write access on `deathlabs/.github`. The run also needs the repository-scoped credentials listed above.
+The workflow creates a separate writer token for Discussions. Grant the writer app Discussions read and write access on `deathlabs/night-shift`. The run also needs the repository-scoped credentials listed above.
 
 Review `config/reporting.json` to configure the discussion repository, category, weekly schedule, timezone, run types, and report sections. Keep the tracked author and responder logins in `config/tracked-users.json`.
 
@@ -160,7 +160,7 @@ gh run view RUN_ID --repo deathlabs/night-shift
 5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
 6. Check **Measure** and **Evaluate** for results.
 7. For a default-branch run, verify that **Visualize** succeeded and open the [dashboard](../dashboard.md).
-8. For a default-branch run, verify that the **Preview or publish weekly discussion comment** step in **Report** succeeded and open the [Night Shift discussion category](https://github.com/orgs/deathlabs/discussions/categories/night-shift). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
+8. For a default-branch run, verify that the **Preview or publish weekly discussion comment** step in **Report** succeeded and open the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
 
 Runs on other branches show a preview in the **Report** job summary. They do not publish comments or update the comparison snapshot.
 
@@ -188,4 +188,4 @@ Use `triggers` to enable scheduled or manual reports. Use `sections` to select t
 * **Propose repairs was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.
 * **Codex reports an authentication or quota error.** Check the project key, billing, model access, and usage limits.
 * **The dashboard did not update.** Check **Build and upload dashboard** in **Report** and the **Visualize** job. Other branches produce a `night-shift-preview-*` artifact.
-* **No discussion comment appeared.** Check the publication step in **Report**, the writer app's Discussions permission and installation on `deathlabs/.github`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.
+* **No discussion comment appeared.** Check the publication step in **Report**, the writer app's Discussions permission and installation on `deathlabs/night-shift`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.

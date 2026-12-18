@@ -1,8 +1,8 @@
 {
   "discussions": {
     "organization": "deathlabs",
-    "repository": ".github",
-    "category": "night-shift",
+    "repository": "night-shift",
+    "category": "general",
     "frequency": "weekly",
     "week_starts_on": "monday",
     "timezone": "America/New_York"

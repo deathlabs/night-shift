@@ -1,6 +1,6 @@
 # Weekly Reports
 
-Night Shift posts reports in the [Night Shift discussion category](https://github.com/orgs/deathlabs/discussions/categories/night-shift). Each week has one discussion. Each run on the default branch adds a comment to that discussion, including manually started runs.
+Night Shift posts reports in the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Each week has one discussion. Each run on the default branch adds a comment to that discussion, including manually started runs.
 
 ## Find a run report
 
