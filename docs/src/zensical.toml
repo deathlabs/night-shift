@@ -10,6 +10,7 @@ nav = [
   { "User Guide" = [
     "user-guide/index.md",
     { "Getting Started" = "user-guide/getting-started.md" },
+    { "Weekly Reports" = "user-guide/weekly-reports.md" },
     { "Success Criteria" = "user-guide/success-criteria.md" },
   ] },
   { "Developer Guide" = [

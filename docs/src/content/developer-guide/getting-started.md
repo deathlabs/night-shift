@@ -42,9 +42,12 @@ If the apps already exist, check their permissions and installations before crea
 | Metadata              | Read-only | Read-only      |
 | Pull requests         | Read-only | Read and write |
 | Workflows             | No access | Read and write |
+| Discussions           | No access | Read and write |
 
 GitHub grants Metadata access automatically.
 Leave all other repository, organization, and account permissions at **No access**.
+
+Install the writer app on the `deathlabs/.github` repository. Night Shift uses it to publish reports in the organization's Discussions.
 
 ### Save Credentials and Install Each App
 
@@ -108,6 +111,10 @@ Use **New repository secret** on the [Secrets tab](https://github.com/deathlabs/
 Include the `BEGIN` and `END` lines in each PEM value.
 Keep private keys and API keys out of source control.
 
+The workflow creates a separate writer token for Discussions. Grant the writer app Discussions read and write access on `deathlabs/.github`. The run also needs the repository-scoped credentials listed above.
+
+Review `config/reporting.json` to configure the discussion repository, category, weekly schedule, timezone, run types, and report sections. Keep the tracked author and responder logins in `config/tracked-users.json`.
+
 ## Run and Verify Night Shift
 
 GitHub schedules Night Shift daily at 07:17 UTC.
@@ -134,6 +141,24 @@ gh run view RUN_ID --repo deathlabs/night-shift
 5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
 6. Check **Measure output** and **Evaluate value added** for results.
 7. For a default-branch run, verify that **Update dashboard** succeeded and open the [dashboard](../dashboard.md).
+8. For a default-branch run, verify that the **Discussion** job succeeded and open the [Night Shift discussion category](https://github.com/orgs/deathlabs/discussions/categories/night-shift). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
+
+Runs on other branches show a preview in the Actions job summary. They do not publish comments or update the comparison snapshot.
+
+### How the Discussion job works
+
+After **Fix**, **Discussion** refreshes the inventory. It checks the latest Actions runs for each open pull request's head commit.
+The report includes public item titles and links. It omits comment and review text.
+
+After publication, the job saves a complete inventory as `snapshot.json` in the `night-shift-discussion-<attempt>` artifact for 90 days.
+It compares item URLs, states, and reply IDs with the latest complete snapshot from the default branch.
+If no snapshot remains, it compares the refreshed inventory with the **Find** inventory from the same run.
+
+The job uses the original run date to select the week. It checks the writer's comments for the workflow run ID before posting.
+Retrying the same run skips an existing comment. A new manual run gets its own comment.
+
+In `config/reporting.json`, keep `frequency` set to `weekly`. Set `week_starts_on` to a lowercase weekday and `timezone` to a time zone name.
+Use `triggers` to enable scheduled or manual reports. Use `sections` to select the sections to include. Enable at least one section.
 
 ## Troubleshoot a Run
 
@@ -142,3 +167,4 @@ gh run view RUN_ID --repo deathlabs/night-shift
 * **Propose repairs was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.
 * **Codex reports an authentication or quota error.** Check the project key, billing, model access, and usage limits.
 * **The dashboard did not update.** Check **Report results** and the Pages deployment. Other branches produce a `night-shift-preview-*` artifact.
+* **No discussion comment appeared.** Check the **Discussion** job, the writer app's Discussions permission and installation on `deathlabs/.github`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.
