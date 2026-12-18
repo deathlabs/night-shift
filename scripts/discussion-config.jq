@@ -1,6 +1,5 @@
 .discussions as $d
-| if ($d.frequency == "weekly"
-    and ($d.week_starts_on | IN("monday","tuesday","wednesday","thursday","friday","saturday","sunday"))
+| if ($d.frequency == "daily"
     and ($d.organization | test("^[A-Za-z0-9-]+$"))
     and ($d.repository | test("^[A-Za-z0-9_.-]+$"))
     and ($d.category | test("^[A-Za-z0-9-]+$"))

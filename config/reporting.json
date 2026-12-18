@@ -3,8 +3,7 @@
     "organization": "deathlabs",
     "repository": "night-shift",
     "category": "general",
-    "frequency": "weekly",
-    "week_starts_on": "monday",
+    "frequency": "daily",
     "timezone": "America/New_York"
   },
   "triggers": {

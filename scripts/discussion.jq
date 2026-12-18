@@ -18,7 +18,7 @@ def status:
   elif .type == "issue" then "Open"
   elif .draft then "Draft"
   elif any(.replies[]; .kind == "review") then "Open"
-  else "Awaiting tracked review" end;
+  else "Awaiting review" end;
 
 def item:
   # Keep titles inside a code span and prevent multiline Markdown or mentions.

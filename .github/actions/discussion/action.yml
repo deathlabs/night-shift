@@ -1,4 +1,4 @@
-name: Weekly discussion
+name: Daily discussion
 description: Compare tracked items and preview or publish the run comment.
 inputs:
   inventory:
@@ -97,7 +97,7 @@ runs:
         client-id: ${{ inputs.writer-client-id }}
         private-key: ${{ inputs.writer-private-key }}
         permission-discussions: write
-    - name: Preview or publish weekly discussion comment
+    - name: Preview or publish daily discussion comment
       if: steps.render.outcome == 'success'
       id: comment
       env:

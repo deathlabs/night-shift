@@ -1,19 +1,21 @@
-# Weekly Reports
+# Daily Reports
 
-Night Shift posts reports in the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Each week has one discussion. Each run on the default branch adds a comment to that discussion, including manually started runs.
+Night Shift posts reports in the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Each day has one discussion. The first run of the day creates it, and each later run adds a comment to the same discussion, including manually started runs.
 
-## Find a run report
-
-The first run of the week opens a discussion such as `2026-12-14 - 2026-12-20 | Night Shift`.
-Weeks run from Monday through Sunday in Eastern time. Each comment links to its workflow run.
-Even when Night Shift finds no new work, it posts a report.
-
-Each comment starts with the run date, a three-letter weekday, and the run type.
+The title uses the original run's creation date in the configured time zone. For example, a run created at 10:46:53 a.m. Eastern on Friday, December 18, 2026, gives the discussion this title.
 
 ```text
-2026-12-18 | Fri | Scheduled Run
-2026-12-18 | Fri | Manual Run
+Night Shift: 2026-12-18 (Friday)
 ```
+
+Night Shift finds the discussion by its title date and full weekday and the writer bot's authorship. Each comment links to its workflow run and starts with the original run's creation time in the configured time zone and the run type.
+
+```text
+10:46:53 - Manual run
+02:17:00 - Scheduled run
+```
+
+Even when Night Shift finds no new work, it posts a report.
 
 ## Read a report
 

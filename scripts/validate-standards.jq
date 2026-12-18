@@ -1,7 +1,7 @@
 def keys_are($expected):
   type == "object" and (keys | sort) == ($expected | sort);
 def monthly_keys: ["lint", "formatting", "sca", "sast", "dast"];
-def percentage_keys: ["scan", "coverage", "precision", "diagnosis", "style", "quality", "security", "repair", "post_merge", "end_to_end"];
+def percentage_keys: ["coverage", "precision", "diagnosis", "style", "quality", "security", "repair", "post_merge", "end_to_end"];
 if length != 1 then error("expected one standards configuration") else .[0] end |
 if (keys_are(["monthly_minutes", "percentages"]) and
     (.monthly_minutes | keys_are(monthly_keys)) and

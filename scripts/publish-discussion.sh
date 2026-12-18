@@ -21,12 +21,15 @@ find_thread() {
       }
     }' > "$work/threads"
   thread=$(jq -sr --arg title "$title" --arg bot "$bot" '
-    first(.[].data.repository.discussions.nodes[] | select(.title == $title and .author.__typename == "Bot" and .author.login == $bot) | .id) // empty
+    first(.[].data.repository.discussions.nodes[]
+      | select(.author.__typename == "Bot" and .author.login == $bot)
+      | select(.title == $title)
+      | .id) // empty
   ' "$work/threads")
 }
 
 create_thread() {
-  intro="Each Night Shift run adds a report here. [Read the guide](https://deathlabs.github.io/night-shift/user-guide/weekly-reports/) · [View the dashboard](https://deathlabs.github.io/night-shift/dashboard/)"
+  intro="Each Night Shift run for $day adds a report here. [Read the guide](https://deathlabs.github.io/night-shift/user-guide/daily-reports/) · [View the dashboard](https://deathlabs.github.io/night-shift/dashboard/)"
   result=$(gh api graphql -f repo="$repository" -f category="$category" -f title="$title" -f body="$intro" -f query='
     mutation($repo:ID!, $category:ID!, $title:String!, $body:String!) {
       createDiscussion(input:{repositoryId:$repo, categoryId:$category, title:$title, body:$body}) {
@@ -67,20 +70,17 @@ main() {
   TZ=$(jq -er '.discussions.timezone' "$config")
   export TZ
   day=$(date -d "$RUN_STARTED_AT" +%F)
-  weekday=$(date -d "$day" +%a)
-  first=$(date -d "$(jq -er '.discussions.week_starts_on' "$config")" +%u)
-  offset=$(( ($(date -d "$day" +%u) - first + 7) % 7 ))
-  start=$(date -d "$day -$offset days" +%F)
-  end=$(date -d "$start +6 days" +%F)
-  title="$start - $end | Night Shift"
+  weekday=$(date -d "$RUN_STARTED_AT" +%A)
+  title="Night Shift: $day ($weekday)"
+  run_time=$(date -d "$RUN_STARTED_AT" +%T)
   case "$GITHUB_EVENT_NAME" in
-    schedule) kind='Scheduled Run' ;;
-    workflow_dispatch) kind='Manual Run' ;;
+    schedule) kind='Scheduled' ;;
+    workflow_dispatch) kind='Manual' ;;
     *) exit 2 ;;
   esac
   marker="<!-- night-shift:$GITHUB_REPOSITORY:$GITHUB_RUN_ID -->"
   body=$(cat -- "$1")
-  comment="## $day | $weekday | $kind
+  comment="## $run_time - $kind run
 
 $body
 

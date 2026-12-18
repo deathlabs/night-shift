@@ -10,7 +10,7 @@ nav = [
   { "User Guide" = [
     "user-guide/index.md",
     { "Getting Started" = "user-guide/getting-started.md" },
-    { "Weekly Reports" = "user-guide/weekly-reports.md" },
+    { "Daily Reports" = "user-guide/daily-reports.md" },
     { "Success Criteria" = "user-guide/success-criteria.md" },
   ] },
   { "Developer Guide" = [
@@ -24,6 +24,7 @@ extra_javascript = ["assets/dashboard.js"]
 extra_css = ["assets/dashboard.css"]
 
 [project.plugins.redirects.redirect_maps]
+"user-guide/weekly-reports.md" = "user-guide/daily-reports.md"
 "developer-guide/preview-the-dashboard.md" = "developer-guide/proposing-a-change-to-the-docs.md"
 
 [project.theme]

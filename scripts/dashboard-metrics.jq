@@ -54,7 +54,6 @@ if .schema_version != 1 or (.records | type != "array") then error("Invalid Nigh
 | {months: (reduce ($records[].run.started_at // empty | .[:7]) as $m
             ($minutes; .[$m] //= {})),
    rates:{
-    scan: ([$scans[].discovery.repositories[]?.scanned] | [(map(select(.)) | length), length]),
     coverage:[$found, $expected],
     precision:[$found, ($audits | map(.reported) | add // 0)],
     diagnosis: ($cases | map(select((.status == "failed" or .status == "no_change" or .status == "pr_proposed")

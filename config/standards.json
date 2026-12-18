@@ -7,7 +7,6 @@
     "dast": 60
   },
   "percentages": {
-    "scan": 100,
     "coverage": 95,
     "precision": 95,
     "diagnosis": 90,

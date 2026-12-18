@@ -5,10 +5,10 @@ async function enhanceDashboard(controls) {
   const { months, rates, standards, updated_at } = await response.json();
   const storageKey = "night-shift.standards.v1";
   const month = controls.querySelector("#month");
-  const summary = document.querySelector("#all-months").closest("tbody");
   const limits = new Map(Object.keys(months).map(key => [key, workMinutes(key)]));
   const rows = new Map();
   let goals = structuredClone(standards);
+  let monthlyGoals = {};
 
   function workMinutes(key) {
     const date = new Date(key + "-01T00:00:00Z");
@@ -33,6 +33,10 @@ async function enhanceDashboard(controls) {
 
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
+    for (const key of limits.keys()) {
+      const value = saved?.monthlyGoals?.[key];
+      if (valid("monthly_minutes", value)) monthlyGoals[key] = value;
+    }
     const custom = saved?.mode === "custom" ? saved.custom : saved;
     for (const [group, targets] of Object.entries(goals)) {
       for (const key of Object.keys(targets)) {
@@ -54,23 +58,13 @@ async function enhanceDashboard(controls) {
   function render() {
     const values = months[month.value];
     const targets = Object.values(goals.monthly_minutes);
-    let total = 0;
-    for (const row of Array.from(summary.rows).slice(1)) {
-      const limit = limits.get(row.cells[0].textContent.trim());
-      const target = targets.reduce((sum, value) => sum + Math.min(value, limit), 0);
-      total += target;
-      updateSummary(row, target);
-    }
-    updateSummary(summary.rows[0], total);
-
-    function updateSummary(row, target) {
-      row.cells[1].textContent = target + " min";
-      const badge = row.cells[3].firstElementChild;
-      updateJudgement(badge, Number(badge.dataset.seconds), target * 60);
-    }
     for (const [key, { cells, slider, display }] of rows) {
       let goal, result;
-      if (key in rates) {
+      if (limits.has(key)) {
+        const limit = limits.get(key);
+        goal = monthlyGoals[key] ?? targets.reduce((sum, value) => sum + Math.min(value, limit), 0);
+        result = Number(cells[cells.length - 1].firstElementChild.dataset.seconds) / 60;
+      } else if (key in rates) {
         const [passed, total] = rates[key];
         goal = goals.percentages[key];
         result = total && passed != null ? 100 * passed / total : null;
@@ -82,11 +76,11 @@ async function enhanceDashboard(controls) {
           (seconds % 60 ? " " + seconds % 60 + " s" : "");
       }
       const percent = key in rates;
-      slider.max = percent ? "100" : String(limits.get(month.value));
+      slider.max = percent ? "100" : String(limits.has(key) ? Math.max(limits.get(key), goal) : limits.get(month.value));
       slider.value = goal;
       display.textContent = goal + (percent ? "%" : " min");
       slider.setAttribute("aria-valuetext", goal + (percent ? "%" : " minutes"));
-      updateJudgement(cells[3].firstElementChild, result, goal);
+      updateJudgement(cells[cells.length - 1].firstElementChild, result, goal);
     }
   }
 
@@ -96,10 +90,10 @@ async function enhanceDashboard(controls) {
   ));
   month.value = updated_at.slice(0, 7);
   month.addEventListener("change", render);
-  for (const label of document.querySelectorAll("[data-metric]")) {
-    const key = label.dataset.metric;
+  for (const label of document.querySelectorAll("[data-metric], [data-month]")) {
+    const key = label.dataset.metric ?? label.dataset.month;
     const cells = label.closest("tr").cells;
-    cells[3].replaceChildren(document.createElement("span"));
+    if (!limits.has(key)) cells[cells.length - 1].replaceChildren(document.createElement("span"));
     cells[2].dataset.label = label.closest("table").tHead.rows[0].cells[2].textContent;
 
     const percent = key in rates;
@@ -116,14 +110,16 @@ async function enhanceDashboard(controls) {
 
     rows.set(key, { cells, slider, display });
     slider.addEventListener("input", () => {
-      goals[group][key] = slider.valueAsNumber;
+      if (limits.has(key)) monthlyGoals[key] = slider.valueAsNumber;
+      else goals[group][key] = slider.valueAsNumber;
       render();
-      try { localStorage.setItem(storageKey, JSON.stringify(goals)); } catch { /* Session only. */ }
+      try { localStorage.setItem(storageKey, JSON.stringify({ ...goals, monthlyGoals })); } catch { /* Session only. */ }
     });
     cells[1].replaceChildren(editor);
   }
   controls.querySelector("#reset").addEventListener("click", () => {
     goals = structuredClone(standards);
+    monthlyGoals = {};
     try { localStorage.removeItem(storageKey); } catch { /* Session only. */ }
     render();
   });

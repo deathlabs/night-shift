@@ -26,10 +26,10 @@ Measures that show how reliably Night Shift finds workflow failures, identifies 
 ## Performance calculations
 
 Divide the successful count by the benchmark and multiply by 100. The dashboard rounds only the displayed percentage.
+Under **Result**, the percentage appears beside the count it represents. For example, `50%` appears beside `4 of 8 workflows passed`. Empty results mean there were no eligible observations. Unknown counts mean the available data could not establish the number of eligible or successful observations, so the percentage is unavailable.
 
 | Metric | Successful count | Benchmark |
 | --- | --- | --- |
-| Repository scan coverage | Completed scans | Eligible repository scans |
 | Workflow failure detection coverage | Verified failures found | Independently verified failures |
 | Workflow failure detection precision | Correct reports | Assessed reports |
 | Root cause identification accuracy | Correct diagnoses | Assessed diagnoses |

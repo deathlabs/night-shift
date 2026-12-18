@@ -71,7 +71,7 @@
 }
 
 /* Keep the dashboard styles local to the dashboard tables. */
-.md-typeset__scrollwrap:has([data-metric], #all-months) {
+.md-typeset__scrollwrap:has([data-metric], [data-month]) {
   --goal-accent: var(--md-typeset-a-color);
   margin-inline: 0;
   padding: 0;
@@ -100,17 +100,18 @@
   }
 
   & table th {
+    text-align: left;
     background: color-mix(in srgb, var(--goal-accent) 8%, var(--md-default-bg-color));
     font-weight: 600;
   }
 
-  & table:has([data-metric]) th:nth-child(2) { width: 34%; }
-  & table :is(th, td):last-child { text-align: center; }
+  & table thead tr:first-child th:nth-child(2) { width: 34%; }
+  & table:not(#performance) td:is(:nth-child(2), :nth-child(3)) { text-align: right; }
+  & table td:last-child { text-align: center; }
   & td:first-child { font-weight: 500; }
-  & tr:has(#all-months) { background: color-mix(in srgb, var(--goal-accent) 4%, transparent); }
 }
 
-[data-md-color-scheme="slate"] .md-typeset__scrollwrap:has([data-metric], #all-months) {
+[data-md-color-scheme="slate"] .md-typeset__scrollwrap:has([data-metric], [data-month]) {
   --goal-accent: color-mix(in srgb, var(--md-typeset-a-color) 60%, white);
 }
 
@@ -161,7 +162,12 @@
 [data-md-color-scheme="slate"] [data-verdict="Pass"] { color: #76dfaf; }
 [data-md-color-scheme="slate"] [data-verdict="Fail"] { color: #ff9ca4; }
 
-/* Stack each metric's controls and result when four columns won't fit. */
+#performance {
+  & thead tr:first-child th:nth-child(2) { width: 28%; }
+  & td:nth-child(4) { text-align: right; }
+}
+
+/* Stack each metric's controls and result on narrow screens. */
 .md-typeset:has(#controls) {
   container-type: inline-size;
 }
@@ -199,7 +205,14 @@
     }
     & td:nth-child(2)::before { content: "Goal"; }
     & td:nth-child(3)::before { content: attr(data-label); text-align: left; white-space: nowrap; }
-    & table:has(#all-months) td:nth-child(3)::before { content: "Estimated Time Saved"; }
+    & table:has([data-month]) td:nth-child(3)::before { content: "Estimated Time Saved"; }
+    & #performance td:nth-child(3) {
+      grid-column: 1;
+      justify-content: start;
+    }
+    & #performance td:nth-child(4) {
+      grid-column: 2;
+    }
     & .goal-editor { flex: 1; min-width: 0; }
   }
 }

@@ -308,7 +308,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Preview or publish weekly discussion comment
+      - name: Preview or publish daily discussion comment
         uses: ./.github/actions/discussion
         with:
           inventory: ${{ needs.find.result == 'success' && needs.find.outputs.artifact_name || '' }}

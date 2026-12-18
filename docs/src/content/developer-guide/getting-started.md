@@ -132,7 +132,7 @@ Keep private keys and API keys out of source control.
 
 The workflow creates a separate writer token for Discussions. Grant the writer app Discussions read and write access on `deathlabs/night-shift`. The run also needs the repository-scoped credentials listed above.
 
-Review `config/reporting.json` to configure the discussion repository, category, weekly schedule, timezone, run types, and report sections. Keep the tracked author and responder logins in `config/tracked-users.json`.
+Review `config/reporting.json` to configure the discussion repository, category, reporting frequency, time zone, run types, and report sections. Keep the tracked author and responder logins in `config/tracked-users.json`.
 
 ## Run and Verify Night Shift
 
@@ -160,7 +160,7 @@ gh run view RUN_ID --repo deathlabs/night-shift
 5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
 6. Check **Measure** and **Evaluate** for results.
 7. For a default-branch run, verify that **Visualize** succeeded and open the [dashboard](../dashboard.md).
-8. For a default-branch run, verify that the **Preview or publish weekly discussion comment** step in **Report** succeeded and open the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Confirm that the run comment heading follows `YYYY-MM-DD | Ddd | Run Type`.
+8. For a default-branch run, verify that the **Preview or publish daily discussion comment** step in **Report** succeeded and open the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Confirm that the discussion title follows `Night Shift: YYYY-MM-DD (Weekday)` and the comment heading follows `HH:MM:SS - Run type`.
 
 Runs on other branches show a preview in the **Report** job summary. They do not publish comments or update the comparison snapshot.
 
@@ -175,10 +175,10 @@ After publication, the job saves a complete inventory as `snapshot.json` in the 
 It compares item URLs, states, and reply IDs with the latest complete snapshot from the default branch.
 If no snapshot remains, it compares the refreshed inventory with the **Find** inventory from the same run.
 
-The job uses the original run date to select the week. It checks the writer's comments for the workflow run ID before posting.
+The job uses the original run creation date in the configured time zone to select the day's discussion. The title follows `Night Shift: YYYY-MM-DD (Weekday)`. Each comment heading follows `HH:MM:SS - Run type`. It checks the writer's comments for the workflow run ID before posting.
 Retrying the same run skips an existing comment. A new manual run gets its own comment.
 
-In `config/reporting.json`, keep `frequency` set to `weekly`. Set `week_starts_on` to a lowercase weekday and `timezone` to a time zone name.
+In `config/reporting.json`, set `frequency` to `daily` and `timezone` to a time zone name. Night Shift groups reports into one discussion per calendar day in that time zone.
 Use `triggers` to enable scheduled or manual reports. Use `sections` to select the sections to include. Enable at least one section.
 
 ## Troubleshoot a Run
