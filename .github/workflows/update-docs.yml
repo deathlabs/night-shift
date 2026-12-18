@@ -11,21 +11,41 @@ concurrency:
 
 jobs:
   report:
+    name: Report
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
-    uses: ./.github/workflows/report.yml
-    with:
-      refresh-only: true
-    secrets:
-      NIGHT_SHIFT_READER_PRIVATE_KEY: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
+    outputs:
+      pages_artifact: ${{ steps.site.outputs.pages_artifact }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and upload dashboard
+        id: site
+        uses: ./.github/actions/dashboard
+        with:
+          refresh-only: 'true'
+          reader-client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
+          reader-private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
 
   visualize:
+    name: Visualize
     needs: report
     if: ${{ !cancelled() && needs.report.outputs.pages_artifact != '' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
-    uses: ./.github/workflows/visualize.yml
-    with:
-      pages_artifact: ${{ needs.report.outputs.pages_artifact }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Update GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: ${{ needs.report.outputs.pages_artifact }}
