@@ -291,11 +291,10 @@ jobs:
     if: ${{ !cancelled() && needs.measure.result == 'success' && needs.evaluate.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+      actions: read
     outputs:
       pages_artifact: ${{ steps.dashboard.outputs.pages_artifact }}
-    env:
-      HISTORY_BRANCH: night-shift-history
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -310,24 +309,11 @@ jobs:
         with:
           name: ${{ needs.evaluate.outputs.artifact_name }}
           path: ${{ runner.temp }}
-      - name: Load report history
-        shell: sh
+      - name: Restore cumulative history
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh auth setup-git
-          history="$RUNNER_TEMP/report-history"
-          git init -q -b "$HISTORY_BRANCH" "$history"
-          git -C "$history" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          if git -C "$history" ls-remote --exit-code origin "refs/heads/$HISTORY_BRANCH" >/dev/null; then
-            git -C "$history" fetch --depth=1 origin "refs/heads/$HISTORY_BRANCH"
-            git -C "$history" checkout -B "$HISTORY_BRANCH" FETCH_HEAD
-          else
-            status=$?
-            if [ "$status" -ne 2 ]; then
-              exit "$status"
-            fi
-          fi
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: ./scripts/restore-history.sh "$RUNNER_TEMP/report-history"
       - name: Create outcomes token
         id: reader-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -359,56 +345,37 @@ jobs:
             printf '::warning::Outcome refresh failed. Using the previous observed outcomes.\n'
           fi
           ./scripts/build-report.sh "$@"
+      - name: Save cumulative history
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: night-shift-history-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/report-history
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build dashboard
         id: dashboard
         shell: sh
-        env:
-          BINDGEN_RELEASE: wasm-bindgen-0.2.114-x86_64-unknown-linux-musl
-          BINDGEN_SHA256: ce21be002bdbc22ede2a5cf250cb801d2106956fc3c529c75d9452729db3490c
         run: |
-          archive="$RUNNER_TEMP/$BINDGEN_RELEASE.tar.gz"
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.114/$BINDGEN_RELEASE.tar.gz" \
-            --output "$archive"
-          printf '%s  %s\n' "$BINDGEN_SHA256" "$archive" > "$RUNNER_TEMP/bindgen.sha256"
-          sha256sum --check "$RUNNER_TEMP/bindgen.sha256"
-          tar -xzf "$archive" -C "$RUNNER_TEMP"
-          make build REPORT="$RUNNER_TEMP/report-data/index.json" \
-            PREVIEW_DIR="$RUNNER_TEMP/dashboard" \
-            BINDGEN="$RUNNER_TEMP/$BINDGEN_RELEASE/wasm-bindgen"
+          ./scripts/build-dashboard.sh "$RUNNER_TEMP/report-data/index.json" "$RUNNER_TEMP/docs"
+          uvx --from "$(cat docs/requirements.txt)" zensical build --strict \
+            --config-file "$RUNNER_TEMP/docs/zensical.toml"
           printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - name: Save report history
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        shell: sh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd "$RUNNER_TEMP/report-history"
-          git add -- .
-          if git diff --cached --quiet; then
-            exit 0
-          else
-            status=$?
-            if [ "$status" -ne 1 ]; then
-              exit "$status"
-            fi
-          fi
-          git -c 'user.name=github-actions[bot]' \
-            -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Record Night Shift run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
-          git push origin "HEAD:refs/heads/$HISTORY_BRANCH"
       - name: Upload dashboard for GitHub Pages
         if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           name: ${{ steps.dashboard.outputs.pages_artifact }}
-          path: ${{ runner.temp }}/dashboard
+          path: ${{ runner.temp }}/docs/public
       - name: Upload branch preview
         if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: night-shift-preview-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/dashboard
+          path: ${{ runner.temp }}/docs/public
           if-no-files-found: error
 
   visualize:
@@ -417,7 +384,6 @@ jobs:
     if: ${{ !cancelled() && needs.report.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:

@@ -105,7 +105,7 @@ stage_index() {
     fi
   done
   jq -se --slurpfile outcomes "$outcome_snapshot" --slurpfile maintainer_time "$maintainer_time_file" \
-    --slurpfile discovery_audits "$discovery_audits_file" '
+    --slurpfile historical "$historical_repairs_file" --slurpfile discovery_audits "$discovery_audits_file" '
     def outcome_key($url; $workflow): [$url, $workflow] | @json;
     def scan_key($id; $attempt): [$id, $attempt] | @json;
     def github_url($path):
@@ -185,10 +185,13 @@ stage_index() {
               ]
           end)
     | . as $records
+    | INDEX(.[].cases[]? | select(.pr_url != null and (.fixes | length) > 0); .pr_url) as $tracked
     | (group_by([.run.cohort, .run.id, .run.fix_attempt])
        | map(max_by(.run.attempt))) as $cohort_records
     | {schema_version: 1,
+       history_storage: "artifact",
        records: $records,
+       historical_repairs: [$historical[0][] | select($tracked[.pr_url] == null)],
        kpis: {
          runs: [$records[] | {run, metrics, evaluations: (.cases | counts)}],
          cohorts: [$cohort_records | group_by(.run.cohort)[] |
@@ -273,8 +276,9 @@ main() {
   history_directory=$3
   site_directory=$4
   outcomes_file=${5-}
-  maintainer_time_file=$(dirname -- "$0")/../dashboard/maintainer-time.json
-  discovery_audits_file=$(dirname -- "$0")/../dashboard/discovery-audits.json
+  historical_repairs_file=$history_directory/reference/historical-repairs.json
+  maintainer_time_file=$history_directory/reference/maintainer-time.json
+  discovery_audits_file=$history_directory/reference/discovery-audits.json
   outcomes_history=$history_directory/$OUTCOMES_NAME
   index_file=$site_directory/$INDEX_NAME
 

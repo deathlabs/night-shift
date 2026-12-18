@@ -1,0 +1,3300 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49527353296,
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-15T11:15:45Z",
+        "finished_at": "2026-12-15T11:16:29Z",
+        "duration_seconds": 44,
+        "conclusion": "failure"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49511914157",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49503224534",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49509854098",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49505971700",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49508522483",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49509646814",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 7,
+        "repositories_discovered": 7,
+        "selection_known": false,
+        "selected": null,
+        "attempted": null,
+        "proposed": null,
+        "verified_prs": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49528506566,
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-15T11:22:20Z",
+        "finished_at": "2026-12-15T11:24:00Z",
+        "duration_seconds": 100,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "pass",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49511914157",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49503224534",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49509854098",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49505971700",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49508522483",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49509646814",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/night-shift",
+          "workflow": "Night Shift",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/night-shift/actions/runs/49527353296",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 8,
+        "repositories_discovered": 8,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49534953404,
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-15T11:59:59Z",
+        "finished_at": "2026-12-15T12:01:38Z",
+        "duration_seconds": 99,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "pass",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49511914157",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49503224534",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49509854098",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49505971700",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49508522483",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49509646814",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 7,
+        "repositories_discovered": 7,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49535660234,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/49535660234",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-15T12:03:54Z",
+        "finished_at": "2026-12-15T12:05:34Z",
+        "duration_seconds": 100,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "unassessed",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49511914157",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49503224534",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49509854098",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49505971700",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49508522483",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49509646814",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/night-shift",
+          "workflow": "Night Shift",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/night-shift/actions/runs/49534953404",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 8,
+        "repositories_discovered": 8,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49607213707,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/49607213707",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-15T17:49:34Z",
+        "finished_at": "2026-12-15T17:51:14Z",
+        "duration_seconds": 100,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "unassessed",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49511914157",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49503224534",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49509854098",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49505971700",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49508522483",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49509646814",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 7,
+        "repositories_discovered": 7,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 49865572629,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/49865572629",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-16T17:57:13Z",
+        "finished_at": "2026-12-16T17:58:41Z",
+        "duration_seconds": 88,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "pass",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49728937724",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49725444257",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49728175558",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49726594640",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49727588962",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49728109124",
+          "status": "unselected",
+          "pr_url": null,
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "discovered": 7,
+        "repositories_discovered": 7,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 50054912946,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/50054912946",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-17T12:39:37Z",
+        "finished_at": "2026-12-17T12:40:38Z",
+        "duration_seconds": 61,
+        "conclusion": "failure"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/swordfish",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/swordfish/actions/runs/49898568393",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/kaiju",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/kaiju/actions/runs/49903221294",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/emu",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/emu/actions/runs/49902179953",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/dolores",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/dolores/actions/runs/49902803168",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/pixie",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/pixie/actions/runs/49897208303",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49902509838",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49897574833",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49901817310",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49899529121",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49901219978",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49901751491",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        }
+      ],
+      "discovery": {
+        "attempt": 1,
+        "repositories": [
+          {
+            "repository": "deathlabs/deathlabs",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/hades",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/swordfish",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/.github",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/sunshower",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/emu",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/dolores",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/squidfall",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/finch",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/yellowbirds",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/piranha",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/pixie",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju-tui",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/shinobi",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-fastmcp",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/wintermute",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/gitlab-mcp-server",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kapala",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/design-system",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/jaeger",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/night-shift",
+            "scanned": true
+          }
+        ],
+        "audited_failures": []
+      },
+      "metrics": {
+        "discovered": 12,
+        "repositories_discovered": 12,
+        "selection_known": false,
+        "selected": null,
+        "attempted": null,
+        "proposed": null,
+        "verified_prs": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 50074292357,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/50074292357",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-17T14:20:28Z",
+        "finished_at": "2026-12-17T14:21:41Z",
+        "duration_seconds": 73,
+        "conclusion": "failure"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/swordfish",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/swordfish/actions/runs/49898568393",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/kaiju",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/kaiju/actions/runs/49903221294",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/emu",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/emu/actions/runs/49902179953",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/dolores",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/dolores/actions/runs/49902803168",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/pixie",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/pixie/actions/runs/49897208303",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49902509838",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49897574833",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49901817310",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/49899529121",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/49901219978",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/49901751491",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        },
+        {
+          "repository": "deathlabs/night-shift",
+          "workflow": "Night Shift",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/night-shift/actions/runs/50054912946",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          }
+        }
+      ],
+      "discovery": {
+        "attempt": 1,
+        "repositories": [
+          {
+            "repository": "deathlabs/deathlabs",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/hades",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/swordfish",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/.github",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/sunshower",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/emu",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/dolores",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/squidfall",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/finch",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/yellowbirds",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/piranha",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/pixie",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju-tui",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/shinobi",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-fastmcp",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/wintermute",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/gitlab-mcp-server",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kapala",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/design-system",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/jaeger",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/night-shift",
+            "scanned": true
+          }
+        ],
+        "audited_failures": []
+      },
+      "metrics": {
+        "discovered": 13,
+        "repositories_discovered": 13,
+        "selection_known": false,
+        "selected": null,
+        "attempted": null,
+        "proposed": null,
+        "verified_prs": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run": {
+        "id": 50142648195,
+        "url": "https://github.com/deathlabs/night-shift/actions/runs/50142648195",
+        "branch": "main",
+        "attempt": 1,
+        "fix_attempt": 1,
+        "cohort": "intervention",
+        "started_at": "2026-12-17T19:49:25Z",
+        "finished_at": "2026-12-17T19:51:12Z",
+        "duration_seconds": 107,
+        "conclusion": "success"
+      },
+      "cases": [
+        {
+          "repository": "deathlabs/sunshower",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/sunshower/actions/runs/38671054777",
+          "status": "no_change",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "unassessed",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "pass",
+            "rubric_version": "night-shift-evaluation-v1",
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/emu",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/emu/actions/runs/50117741038",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/shinobi",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/shinobi/actions/runs/50118126872",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-fastmcp",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/50113105404",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/50117328165",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres/actions/runs/50114333804",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/wintermute",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/wintermute/actions/runs/50116484269",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/gitlab-mcp-server",
+          "workflow": "CI",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/gitlab-mcp-server/actions/runs/50117303859",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        },
+        {
+          "repository": "deathlabs/night-shift",
+          "workflow": "Night Shift",
+          "workflow_id": null,
+          "run_url": "https://github.com/deathlabs/night-shift/actions/runs/50074292357",
+          "status": "unselected",
+          "pr_url": null,
+          "proposed_head_sha": null,
+          "fixes": [],
+          "task_compliance": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "diagnosis_accuracy": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": []
+          },
+          "repair_correctness": {
+            "status": "not_applicable",
+            "rubric_version": null,
+            "evidence": [],
+            "judgment": {
+              "status": "unassessed",
+              "rubric_version": "night-shift-evaluation-v1"
+            }
+          }
+        }
+      ],
+      "discovery": {
+        "attempt": 1,
+        "repositories": [
+          {
+            "repository": "deathlabs/deathlabs",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/hades",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/swordfish",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/.github",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/sunshower",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/emu",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/dolores",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/squidfall",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/finch",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/yellowbirds",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/piranha",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/pixie",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kaiju-tui",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/shinobi",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-fastmcp",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/cookiecutter-copilotkit-langchain-fastmcp-django-postgres",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/wintermute",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/gitlab-mcp-server",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/kapala",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/design-system",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/jaeger",
+            "scanned": true
+          },
+          {
+            "repository": "deathlabs/night-shift",
+            "scanned": true
+          }
+        ],
+        "audited_failures": []
+      },
+      "metrics": {
+        "discovered": 9,
+        "repositories_discovered": 9,
+        "selection_known": true,
+        "selected": 1,
+        "attempted": 1,
+        "proposed": 0,
+        "verified_prs": 0,
+        "usage": null
+      }
+    }
+  ],
+  "kpis": {
+    "runs": [
+      {
+        "run": {
+          "id": 49527353296,
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-15T11:15:45Z",
+          "finished_at": "2026-12-15T11:16:29Z",
+          "duration_seconds": 44,
+          "conclusion": "failure"
+        },
+        "metrics": {
+          "discovered": 7,
+          "repositories_discovered": 7,
+          "selection_known": false,
+          "selected": null,
+          "attempted": null,
+          "proposed": null,
+          "verified_prs": null,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 49528506566,
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-15T11:22:20Z",
+          "finished_at": "2026-12-15T11:24:00Z",
+          "duration_seconds": 100,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 8,
+          "repositories_discovered": 8,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 49534953404,
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-15T11:59:59Z",
+          "finished_at": "2026-12-15T12:01:38Z",
+          "duration_seconds": 99,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 7,
+          "repositories_discovered": 7,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 49535660234,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/49535660234",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-15T12:03:54Z",
+          "finished_at": "2026-12-15T12:05:34Z",
+          "duration_seconds": 100,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 8,
+          "repositories_discovered": 8,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 49607213707,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/49607213707",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-15T17:49:34Z",
+          "finished_at": "2026-12-15T17:51:14Z",
+          "duration_seconds": 100,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 7,
+          "repositories_discovered": 7,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 49865572629,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/49865572629",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-16T17:57:13Z",
+          "finished_at": "2026-12-16T17:58:41Z",
+          "duration_seconds": 88,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 7,
+          "repositories_discovered": 7,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 50054912946,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/50054912946",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-17T12:39:37Z",
+          "finished_at": "2026-12-17T12:40:38Z",
+          "duration_seconds": 61,
+          "conclusion": "failure"
+        },
+        "metrics": {
+          "discovered": 12,
+          "repositories_discovered": 12,
+          "selection_known": false,
+          "selected": null,
+          "attempted": null,
+          "proposed": null,
+          "verified_prs": null,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 50074292357,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/50074292357",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-17T14:20:28Z",
+          "finished_at": "2026-12-17T14:21:41Z",
+          "duration_seconds": 73,
+          "conclusion": "failure"
+        },
+        "metrics": {
+          "discovered": 13,
+          "repositories_discovered": 13,
+          "selection_known": false,
+          "selected": null,
+          "attempted": null,
+          "proposed": null,
+          "verified_prs": null,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "run": {
+          "id": 50142648195,
+          "url": "https://github.com/deathlabs/night-shift/actions/runs/50142648195",
+          "branch": "main",
+          "attempt": 1,
+          "fix_attempt": 1,
+          "cohort": "intervention",
+          "started_at": "2026-12-17T19:49:25Z",
+          "finished_at": "2026-12-17T19:51:12Z",
+          "duration_seconds": 107,
+          "conclusion": "success"
+        },
+        "metrics": {
+          "discovered": 9,
+          "repositories_discovered": 9,
+          "selection_known": true,
+          "selected": 1,
+          "attempted": 1,
+          "proposed": 0,
+          "verified_prs": 0,
+          "usage": null
+        },
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 1,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 1,
+            "evaluated": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      }
+    ],
+    "cohorts": [
+      {
+        "cohort": "intervention",
+        "executions": 9,
+        "evaluations": {
+          "task_compliance": {
+            "eligible": 6,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "diagnosis_accuracy": {
+            "eligible": 6,
+            "evaluated": 4,
+            "passed": 4,
+            "failed": 0
+          },
+          "repair_correctness": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "post_merge_ci": {
+            "eligible": 0,
+            "evaluated": 0,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      }
+    ]
+  },
+  "historical_repairs": [
+    {
+      "repository": "deathlabs/cookiecutter-fastmcp",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/cookiecutter-fastmcp/pull/3",
+      "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49061449973",
+      "workflow_id": 365070636,
+      "fixes": [],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-13T16:58:00Z",
+        "merge_commit_sha": "80ad1f00096d3b787b28b411b604fa10516c472f",
+        "first_passed_at": null,
+        "post_merge_status": "fail",
+        "post_merge_evidence_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49137378061"
+      }
+    },
+    {
+      "repository": "deathlabs/cookiecutter-fastmcp",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/cookiecutter-fastmcp/pull/6",
+      "run_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49137378061",
+      "workflow_id": 365070636,
+      "fixes": [],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-14T00:43:36Z",
+        "merge_commit_sha": "3ddbeffce526f6cbf6d6e4f62a0759f7d833eb98",
+        "first_passed_at": null,
+        "post_merge_status": "fail",
+        "post_merge_evidence_url": "https://github.com/deathlabs/cookiecutter-fastmcp/actions/runs/49186921162"
+      }
+    },
+    {
+      "repository": "deathlabs/cookiecutter-react-fastapi-postgres",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/pull/7",
+      "run_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49064314017",
+      "workflow_id": 367957552,
+      "fixes": [],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-14T11:23:10Z",
+        "merge_commit_sha": "e5398a0f464152e1784825b27b25bff58a7998c3",
+        "first_passed_at": null,
+        "post_merge_status": "fail",
+        "post_merge_evidence_url": "https://github.com/deathlabs/cookiecutter-react-fastapi-postgres/actions/runs/49274914067"
+      }
+    },
+    {
+      "repository": "deathlabs/dolores",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/dolores/pull/12",
+      "run_url": "https://github.com/deathlabs/dolores/actions/runs/49065282167",
+      "workflow_id": 270081241,
+      "fixes": [
+        {
+          "id": "import-order",
+          "category": "lint"
+        },
+        {
+          "id": "modern-annotations",
+          "category": "lint"
+        },
+        {
+          "id": "class-variables",
+          "category": "lint"
+        },
+        {
+          "id": "query-default",
+          "category": "lint"
+        },
+        {
+          "id": "exception-handling",
+          "category": "lint"
+        },
+        {
+          "id": "anyio",
+          "category": "sca"
+        },
+        {
+          "id": "authlib",
+          "category": "sca"
+        },
+        {
+          "id": "certifi",
+          "category": "sca"
+        },
+        {
+          "id": "cryptography",
+          "category": "sca"
+        },
+        {
+          "id": "django",
+          "category": "sca"
+        },
+        {
+          "id": "dnspython",
+          "category": "sca"
+        },
+        {
+          "id": "fastmcp-slim",
+          "category": "sca"
+        },
+        {
+          "id": "fastmcp",
+          "category": "sca"
+        },
+        {
+          "id": "gitpython",
+          "category": "sca"
+        },
+        {
+          "id": "joserfc",
+          "category": "sca"
+        },
+        {
+          "id": "langgraph-sdk",
+          "category": "sca"
+        },
+        {
+          "id": "langgraph",
+          "category": "sca"
+        },
+        {
+          "id": "mcp",
+          "category": "sca"
+        },
+        {
+          "id": "opentelemetry-api",
+          "category": "sca"
+        },
+        {
+          "id": "pyjwt",
+          "category": "sca"
+        },
+        {
+          "id": "sqlparse",
+          "category": "sca"
+        },
+        {
+          "id": "urllib3",
+          "category": "sca"
+        }
+      ],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-14T00:42:46Z",
+        "merge_commit_sha": "e8a9bbad47536c39430b3c238940940232503ea9",
+        "first_passed_at": "2026-12-14T00:44:25Z",
+        "post_merge_status": "pass",
+        "post_merge_evidence_url": "https://github.com/deathlabs/dolores/actions/runs/49186830156"
+      }
+    },
+    {
+      "repository": "deathlabs/kaiju",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/kaiju/pull/12",
+      "run_url": "https://github.com/deathlabs/kaiju/actions/runs/49065728227",
+      "workflow_id": 321018950,
+      "fixes": [
+        {
+          "id": "django",
+          "category": "sca"
+        }
+      ],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-13T17:20:46Z",
+        "merge_commit_sha": "d34df9c12a2a3f12e68885f29d9d7eda17f181b1",
+        "first_passed_at": "2026-12-13T17:22:45Z",
+        "post_merge_status": "pass",
+        "post_merge_evidence_url": "https://github.com/deathlabs/kaiju/actions/runs/49139828073"
+      }
+    },
+    {
+      "repository": "deathlabs/shinobi",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/shinobi/pull/3",
+      "run_url": "https://github.com/deathlabs/shinobi/actions/runs/49065041499",
+      "workflow_id": 362805409,
+      "fixes": [],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-13T11:21:06Z",
+        "merge_commit_sha": "9a681cb76057b5684dd102ccfdfea8da70c2e55f",
+        "first_passed_at": null,
+        "post_merge_status": "fail",
+        "post_merge_evidence_url": "https://github.com/deathlabs/shinobi/actions/runs/49103260150"
+      }
+    },
+    {
+      "repository": "deathlabs/swordfish",
+      "status": "pr_proposed",
+      "pr_url": "https://github.com/deathlabs/swordfish/pull/12",
+      "run_url": "https://github.com/deathlabs/swordfish/actions/runs/49061965276",
+      "workflow_id": 268718264,
+      "fixes": [
+        {
+          "id": "import-order",
+          "category": "lint"
+        },
+        {
+          "id": "public-exports",
+          "category": "lint"
+        },
+        {
+          "id": "modern-annotations",
+          "category": "lint"
+        },
+        {
+          "id": "class-variables",
+          "category": "lint"
+        },
+        {
+          "id": "dependency-defaults",
+          "category": "lint"
+        },
+        {
+          "id": "exception-handling",
+          "category": "lint"
+        }
+      ],
+      "pull_request_outcome": {
+        "merged_at": "2026-12-13T17:04:27Z",
+        "merge_commit_sha": "1d17a0e8e564c1f0b36b42825ff1c2eb2c3752f5",
+        "first_passed_at": "2026-12-13T17:06:31Z",
+        "post_merge_status": "pass",
+        "post_merge_evidence_url": "https://github.com/deathlabs/swordfish/actions/runs/49138079195"
+      }
+    }
+  ]
+}

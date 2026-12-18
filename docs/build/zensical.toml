@@ -1,0 +1,42 @@
+[project]
+site_name = "Night Shift"
+site_url = "https://deathlabs.github.io/night-shift/"
+repo_url = "https://github.com/deathlabs/night-shift"
+docs_dir = "content"
+site_dir = "public"
+nav = [
+  { Home = "index.md" },
+  { Dashboard = "dashboard.md" },
+  { "User Guide" = [
+    "user-guide/index.md",
+    { "Getting Started" = "user-guide/getting-started.md" },
+    { "Success Criteria" = "user-guide/success-criteria.md" },
+  ] },
+  { "Developer Guide" = [
+    "developer-guide/index.md",
+    { "Getting Started" = "developer-guide/getting-started.md" },
+    { "Proposing a Change to the Docs" = "developer-guide/proposing-a-change-to-the-docs.md" },
+  ] },
+  { Glossary = "glossary.md" },
+]
+extra_javascript = ["assets/dashboard.js"]
+extra_css = ["assets/dashboard.css"]
+
+[project.plugins.redirects.redirect_maps]
+"developer-guide/preview-the-dashboard.md" = "developer-guide/proposing-a-change-to-the-docs.md"
+
+[project.theme]
+variant = "modern"
+features = ["navigation.indexes"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"

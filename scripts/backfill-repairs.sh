@@ -2,8 +2,8 @@
 set -eu
 
 readonly BOT='night-shift-writer[bot]'
-DASHBOARD=$(dirname -- "$0")/../dashboard
-readonly DASHBOARD
+REFERENCE=${1:?Specify the history artifact directory}/reference
+readonly REFERENCE
 
 api() {
   curl --fail --silent --show-error --retry 3 "https://api.github.com/$1"
@@ -14,7 +14,7 @@ verify_repair() {
   repository=deathlabs/${key%/*}
   number=${key##*/}
   url=https://github.com/$repository/pull/$number
-  failed=$(jq -er --arg key "$key" '.[$key].failed_run | numbers' "$DASHBOARD/historical-fixes.json")
+  failed=$(jq -er --arg key "$key" '.[$key].failed_run | numbers' "$REFERENCE/historical-fixes.json")
   api "repos/$repository/pulls/$number" > "$work/pr"
   sha=$(jq -er --arg bot "$BOT" --arg url "$url" '
     select(.user.login == $bot and .html_url == $url and .base.repo.visibility == "public"
@@ -25,7 +25,7 @@ verify_repair() {
   api "repos/$repository/actions/runs?head_sha=$sha" > "$work/runs"
   jq -en --arg repository "$repository" --arg key "$key" --arg sha "$sha" \
     --slurpfile pr "$work/pr" --slurpfile source "$work/source" \
-    --slurpfile runs "$work/runs" --slurpfile catalog "$DASHBOARD/historical-fixes.json" '
+    --slurpfile runs "$work/runs" --slurpfile catalog "$REFERENCE/historical-fixes.json" '
     $pr[0] as $pull | $source[0] as $failure | $catalog[0][$key] as $entry
     | if $failure.id != $entry.failed_run or $failure.conclusion != "failure"
          or $failure.head_branch != $pull.base.ref or $failure.created_at >= $pull.created_at
@@ -57,7 +57,7 @@ verify_repair() {
 }
 
 main() {
-  work=$(mktemp -d "$DASHBOARD/.backfill.XXX")
+  work=$(mktemp -d "$REFERENCE/.backfill.XXX")
   trap 'rm -rf -- "$work"' 0
   trap 'exit 1' HUP INT TERM
   # Structured reporting started on December 15. Keep this historical window fixed.
@@ -73,11 +73,11 @@ main() {
     printf 'Verifying %s\n' "$key" >&2
     verify_repair "$key"
   done < "$work/merged"
-  jq -es --slurpfile catalog "$DASHBOARD/historical-fixes.json" '
+  jq -es --slurpfile catalog "$REFERENCE/historical-fixes.json" '
     if length != ($catalog[0] | length) or length != (unique_by(.pr_url) | length)
     then error("Expected all reviewed pull requests") else sort_by(.pr_url) end
   ' "$work/cases" > "$work/verified"
-  mv -- "$work/verified" "$DASHBOARD/historical-repairs.json"
+  mv -- "$work/verified" "$REFERENCE/historical-repairs.json"
 }
 
 main "$@"

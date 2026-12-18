@@ -1,0 +1,1082 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://deathlabs.github.io/night-shift/developer-guide/getting-started/">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../proposing-a-change-to-the-docs/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Getting Started - Night Shift</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/dashboard.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Night Shift" class="md-header__button md-logo" aria-label="Night Shift" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Night Shift
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Getting Started
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/deathlabs/night-shift" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Night Shift" class="md-nav__button md-logo" aria-label="Night Shift" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Night Shift
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/deathlabs/night-shift" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dashboard
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../user-guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  User Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/success-criteria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Success Criteria
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Developer Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Developer Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prepare-the-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prepare the Repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#register-and-install-the-github-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register and Install the GitHub Apps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Register and Install the GitHub Apps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-credentials-and-install-each-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save Credentials and Install Each App
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-an-openai-api-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create an OpenAI API Key
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configure-github-actions-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configure GitHub Actions Credentials
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-and-verify-night-shift" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run and Verify Night Shift
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshoot-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshoot a Run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../proposing-a-change-to-the-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Proposing a Change to the Docs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prepare-the-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prepare the Repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#register-and-install-the-github-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register and Install the GitHub Apps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Register and Install the GitHub Apps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-credentials-and-install-each-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save Credentials and Install Each App
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-an-openai-api-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create an OpenAI API Key
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configure-github-actions-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configure GitHub Actions Credentials
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-and-verify-night-shift" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run and Verify Night Shift
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshoot-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshoot a Run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
+<p>Use this guide to configure the <a href="https://github.com/deathlabs/night-shift/blob/main/.github/workflows/night-shift.yml">Night Shift workflow</a> in <code>deathlabs/night-shift</code>.
+For a local dashboard preview, follow the <a href="../proposing-a-change-to-the-docs/">documentation setup steps</a>.</p>
+<p><strong>Every run can open pull requests and incur OpenAI API charges.</strong>
+The workflow has no dry-run option.
+Runs on other branches skip history uploads and Pages deployment, but can still propose repairs.
+Maintainers decide whether to merge proposed repairs.</p>
+<h2 id="prepare-the-repository">Prepare the Repository<a class="headerlink" href="#prepare-the-repository" title="Permanent link">&para;</a></h2>
+<p>You need permission to manage GitHub Apps in <code>deathlabs</code> and administer <code>deathlabs/night-shift</code>.
+You also need access to a funded OpenAI API project.</p>
+<ol>
+<li>Open <a href="https://github.com/deathlabs/night-shift/settings/actions">Actions settings</a>.</li>
+<li>Check that the repository and organization allow all actions pinned in the workflow.
+   These include GitHub's actions, <code>astral-sh/setup-uv</code>, and <code>openai/codex-action</code>.</li>
+<li>Open <a href="https://github.com/deathlabs/night-shift/settings/pages">Pages settings</a>.</li>
+<li>Under <strong>Build and deployment</strong>, select <strong>GitHub Actions</strong> as the source.</li>
+</ol>
+<h2 id="register-and-install-the-github-apps">Register and Install the GitHub Apps<a class="headerlink" href="#register-and-install-the-github-apps" title="Permanent link">&para;</a></h2>
+<p>The reader finds failures, measures results, and evaluates repairs.
+The writer lets Codex propose repairs, including changes to workflow files.
+If the apps already exist, check their permissions and installations before creating new credentials.</p>
+<ol>
+<li>Open <a href="https://github.com/organizations/deathlabs/settings/apps">GitHub Apps for deathlabs</a>.</li>
+<li>Select <strong>New GitHub App</strong>.</li>
+<li>Enter an available name, such as <code>night-shift-reader</code> or <code>night-shift-writer</code>.</li>
+<li>Set <strong>Homepage URL</strong> to <code>https://github.com/deathlabs/night-shift</code>.</li>
+<li>Leave the callback and setup URLs blank.</li>
+<li>Leave user authorization during installation and device flow disabled.</li>
+<li>Under <strong>Webhook</strong>, clear <strong>Active</strong>.</li>
+<li>Under <strong>Repository permissions</strong>, apply the settings for the app you are creating.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Repository permission</th>
+<th>Reader</th>
+<th>Writer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actions</td>
+<td>Read-only</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td>Contents</td>
+<td>Read-only</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>No access</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td>Read-only</td>
+<td>Read-only</td>
+</tr>
+<tr>
+<td>Pull requests</td>
+<td>Read-only</td>
+<td>Read and write</td>
+</tr>
+<tr>
+<td>Workflows</td>
+<td>No access</td>
+<td>Read and write</td>
+</tr>
+</tbody>
+</table>
+<p>GitHub grants Metadata access automatically.
+Leave all other repository, organization, and account permissions at <strong>No access</strong>.</p>
+<h3 id="save-credentials-and-install-each-app">Save Credentials and Install Each App<a class="headerlink" href="#save-credentials-and-install-each-app" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Select <strong>Only on this account</strong>.</li>
+<li>Select <strong>Create GitHub App</strong>.</li>
+<li>On <strong>General</strong>, copy the <strong>Client ID</strong>. The workflow does not use the numeric App ID.</li>
+<li>Under <strong>Private keys</strong>, select <strong>Generate a private key</strong>.</li>
+<li>Store the downloaded PEM file securely with the corresponding client ID.</li>
+<li>Select <strong>Install App</strong>, then <strong>Install</strong> next to <code>deathlabs</code>.</li>
+<li>Select the repositories the app may access.</li>
+<li>Review the permissions and confirm the installation.</li>
+<li>Repeat registration and installation for the second app.</li>
+</ol>
+<p>Night Shift scans public, unarchived repositories in <code>deathlabs</code>.
+It requests a writer token for <strong>all repositories with detected failures</strong> before Codex selects up to two repositories.
+If the writer installation excludes a requested repository, token creation can fail.
+Review the approved repository list before enabling repairs.</p>
+<h2 id="create-an-openai-api-key">Create an OpenAI API Key<a class="headerlink" href="#create-an-openai-api-key" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Select or create a dedicated <a href="https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform">OpenAI API project</a>.</li>
+<li>Verify API billing and model access for Codex.</li>
+<li>In the project's <strong>Members</strong> settings, create a service account named <code>night-shift</code>.</li>
+<li>Copy the secret key immediately. OpenAI displays it only once.</li>
+<li>Under <strong>API Keys</strong>, verify that the key permits model inference.</li>
+<li>Under <strong>Limits</strong>, set a project budget and notification thresholds.</li>
+</ol>
+<p>Project budget alerts do not stop requests.
+Both repair proposals and independent evaluations can incur charges.</p>
+<h2 id="configure-github-actions-credentials">Configure GitHub Actions Credentials<a class="headerlink" href="#configure-github-actions-credentials" title="Permanent link">&para;</a></h2>
+<p>Open <strong>Settings → Secrets and variables → Actions</strong> in <code>deathlabs/night-shift</code>.
+Use <strong>New repository variable</strong> on the <a href="https://github.com/deathlabs/night-shift/settings/variables/actions">Variables tab</a> for each client ID.
+Use <strong>New repository secret</strong> on the <a href="https://github.com/deathlabs/night-shift/settings/secrets/actions">Secrets tab</a> for each key.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NIGHT_SHIFT_READER_CLIENT_ID</code></td>
+<td>Variable</td>
+<td>Reader client ID</td>
+</tr>
+<tr>
+<td><code>NIGHT_SHIFT_READER_PRIVATE_KEY</code></td>
+<td>Secret</td>
+<td>Complete reader PEM file</td>
+</tr>
+<tr>
+<td><code>NIGHT_SHIFT_WRITER_CLIENT_ID</code></td>
+<td>Variable</td>
+<td>Writer client ID</td>
+</tr>
+<tr>
+<td><code>NIGHT_SHIFT_WRITER_PRIVATE_KEY</code></td>
+<td>Secret</td>
+<td>Complete writer PEM file</td>
+</tr>
+<tr>
+<td><code>OPENAI_API_KEY</code></td>
+<td>Secret</td>
+<td>OpenAI service account key</td>
+</tr>
+</tbody>
+</table>
+<p>Include the <code>BEGIN</code> and <code>END</code> lines in each PEM value.
+Keep private keys and API keys out of source control.</p>
+<h2 id="run-and-verify-night-shift">Run and Verify Night Shift<a class="headerlink" href="#run-and-verify-night-shift" title="Permanent link">&para;</a></h2>
+<p>GitHub schedules Night Shift daily at 07:17 UTC.
+To start a run manually, open <a href="https://github.com/deathlabs/night-shift/actions/workflows/night-shift.yml">Night Shift in Actions</a>.
+Select <strong>Run workflow</strong>, choose the default branch, and confirm <strong>Run workflow</strong>.</p>
+<p>Alternatively, run these commands with an authenticated GitHub CLI.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>night-shift.yml<span class="w"> </span>--repo<span class="w"> </span>deathlabs/night-shift
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gh<span class="w"> </span>run<span class="w"> </span>list<span class="w"> </span>--repo<span class="w"> </span>deathlabs/night-shift<span class="w"> </span>--workflow<span class="w"> </span>night-shift.yml
+</span></code></pre></div>
+<p>Replace <code>RUN_ID</code> with the ID of the manual run from the list.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gh<span class="w"> </span>run<span class="w"> </span>view<span class="w"> </span>RUN_ID<span class="w"> </span>--repo<span class="w"> </span>deathlabs/night-shift
+</span></code></pre></div>
+<ol>
+<li>Open the run summary and download the <code>failing-workflows-*</code> artifact.</li>
+<li>Check <code>discovery-coverage.json</code> for unscanned repositories.</li>
+<li>Review <code>failing-workflows.jsonl</code> for failures on each repository's default branch.</li>
+<li>In the <code>fix-results-*</code> artifact, review <code>fix-results.json</code> and follow any proposed pull request links.</li>
+<li>Check <strong>Measure output</strong> and <strong>Evaluate value added</strong> for results.</li>
+<li>For a default-branch run, verify that <strong>Update dashboard</strong> succeeded and open the <a href="../../dashboard/">dashboard</a>.</li>
+</ol>
+<h2 id="troubleshoot-a-run">Troubleshoot a Run<a class="headerlink" href="#troubleshoot-a-run" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Run workflow is missing.</strong> Check write access, Actions settings, and the workflow file on the default branch.</li>
+<li><strong>Token creation fails.</strong> Check the app's client ID, matching PEM, installation, repository selection, and permissions.</li>
+<li><strong>Propose repairs was skipped.</strong> Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.</li>
+<li><strong>Codex reports an authentication or quota error.</strong> Check the project key, billing, model access, and usage limits.</li>
+<li><strong>The dashboard did not update.</strong> Check <strong>Report results</strong> and the Pages deployment. Other branches produce a <code>night-shift-preview-*</code> artifact.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+          
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.indexes"],"redirect":"../../redirect.json","search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../assets/dashboard.js"></script>
+      
+    
+  </body>
+</html>

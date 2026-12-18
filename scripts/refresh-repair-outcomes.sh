@@ -154,7 +154,7 @@ main() {
   history_directory=$1
   output_file=$2
   check_script=$(dirname -- "$0")/observe-proposal-checks.sh
-  check_config=$(dirname -- "$0")/../dashboard/proposal-checks.json
+  check_config=$(dirname -- "$0")/../config/proposal-checks.json
   jq -e 'type == "object"' "$check_config" >/dev/null || fail "Expected repository check mappings"
   command -v gh >/dev/null 2>&1 || fail "gh is required"
   command -v jq >/dev/null 2>&1 || fail "jq is required"

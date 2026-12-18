@@ -1,0 +1,50 @@
+{
+  "months": {
+    "2026-12": {
+      "lint": 85,
+      "sca": 570
+    }
+  },
+  "rates": {
+    "scan": [
+      72,
+      72
+    ],
+    "coverage": [
+      0,
+      0
+    ],
+    "precision": [
+      0,
+      0
+    ],
+    "diagnosis": [
+      4,
+      4
+    ],
+    "style": [
+      0,
+      0
+    ],
+    "quality": [
+      0,
+      0
+    ],
+    "security": [
+      0,
+      0
+    ],
+    "repair": [
+      0,
+      0
+    ],
+    "post_merge": [
+      3,
+      7
+    ],
+    "end_to_end": [
+      0,
+      0
+    ]
+  }
+}

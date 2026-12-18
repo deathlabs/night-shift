@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' 0
+trap 'exit 1' HUP INT TERM
+
+# Simulate two consecutive runs without contacting GitHub.
+export PATH="$work:$PATH" DEFAULT_BRANCH=main GITHUB_REPOSITORY_ID=123 GITHUB_REPOSITORY=example/project
+export SNAPSHOT="$work/snapshot"
+mkdir -p "$SNAPSHOT/reference"
+printf '{"schema_version":1,"pull_requests":[]}\n' > "$SNAPSHOT/.outcomes.json"
+printf '{}\n' > "$SNAPSHOT/reference/historical-fixes.json"
+for file in historical-repairs maintainer-time discovery-audits; do
+  printf '[]\n' > "$SNAPSHOT/reference/$file.json"
+done
+printf '{"schema_version":1,"run":{"id":1,"attempt":1,"cohort":"intervention"},"cases":[]}\n' > "$SNAPSHOT/1-1.json"
+cat > "$work/gh" <<'MOCK'
+#!/bin/sh
+set -eu
+case "$1 $2" in
+  'api --paginate')
+    jq -nc '1,2,3 | {id:., expired:false, name:"night-shift-history-1",
+      workflow_run:{id:.,head_branch:(if .==3 then "preview" else "main" end),head_repository_id:123}}'
+    ;;
+  'api repos/example/project/actions/runs/2')
+    printf '{"path":".github/workflows/night-shift.yml","event":"schedule"}\n'
+    ;;
+  'run download')
+    test "$3" = 2
+    test "$7" = night-shift-history-1
+    cp -R "$SNAPSHOT/." "$9/"
+    ;;
+  *) exit 1 ;;
+esac
+MOCK
+chmod +x "$work/gh"
+./scripts/restore-history.sh "$work/restored"
+jq '.run.id = 2' "$SNAPSHOT/1-1.json" > "$work/empty.json"
+./scripts/build-report.sh "$work/empty.json" "$work/empty.json" "$work/restored" "$work/data"
+jq -e '.history_storage == "artifact" and (.records | length == 2)' "$work/data/index.json" >/dev/null
+test -s "$work/restored/.outcomes.json"
+
+rm "$SNAPSHOT/.outcomes.json"
+if ./scripts/restore-history.sh "$work/broken" 2>/dev/null; then
+  printf 'Accepted a snapshot without outcomes\n' >&2
+  exit 1
+fi
