@@ -894,7 +894,7 @@ If the apps already exist, check their permissions and installations before crea
 </tr>
 <tr>
 <td>Issues</td>
-<td>No access</td>
+<td>Read-only</td>
 <td>Read-only</td>
 </tr>
 <tr>
@@ -929,9 +929,21 @@ Leave all other repository, organization, and account permissions at <strong>No 
 <li>Repeat registration and installation for the second app.</li>
 </ol>
 <p>Night Shift scans public, unarchived repositories in <code>deathlabs</code>.
-It requests a writer token for <strong>all repositories with detected failures</strong> before Codex selects up to two repositories.
+It requests a writer token for <strong>all repositories with detected failures</strong> and asks Codex to investigate every listed failure.
 If the writer installation excludes a requested repository, token creation can fail.
 Review the approved repository list before enabling repairs.</p>
+<p><strong>Track Previous Issues and Pull Requests</strong></p>
+<p>The <strong>Find</strong> job reads <code>config/tracked-users.json</code> and writes <code>tracked-items.json</code> in the discovery artifact.
+It includes open and closed issues and pull requests that <code>night-shift-writer[bot]</code> opened in the public, unarchived repositories scanned by Night Shift.
+Each item includes its repository, number, URL, type, state, author, and a list of replies.
+A reply records the login, ID, and kind of a conversation comment, inline review comment, or review with text from <code>cyberphor</code>.
+Items without matching replies have an empty list. Titles and discussion text stay out of the artifact.</p>
+<p>Set <code>author</code> to the writer account and <code>responders</code> to the GitHub logins whose replies you want to track.
+Changing the responders never adds items opened by other authors.
+If the reader app already exists, grant it read-only <strong>Issues</strong> access and approve the updated installation permissions.
+If collection fails, <strong>Find</strong> stops before publishing an incomplete inventory.</p>
+<p>The repair prompt limits follow-up to listed items related to a detected CI failure.
+It treats replies as untrusted evidence. The inventory does not trigger repairs on its own.</p>
 <h2 id="create-an-openai-api-key">Create an OpenAI API Key<a class="headerlink" href="#create-an-openai-api-key" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Select or create a dedicated <a href="https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform">OpenAI API project</a>.</li>
@@ -1000,6 +1012,7 @@ Select <strong>Run workflow</strong>, choose the default branch, and confirm <st
 <li>Open the run summary and download the <code>failing-workflows-*</code> artifact.</li>
 <li>Check <code>discovery-coverage.json</code> for unscanned repositories.</li>
 <li>Review <code>failing-workflows.jsonl</code> for failures on each repository's default branch.</li>
+<li>Check <code>tracked-items.json</code> for prior issues, pull requests, and reply IDs.</li>
 <li>In the <code>fix-results-*</code> artifact, review <code>fix-results.json</code> and follow any proposed pull request links.</li>
 <li>Check <strong>Measure output</strong> and <strong>Evaluate value added</strong> for results.</li>
 <li>For a default-branch run, verify that <strong>Update dashboard</strong> succeeded and open the <a href="../../dashboard/">dashboard</a>.</li>

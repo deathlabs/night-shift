@@ -38,7 +38,7 @@ If the apps already exist, check their permissions and installations before crea
 |-----------------------|-----------|----------------|
 | Actions               | Read-only | Read-only      |
 | Contents              | Read-only | Read and write |
-| Issues                | No access | Read-only      |
+| Issues                | Read-only | Read-only      |
 | Metadata              | Read-only | Read-only      |
 | Pull requests         | Read-only | Read and write |
 | Workflows             | No access | Read and write |
@@ -59,9 +59,25 @@ Leave all other repository, organization, and account permissions at **No access
 9. Repeat registration and installation for the second app.
 
 Night Shift scans public, unarchived repositories in `deathlabs`.
-It requests a writer token for **all repositories with detected failures** before Codex selects up to two repositories.
+It requests a writer token for **all repositories with detected failures** and asks Codex to investigate every listed failure.
 If the writer installation excludes a requested repository, token creation can fail.
 Review the approved repository list before enabling repairs.
+
+**Track Previous Issues and Pull Requests**
+
+The **Find** job reads `config/tracked-users.json` and writes `tracked-items.json` in the discovery artifact.
+It includes open and closed issues and pull requests that `night-shift-writer[bot]` opened in the public, unarchived repositories scanned by Night Shift.
+Each item includes its repository, number, URL, type, state, author, and a list of replies.
+A reply records the login, ID, and kind of a conversation comment, inline review comment, or review with text from `cyberphor`.
+Items without matching replies have an empty list. Titles and discussion text stay out of the artifact.
+
+Set `author` to the writer account and `responders` to the GitHub logins whose replies you want to track.
+Changing the responders never adds items opened by other authors.
+If the reader app already exists, grant it read-only **Issues** access and approve the updated installation permissions.
+If collection fails, **Find** stops before publishing an incomplete inventory.
+
+The repair prompt limits follow-up to listed items related to a detected CI failure.
+It treats replies as untrusted evidence. The inventory does not trigger repairs on its own.
 
 ## Create an OpenAI API Key
 
@@ -114,9 +130,10 @@ gh run view RUN_ID --repo deathlabs/night-shift
 1. Open the run summary and download the `failing-workflows-*` artifact.
 2. Check `discovery-coverage.json` for unscanned repositories.
 3. Review `failing-workflows.jsonl` for failures on each repository's default branch.
-4. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
-5. Check **Measure output** and **Evaluate value added** for results.
-6. For a default-branch run, verify that **Update dashboard** succeeded and open the [dashboard](../dashboard.md).
+4. Check `tracked-items.json` for prior issues, pull requests, and reply IDs.
+5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
+6. Check **Measure output** and **Evaluate value added** for results.
+7. For a default-branch run, verify that **Update dashboard** succeeded and open the [dashboard](../dashboard.md).
 
 ## Troubleshoot a Run
 
