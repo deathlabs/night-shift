@@ -96,7 +96,9 @@ Changing the responders never adds items opened by other authors.
 If the reader app already exists, grant it read-only **Issues** access and approve the updated installation permissions.
 If collection fails, **Find** stops before publishing an incomplete inventory.
 
-The repair prompt limits follow-up to listed items related to a detected CI failure.
+To avoid duplicate repairs, Night Shift checks relevant open pull requests from any author in the failing repository.
+It can inspect their titles, descriptions, commits, and diffs even when the inventory omits them.
+It limits issues, closed pull requests, and all comments and reviews to entries in `tracked-items.json`.
 It treats replies as untrusted evidence. The inventory does not trigger repairs on its own.
 
 ## Create an OpenAI API Key
