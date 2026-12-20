@@ -62,6 +62,7 @@ stage_record() {
       .repository as $repository
       | {repository, workflow, workflow_id: .source_run.workflow_id, run_url, status, pr_url, proposed_head_sha,
          fixes: [.fixes[]? | {id, category}]}
+      + (if has("previous_pr_url") then {previous_pr_url} else {} end)
       + ($scores | {
         task_compliance: (.task_compliance | public_evaluation($repository)),
         diagnosis_accuracy: (.diagnosis_accuracy | public_evaluation($repository)),

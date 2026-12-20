@@ -133,3 +133,90 @@ if (controls) enhanceDashboard(controls).catch(console.error);
 
 const updated = document.querySelector(".dashboard-updated");
 if (updated) document.querySelector("footer .md-footer-meta__inner")?.append(updated);
+
+// Latest run tables use the same three columns: item, title and age in days.
+function enableRunSort(table) {
+  const headers = Array.from(table.tHead.rows[0].cells);
+  const body = table.tBodies[0];
+  const rows = Array.from(body.rows);
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+  function sort(column, direction) {
+    const order = direction === "ascending" ? 1 : -1;
+    const sorted = rows.slice().sort((a, b) => {
+      if (column === 2) return order * (a.dataset.days - b.dataset.days);
+      return order * collator.compare(a.cells[column].textContent, b.cells[column].textContent);
+    });
+    body.append(...sorted);
+    headers.forEach(header => header.removeAttribute("aria-sort"));
+    headers[column].setAttribute("aria-sort", direction);
+  }
+
+  headers.forEach((header, column) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "run-sort";
+    button.textContent = header.textContent;
+    button.addEventListener("click", () => {
+      sort(column, header.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending");
+    });
+    header.scope = "col";
+    header.replaceChildren(button);
+  });
+  sort(2, "descending");
+}
+
+function renderOpenItems(heading, items, type) {
+  const next = document.getElementById(heading).nextElementSibling;
+  const table = next.matches("table") ? next : next.querySelector("table");
+  const rows = items?.filter(item => item.type === type);
+  if (!rows?.length) {
+    const message = document.createElement("p");
+    message.textContent = rows ? "None." : "Open items unavailable for this report.";
+    next.replaceWith(message);
+    return;
+  }
+  const body = table.tBodies[0] || table.createTBody();
+  body.replaceChildren();
+  for (const { repository, number, title, days } of rows) {
+    const row = body.insertRow();
+    row.dataset.days = days;
+    const link = document.createElement("a");
+    const path = type === "issue" ? "issues" : "pull";
+    link.href = `https://github.com/${repository}/${path}/${number}`;
+    link.textContent = `${repository.split("/")[1]}#${number}`;
+    row.insertCell().append(link);
+    row.insertCell().textContent = title;
+    const age = row.insertCell();
+    age.style.textAlign = "right";
+    age.textContent = days === 0 ? "Today" : `${days} day${days === 1 ? "" : "s"}`;
+  }
+  enableRunSort(table);
+}
+
+async function renderLatestRun(link) {
+  const response = await fetch("../../data/latest-run.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error(response.statusText);
+  const run = await response.json();
+  if (!run) {
+    link.textContent = "No Night Shift runs recorded yet.";
+  } else {
+    const anchor = document.createElement("a");
+    anchor.href = `https://github.com/deathlabs/night-shift/actions/runs/${run.id}`;
+    anchor.textContent = anchor.href;
+    link.replaceChildren(anchor);
+    for (const key of ["scanned", "failures", "previous", "proposed"]) {
+      document.getElementById(key).textContent = run[key] ?? "—";
+    }
+    document.getElementById("coverage-note").hidden = !run.incomplete;
+    if (run.updated_at) updated.textContent = `Last updated ${run.updated_at.replace("T", " ").replace("Z", " UTC")}.`;
+  }
+  renderOpenItems("issues", run?.items, "issue");
+  renderOpenItems("pull-requests", run?.items, "pull_request");
+}
+
+const runLink = document.getElementById("run-link");
+if (runLink) renderLatestRun(runLink).catch(error => {
+  runLink.textContent = "Could not load the latest run.";
+  console.error(error);
+});

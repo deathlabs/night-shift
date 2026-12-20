@@ -18,6 +18,7 @@ main() {
   fi
 
   jq -es -f scripts/validate-standards.jq config/standards.json > "$site/standards.json"
+  jq -f scripts/latest-run.jq "$data/index.json" > "$data/latest-run.json"
   jq -e -f scripts/dashboard-metrics.jq "$data/index.json" > "$site/metrics.json"
   jq -e --slurpfile standards "$site/standards.json" --arg updated "$(date -u +%FT%TZ)" '
     .standards = $standards[0] | .updated_at = $updated

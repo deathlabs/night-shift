@@ -1,4 +1,4 @@
-# Dashboard
+# Metrics
 
 <!-- TOTAL SAVINGS -->
 

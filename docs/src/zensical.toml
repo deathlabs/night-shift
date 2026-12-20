@@ -6,11 +6,15 @@ docs_dir = "content"
 site_dir = "public"
 nav = [
   { Home = "index.md" },
-  { Dashboard = "dashboard.md" },
+  { Dashboards = [
+    "dashboards/index.md",
+    { "Latest run" = "dashboards/latest-run.md" },
+    { Metrics = "dashboard.md" },
+  ] },
   { "User Guide" = [
     "user-guide/index.md",
     { "Getting Started" = "user-guide/getting-started.md" },
-    { "Daily Reports" = "user-guide/daily-reports.md" },
+    { "Reading the Dashboards" = "user-guide/dashboards.md" },
     { "Success Criteria" = "user-guide/success-criteria.md" },
   ] },
   { "Developer Guide" = [
@@ -24,7 +28,9 @@ extra_javascript = ["assets/dashboard.js"]
 extra_css = ["assets/dashboard.css"]
 
 [project.plugins.redirects.redirect_maps]
-"user-guide/weekly-reports.md" = "user-guide/daily-reports.md"
+"user-guide/weekly-reports.md" = "user-guide/dashboards.md"
+"user-guide/daily-reports.md" = "user-guide/dashboards.md"
+"dashboards/activity.md" = "dashboards/latest-run.md"
 "developer-guide/preview-the-dashboard.md" = "developer-guide/proposing-a-change-to-the-docs.md"
 
 [project.theme]

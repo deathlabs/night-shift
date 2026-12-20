@@ -18,6 +18,7 @@
           "diagnosis",
           "evidence",
           "pr_url",
+          "previous_pr_url",
           "proposed_head_sha",
           "reason",
           "fixes"
@@ -53,6 +54,10 @@
               "string",
               "null"
             ],
+            "pattern": "^https://github[.]com/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/pull/[1-9][0-9]*$"
+          },
+          "previous_pr_url": {
+            "type": ["string", "null"],
             "pattern": "^https://github[.]com/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/pull/[1-9][0-9]*$"
           },
           "proposed_head_sha": {

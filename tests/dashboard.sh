@@ -28,6 +28,8 @@ jq -e '
   and (.months["2026-02"] | .lint * 60 == 700 and .sca * 60 == 2200 and .sast * 60 == 2200)
 ' "$work/test site/content/data/dashboard.json" >/dev/null
 cmp docs/src/content/index.md "$work/test site/content/index.md"
+jq -e '.id == 1 and .scanned == 1 and .failures == 1 and .proposed == 1 and .items == null' \
+  "$work/test site/content/data/latest-run.json" >/dev/null
 grep -Fq '<th colspan="2" scope="colgroup">Result</th><th scope="col">Judgement</th></tr></thead>' "$work/test site/content/dashboard.md"
 grep -Fq '<td>No applicable proposals</td><td>—</td><td>None' "$work/test site/content/dashboard.md"
 grep -Fq '1 of 1 repair successful' "$work/test site/content/dashboard.md"
@@ -62,7 +64,7 @@ grep -Fq '| <span data-month="2026-02">2026-02</span> | 270 min | 85 min | <span
 jq '.months |= with_entries(select(.key == "2026-01" or .key == "2026-02"))
     | .updated_at = "2026-02-28T00:00:00Z" | .months["2026-01"].lint = 25' "$work/test site/content/data/dashboard.json" \
   | jq -r -f scripts/dashboard-tables.jq > "$work/months.md"
-grep -Fq '## Total Time Saved (Estimated)' "$work/months.md"
+grep -Fxq '## Total Time Saved' "$work/months.md"
 if grep -Fq "All reported months" "$work/months.md"; then exit 1; fi
 jq '.months["2026-02"] = {lint:270}' "$work/test site/content/data/dashboard.json" \
   | jq -r -f scripts/dashboard-tables.jq > "$work/at-goal.md"

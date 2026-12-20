@@ -14,7 +14,7 @@ The motivation behind Night Shift is to help deathlabs developers spend less tim
 - Accurately identify the root cause of a failing GitHub Actions Workflow
 - Produce software that align's with deathlabs's style, quality, and security requirements
 - Propose changes that address the root cause of a failing GitHub Actions Workflow completely
-- Report Night Shift issues, pull requests, and run results in GitHub Discussions
+- Report Night Shift issues, pull requests, and run results on the [Latest run dashboard](../dashboards/latest-run.md)
 
 ## How well is it doing?
 

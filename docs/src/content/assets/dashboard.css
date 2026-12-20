@@ -223,3 +223,114 @@
   font-size: 0.64rem;
   text-align: right;
 }
+
+.md-typeset .run-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 12px;
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  & dt {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  & dd {
+    margin: auto 0 0;
+    color: var(--md-typeset-a-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 640px) {
+  .md-typeset .run-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.md-typeset :is(#pull-requests, #issues) + .md-typeset__scrollwrap {
+  margin-inline: 0;
+
+  & .md-typeset__table {
+    display: block;
+    padding: 0;
+  }
+
+  & table:not([class]) {
+    display: table;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & th,
+  & tr:hover {
+    background: var(--md-default-fg-color--lightest);
+  }
+
+  & td {
+    vertical-align: middle;
+  }
+
+  & td:last-child {
+    white-space: nowrap;
+  }
+}
+
+.md-typeset :is(#pull-requests, #issues) + .md-typeset__scrollwrap td:first-child {
+  width: 34%;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .run-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.run-sort:focus-visible {
+  outline: 2px solid var(--md-typeset-a-color);
+  outline-offset: 4px;
+}
+
+.run-sort::after {
+  content: "";
+  width: 1.15em;
+  height: 1.15em;
+  background: currentColor;
+  clip-path: polygon(50% 4%, 94% 48%, 85% 57%, 56% 28%, 56% 96%, 44% 96%, 44% 28%, 15% 57%, 6% 48%);
+  opacity: 0;
+  transition: opacity 150ms, transform 150ms;
+}
+
+.run-sort:is(:hover, :focus-visible)::after {
+  opacity: 0.55;
+}
+
+th[aria-sort] .run-sort::after {
+  opacity: 1;
+}
+
+th[aria-sort="descending"] .run-sort::after {
+  transform: rotate(180deg);
+}

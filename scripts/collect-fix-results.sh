@@ -41,6 +41,7 @@ collect_results() {
       and ((.fixes // []) | valid_fixes)
       and (.status == "pr_proposed" or (.fixes // []) == [])
       and (.diagnosis | nullable_string) and (.reason | nullable_string)
+      and (.previous_pr_url == null or (.status == "no_change" and (.previous_pr_url | type == "string")))
       and (.evidence | type == "array" and all(.[]; type == "string"))
       and (if .status == "pr_proposed" then (.pr_url | type == "string")
            else .pr_url == null and .proposed_head_sha == null end)
@@ -54,6 +55,7 @@ collect_results() {
     else
       INDEX($discoveries[]; .run_url) as $discovered
       | INDEX($agent[0].cases[]; .run_url) as $results
+      | [$agent[0].cases[].pr_url | strings] as $new_prs
       | if any($agent[0].cases[]; .run_url as $url | $discovered[$url] == null) then
           error("Agent result refers to an unknown failure")
         else
@@ -62,12 +64,17 @@ collect_results() {
             | if $result.pr_url != null and
                  ($result.pr_url | valid_url($item.repository; "/pull/") | not) then
                 error("PR must be in the repository of the discovered failure")
+              elif $result.previous_pr_url != null and
+                   (($result.previous_pr_url | valid_url($item.repository; "/pull/") | not)
+                    or ($new_prs | index($result.previous_pr_url) != null)) then
+                error("Previous PR must be in the same repository and distinct from new proposals")
               else
                 {repository, workflow, run_url,
                  status: ($result.status // "unselected"), diagnosis: $result.diagnosis,
                  evidence: ($result.evidence // []), pr_url: $result.pr_url,
                  fixes: [$result.fixes[]? | {id, category}],
-                 proposed_head_sha: $result.proposed_head_sha, reason: $result.reason}
+                 proposed_head_sha: $result.proposed_head_sha, reason: $result.reason,
+                 previous_pr_url: ($result.previous_pr_url // null)}
               end
           ]}
         end

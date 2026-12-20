@@ -14,12 +14,12 @@ make docs
 ```
 
 This command runs `make dashboard` to download the public report and generate the pages in `docs/build/`.
-Open [Night Shift](http://127.0.0.1:8000/night-shift/) in your browser.
+Open [Night Shift](http://127.0.0.1:8001/night-shift/) in your browser.
 
 To preview a local report on another port, use this command instead.
 
 ```bash
-make docs REPORT=/path/to/index.json PORT=8001
+make docs REPORT=/path/to/index.json PORT=8002
 ```
 
 **Step 4.** Edit the pages under `docs/src/content/`. Update the navigation in `docs/src/zensical.toml` when you add, rename, or reorder a page.

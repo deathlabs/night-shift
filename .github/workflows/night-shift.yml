@@ -308,16 +308,6 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Preview or publish daily discussion comment
-        uses: ./.github/actions/discussion
-        with:
-          inventory: ${{ needs.find.result == 'success' && needs.find.outputs.artifact_name || '' }}
-          repairs: ${{ needs.fix.outputs.artifact_name }}
-          reader-client-id: ${{ vars.NIGHT_SHIFT_READER_CLIENT_ID }}
-          reader-private-key: ${{ secrets.NIGHT_SHIFT_READER_PRIVATE_KEY }}
-          writer-client-id: ${{ vars.NIGHT_SHIFT_WRITER_CLIENT_ID }}
-          writer-private-key: ${{ secrets.NIGHT_SHIFT_WRITER_PRIVATE_KEY }}
-      # A failed discussion must not block a dashboard with complete inputs.
       - name: Build and upload dashboard
         id: site
         if: >-

@@ -18,10 +18,10 @@ gh workflow run update-docs.yml --repo deathlabs/night-shift
 ```
 
 **Report** restores the latest saved history and checks the tracked pull requests and workflow results again.
-**Visualize** publishes the rebuilt [dashboard](../dashboard.md) on the default branch. Other branches produce a preview artifact.
+**Visualize** publishes both [dashboards](../dashboards/index.md) on the default branch. Other branches produce a preview artifact.
 Update Docs shares a queue with Night Shift, so an active run on the same branch finishes first.
 
-The refresh uses the reader app and skips discovery, repairs, evaluation, and discussion publication.
+The refresh uses the reader app and skips discovery, repairs, and evaluation.
 It adds no Night Shift run to the metrics. An approval alone does not earn credit. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.
 If history cannot be restored or the outcome refresh fails, the published site stays unchanged.
 
@@ -59,12 +59,9 @@ If the apps already exist, check their permissions and installations before crea
 | Metadata              | Read-only | Read-only      |
 | Pull requests         | Read-only | Read and write |
 | Workflows             | No access | Read and write |
-| Discussions           | No access | Read and write |
 
 GitHub grants Metadata access automatically.
 Leave all other repository, organization, and account permissions at **No access**.
-
-Install the writer app on the `deathlabs/night-shift` repository. Night Shift uses it to publish reports in the repository’s Discussions.
 
 ### Save Credentials and Install Each App
 
@@ -130,10 +127,6 @@ Use **New repository secret** on the [Secrets tab](https://github.com/deathlabs/
 Include the `BEGIN` and `END` lines in each PEM value.
 Keep private keys and API keys out of source control.
 
-The workflow creates a separate writer token for Discussions. Grant the writer app Discussions read and write access on `deathlabs/night-shift`. The run also needs the repository-scoped credentials listed above.
-
-Review `config/reporting.json` to configure the discussion repository, category, reporting frequency, time zone, run types, and report sections. Keep the tracked author and responder logins in `config/tracked-users.json`.
-
 ## Run and Verify Night Shift
 
 GitHub schedules Night Shift daily at 07:17 UTC.
@@ -159,27 +152,15 @@ gh run view RUN_ID --repo deathlabs/night-shift
 4. Check `tracked-items.json` for prior issues, pull requests, and reply IDs.
 5. In the `fix-results-*` artifact, review `fix-results.json` and follow any proposed pull request links.
 6. Check **Measure** and **Evaluate** for results.
-7. For a default-branch run, verify that **Visualize** succeeded and open the [dashboard](../dashboard.md).
-8. For a default-branch run, verify that the **Preview or publish daily discussion comment** step in **Report** succeeded and open the [General category in Night Shift Discussions](https://github.com/deathlabs/night-shift/discussions/categories/general). Confirm that the discussion title follows `Night Shift: YYYY-MM-DD (Weekday)` and the comment heading follows `HH:MM:SS - Run type`.
+7. On the default branch, verify that **Visualize** succeeded. Open [Latest run](../dashboards/latest-run.md) and check the workflow link and counts against the artifacts. Check [Metrics](../dashboard.md) for updated results.
 
-Runs on other branches show a preview in the **Report** job summary. They do not publish comments or update the comparison snapshot.
+### How Report Builds the Dashboards
 
-**Report** can publish a discussion even if **Measure** or **Evaluate** fails or skips. The dashboard requires both jobs to succeed. A discussion failure marks **Report** as failed, but **Visualize** can still deploy a successfully uploaded dashboard.
+**Report** uses the measurement and evaluation artifacts to update run history. A successful **Measure** and **Evaluate** are required to build the site. On other branches, download the `night-shift-preview-*` artifact to inspect the site.
 
-### How Report publishes discussions
+Night Shift and Update Docs both refresh open items in the public repositories from the most recent run. The reader checks repository visibility and collects the tracked author's open issues and pull requests. If collection fails, the site stays unchanged. The public report includes titles and creation dates but omits comments and reviews.
 
-**Report** refreshes the inventory after repairs. It checks the latest Actions runs for each open pull request's head commit.
-The report includes public item titles and links. It omits comment and review text.
-
-After publication, the job saves a complete inventory as `snapshot.json` in the `night-shift-discussion-<attempt>` artifact for 90 days.
-It compares item URLs, states, and reply IDs with the latest complete snapshot from the default branch.
-If no snapshot remains, it compares the refreshed inventory with the **Find** inventory from the same run.
-
-The job uses the original run creation date in the configured time zone to select the day's discussion. The title follows `Night Shift: YYYY-MM-DD (Weekday)`. Each comment heading follows `HH:MM:SS - Run type`. It checks the writer's comments for the workflow run ID before posting.
-Retrying the same run skips an existing comment. A new manual run gets its own comment.
-
-In `config/reporting.json`, set `frequency` to `daily` and `timezone` to a time zone name. Night Shift groups reports into one discussion per calendar day in that time zone.
-Use `triggers` to enable scheduled or manual reports. Use `sections` to select the sections to include. Enable at least one section.
+The build generates `data/latest-run.json` from `data/index.json`. The summary counts distinct pull requests. For a `no_change` result, set `previous_pr_url` only when an existing open pull request addresses the failure. Set it to null for other outcomes. A previously proposed repair does not earn new repair credit.
 
 ## Troubleshoot a Run
 
@@ -188,4 +169,4 @@ Use `triggers` to enable scheduled or manual reports. Use `sections` to select t
 * **Propose repairs was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.
 * **Codex reports an authentication or quota error.** Check the project key, billing, model access, and usage limits.
 * **The dashboard did not update.** Check **Build and upload dashboard** in **Report** and the **Visualize** job. Other branches produce a `night-shift-preview-*` artifact.
-* **No discussion comment appeared.** Check the publication step in **Report**, the writer app's Discussions permission and installation on `deathlabs/night-shift`, and `config/reporting.json`. Incomplete repository coverage prevents the report from advancing its baseline.
+* **The open items did not update.** Check **Refresh open issues and pull requests** in **Report**, the reader app’s repository access, and the author in `config/tracked-users.json`.

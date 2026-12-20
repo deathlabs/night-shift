@@ -49,6 +49,7 @@ runs:
         client-id: ${{ inputs.reader-client-id }}
         private-key: ${{ inputs.reader-private-key }}
         permission-actions: read
+        permission-issues: read
         permission-pull-requests: read
     - name: Refresh tracked repair outcomes
       id: outcomes
@@ -90,6 +91,11 @@ runs:
         include-hidden-files: true
         if-no-files-found: error
         retention-days: 90
+    - name: Refresh open issues and pull requests
+      shell: sh
+      env:
+        GH_TOKEN: ${{ steps.reader-token.outputs.token }}
+      run: ./scripts/refresh-latest-run.sh "$RUNNER_TEMP/report-data/index.json"
     - name: Set up uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
     - name: Build dashboard

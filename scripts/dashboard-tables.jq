@@ -53,7 +53,7 @@ def performance:
     metric("end_to_end"; "End-to-end repair success rate"; "verified eligible failure"; "verified eligible failures"; "resolved"; "No verified eligible failures");
 
 .updated_at[:7] as $month |
-"## Total Time Saved (Estimated)",
+"## Total Time Saved",
 "",
 "| Period | Goal | Estimated Time Saved | Judgement |",
 "| --- | --- | --- | --- |",
