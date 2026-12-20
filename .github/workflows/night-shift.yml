@@ -100,7 +100,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .agents/skills "$RUNNER_TEMP/skills-release"
-          gh release download 0.1.12 --repo cyberphor/skills --pattern skills.tar.gz --dir "$RUNNER_TEMP/skills-release"
+          gh release download 0.1.13 --repo cyberphor/skills --pattern skills.tar.gz --dir "$RUNNER_TEMP/skills-release"
           tar -xzf "$RUNNER_TEMP/skills-release/skills.tar.gz" -C .agents/skills
       - name: Create fix token
         if: needs.find.outputs.repositories != ''
@@ -172,7 +172,7 @@ jobs:
         run: |
           if ! ./scripts/collect-codex-activity.sh "$CODEX_HOME/sessions" "$RUNNER_TEMP/activity.json"; then
             printf '::warning::Could not parse Codex session activity.\n'
-            printf '{"subagents_started":null,"skills":[]}\n' > "$RUNNER_TEMP/activity.json"
+            printf '{"collected":false,"subagents_started":null,"skills":[],"agents":[],"totals":null,"diagnostics":null}\n' > "$RUNNER_TEMP/activity.json"
           fi
       - name: Upload fix results
         if: ${{ !cancelled() && steps.results.outcome == 'success' }}
