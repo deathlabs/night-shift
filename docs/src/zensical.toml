@@ -29,7 +29,7 @@ nav = [
   { Glossary = "glossary.md" },
 ]
 extra_javascript = ["assets/dashboard.js"]
-extra_css = ["assets/dashboard.css"]
+extra_css = ["assets/theme.css", "assets/dashboard.css"]
 
 [project.plugins.redirects.redirect_maps]
 "user-guide/weekly-reports.md" = "user-guide/dashboards.md"
@@ -44,11 +44,15 @@ features = ["navigation.indexes"]
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"

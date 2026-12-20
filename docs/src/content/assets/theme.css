@@ -1,0 +1,27 @@
+body[data-md-color-scheme] {
+  --md-primary-fg-color: #7526AD;
+  --md-primary-fg-color--light: #8531C2;
+  --md-primary-fg-color--dark: #5E188F;
+}
+
+body[data-md-color-scheme="default"] {
+  --md-typeset-a-color: var(--md-primary-fg-color--dark);
+  --md-accent-fg-color: var(--md-primary-fg-color--light);
+  --md-accent-fg-color--transparent: #8531C21A;
+}
+
+body[data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-typeset-a-color: #E0C2F5;
+  --md-accent-fg-color: var(--md-typeset-a-color);
+  --md-accent-fg-color--transparent: #E0C2F51A;
+  --md-accent-bg-color: var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset a:not(.md-button):is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.md-typeset .md-button--primary:is(:hover, :focus) {
+  background-color: var(--md-primary-fg-color--light);
+  opacity: 1;
+}
