@@ -7,20 +7,30 @@
   </select>
 </div>
 
+## Workflows over time
+
 <div id="failure-count-chart" class="run-chart" hidden>
-  <h3>Workflows over time</h3>
   <svg role="img" aria-labelledby="failure-chart-title failure-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
+## Issues over time
+
 <div id="issues-created-chart" class="run-chart" hidden>
-  <h3>Issues over time</h3>
   <svg role="img" aria-labelledby="issues-chart-title issues-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
+## Pull requests over time
+
 <div id="pull-requests-chart" class="run-chart" hidden>
-  <h3>Pull requests over time</h3>
   <svg role="img" aria-labelledby="prs-chart-title prs-chart-description"></svg>
+  <div class="run-chart-legend" aria-hidden="true"></div>
+</div>
+
+## Subagents invocations and skill reads over time
+
+<div id="activity-chart" class="run-chart" hidden>
+  <svg role="img" aria-labelledby="activity-chart-title activity-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>

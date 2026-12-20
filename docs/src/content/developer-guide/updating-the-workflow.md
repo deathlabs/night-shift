@@ -8,6 +8,12 @@ If you need to update an action version, start with the `uses:` entry in the aff
 
 The **Fix** job gets agent files and skills from pinned releases. It downloads `agents.tar.gz` from `cyberphor/agents` and extracts it into `.codex/agents`. It downloads `skills.tar.gz` from `cyberphor/skills` and extracts it into `.agents/skills`. To update either pin, review the release, then update its tag and asset name together with this workflow. Confirm the release archive has the directory layout the consumer expects.
 
+### Recording Agent and Skill Activity
+
+The **Fix** job keeps Codex session files in a run-specific `CODEX_HOME`. After Codex exits, `scripts/collect-codex-activity.sh` counts child sessions and skill-file references in tool calls. It writes only aggregate counts and skill names. It does not save prompts, responses, or tool output.
+
+The activity artifact passes to **Measure** and becomes run-level activity data. Subagent counts represent child sessions observed in the transcript. Skill counts deduplicate each skill by agent thread and represent observed reads, not confirmed use. The parser depends on Codex session JSONL fields, so verify it when updating the pinned Codex Action.
+
 If the job calls a [composite action](../glossary.md#composite-action), check its `action.yml` under `runs.steps` to find the dependency. If an external composite action brings in the dependency, update the composite action’s pin to a release that includes the change you need.
 
 Review the replacement’s release notes and `action.yml` for changes to its inputs, outputs, or runtime. Update the SHA and version comment wherever the affected workflows use that pin. Then run the affected jobs and check that they still produce the expected results. If a warning prompted the update, check the new run’s annotations to confirm it’s gone.

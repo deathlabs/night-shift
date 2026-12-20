@@ -68,6 +68,18 @@ stage_record() {
         diagnosis_accuracy: (.diagnosis_accuracy | public_evaluation($repository)),
         fix_correctness: (.fix_correctness | public_evaluation($repository))
       });
+    def public_activity:
+      .activity as $activity
+      | if $activity == null then null
+        elif ($activity | type) == "object"
+          and ($activity.subagents_started == null
+            or ($activity.subagents_started | type == "number" and . >= 0 and floor == .))
+          and ($activity.skills | type == "array" and all(.[];
+            (.name | type == "string" and length > 0)
+            and (.reads | type == "number" and . >= 0 and floor == .))) then
+          {subagents_started: $activity.subagents_started,
+           skills: [$activity.skills[] | {name, reads}]}
+        else error("Invalid run activity") end;
     if length != 1 then error("Expected one measurement document") else .[0] end
     | if .schema_version != 1 or (.cases | type) != "array"
        or (.run.id | positive_integer | not) or (.run.attempt | positive_integer | not)
@@ -91,6 +103,7 @@ stage_record() {
         cases: [.cases[] | select(.source_run.public == true) | public_case($scores[.run_url])],
         discovery: (.discovery | if . == null then null else
           {attempt, repositories: [.repositories[] | {repository, scanned}]} end),
+        activity: public_activity,
         metrics: (if $all_public then .metrics else null end)
       }
   ' < "$measurement_file" > "$staged_record"

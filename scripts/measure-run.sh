@@ -133,6 +133,22 @@ read_model_usage() {
   fi
 }
 
+read_activity() {
+  printf 'null\n' > "$temporary_directory/activity.json"
+  if [ -n "$activity_file" ] && [ -s "$activity_file" ]; then
+    jq -es '
+      def count_or_unknown: . == null or (type == "number" and . >= 0 and floor == .);
+      if length != 1 or (.[0] | type) != "object"
+         or (.[0].subagents_started | count_or_unknown | not)
+         or (.[0].skills | type != "array"
+           or any(.[]; (.name | type != "string" or length == 0)
+             or (.reads | type != "number" or . < 0 or floor != .))) then
+        error("Invalid Codex activity")
+      else .[0] end
+    ' "$activity_file" > "$temporary_directory/activity.json"
+  fi
+}
+
 measure_fix_results() {
   cohort=${NIGHT_SHIFT_COHORT:-intervention}
   case $cohort in
@@ -142,13 +158,15 @@ measure_fix_results() {
 
   collect_fix_observations
   read_model_usage
+  read_activity
 
   jq -e --argjson fix "$fix_job" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
     --argjson fix_attempt "$attempt" --arg cohort "$cohort" \
     --arg branch "${GITHUB_REF_NAME:-}" \
     --slurpfile fix_results "$fix_results" \
     --slurpfile cases "$temporary_directory/observations.jsonl" \
-    --slurpfile usage "$temporary_directory/usage.json" '
+    --slurpfile usage "$temporary_directory/usage.json" \
+    --slurpfile activity "$temporary_directory/activity.json" '
     .run_started_at as $started
     | $fix.completed_at as $finished
     | ($fix_results[0].selection_known != false) as $selection_known
@@ -162,6 +180,7 @@ measure_fix_results() {
             conclusion: $fix.conclusion},
       cases: $cases,
       discovery: $fix_results[0].discovery,
+      activity: $activity[0],
       metrics: {
         discovered: ($cases | length),
         repositories_discovered: ($cases | map(.repository) | unique | length),
@@ -271,8 +290,8 @@ check_output_path() {
 }
 
 main() {
-  if [ "$#" -lt 1 ] || [ "$#" -gt 3 ] || [ -z "$1" ]; then
-    printf 'Usage: %s OUTPUT [FIX_RESULTS_JSON [MODEL_USAGE_JSON]]\n' "${0##*/}" >&2
+  if [ "$#" -lt 1 ] || [ "$#" -gt 4 ] || [ -z "$1" ]; then
+    printf 'Usage: %s OUTPUT [FIX_RESULTS_JSON [MODEL_USAGE_JSON [ACTIVITY_JSON]]]\n' "${0##*/}" >&2
     return 2
   fi
 
@@ -286,6 +305,7 @@ main() {
   output_file=$1
   fix_results=${2-}
   model_usage=${3-}
+  activity_file=${4-}
 
   check_output_path
   umask 077

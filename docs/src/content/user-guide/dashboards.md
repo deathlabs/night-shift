@@ -10,10 +10,14 @@ Night Shift runs daily at 07:17 UTC and can also run manually. [Latest run](../d
 | --- | --- |
 | Repositories scanned | Repositories Night Shift successfully checked |
 | Failing workflows discovered | Workflows whose latest completed non-PR run on the default branch failed |
-| Existing pull requests proposed | Distinct existing pull requests identified during the investigation as addressing a failure |
+| Open issues | Night Shift issues that remain open in the latest inventory |
+| Open pull requests | Night Shift pull requests that remain open in the latest inventory |
 | New pull requests proposed | Distinct pull requests opened to fix failures during this run |
+| New issues created | Issues created by Night Shift during the latest run |
+| Subagents invoked | Child Codex sessions observed in the latest run |
+| Skills read | Distinct agent-thread skill-file references |
 
-One pull request may address several failures. A failure may also need no change, be skipped, or remain unresolved. The two pull request counts may therefore add up to a different number than the workflow count. A dash means the result is unavailable, including when an older run did not record previous proposals.
+Open counts show the current inventory. New counts show items opened during the latest run. A new item can appear in both counts if it remains open. One pull request may address several failures. A failure may also need no change, be skipped, or remain unresolved. A dash means the result is unavailable.
 
 ## Issues and Pull Requests
 
@@ -22,6 +26,12 @@ These tables show open items created by Night Shift in the repositories from the
 Age counts calendar days in UTC at the last inventory refresh. Both tables start with the oldest items first. Select a column heading to sort and select it again to reverse the order.
 
 The timestamp in the footer shows when the inventory was refreshed. Update Docs can refresh the tables without starting a new Night Shift run.
+
+## Agent and Skill Activity
+
+The latest run shows the number of subagents invoked and the total skills read. Older runs may not include this activity.
+
+Trends shows subagents invoked and skills read over time. A recorded skill reference does not prove that an agent read or followed the skill.
 
 ## Metrics
 

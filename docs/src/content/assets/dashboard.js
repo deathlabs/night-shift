@@ -239,7 +239,8 @@ function renderTrendChart(container, series, period) {
     if (textContent !== undefined) element.textContent = textContent;
     return element;
   };
-  const title = make("title", { id: `${container.id}-title` }, container.querySelector("h3").textContent);
+  const heading = container.previousElementSibling;
+  const title = make("title", { id: `${container.id}-title` }, heading?.textContent ?? "Trend chart");
   const description = make("desc", { id: `${container.id}-description` },
     `Counts for ${series.map(item => item.name).join(" and ")} in each time bucket.`);
   svg.replaceChildren(title, description);
@@ -302,14 +303,19 @@ async function renderLatestRun(link) {
     anchor.href = `https://github.com/deathlabs/night-shift/actions/runs/${run.id}`;
     anchor.textContent = anchor.href;
     link.replaceChildren(anchor);
-    for (const key of ["scanned", "failures", "previous", "proposed"]) {
+    for (const key of ["scanned", "failures", "proposed"]) {
       document.getElementById(key).textContent = run[key] ?? "—";
     }
+    document.getElementById("open-issues-count").textContent = run.open_issues ?? "—";
+    document.getElementById("open-pull-requests-count").textContent = run.open_pull_requests ?? "—";
+    document.getElementById("new-issues").textContent = run.new_issues ?? "—";
+    document.getElementById("subagents-started").textContent = run.subagents_started ?? "—";
+    document.getElementById("skill-reads").textContent = run.skill_reads ?? "—";
     document.getElementById("coverage-note").hidden = !run.incomplete;
     if (run.updated_at) updated.textContent = `Last updated ${run.updated_at.replace("T", " ").replace("Z", " UTC")}.`;
   }
-  renderOpenItems("issues", run?.items, "issue");
-  renderOpenItems("pull-requests", run?.items, "pull_request");
+  renderOpenItems("open-issues", run?.items, "issue");
+  renderOpenItems("open-pull-requests", run?.items, "pull_request");
 }
 
 async function renderTrends() {
@@ -366,6 +372,14 @@ async function renderTrends() {
       { name: "Pull requests created", color: "green", events: trendEvents.prs_submitted ?? [] },
       { name: "Pull requests merged", color: "blue", events: trendEvents.prs_merged ?? [] },
     ]],
+    ["activity-chart", [
+      { name: "Subagents invoked", color: "blue", events: (history ?? [])
+        .filter(item => item.subagents_started != null)
+        .map(item => ({ time: item.time, value: item.subagents_started })) },
+      { name: "Skills read", color: "green", events: (history ?? [])
+        .filter(item => item.skill_reads != null)
+        .map(item => ({ time: item.time, value: item.skill_reads })) },
+    ]],
   ]);
   const period = document.getElementById("trend-period");
   function renderPeriod() {
@@ -379,7 +393,8 @@ const trendsCharts = document.querySelectorAll(".run-chart");
 if (trendsCharts.length) renderTrends().catch(error => {
   for (const chart of trendsCharts) {
     chart.hidden = false;
-    chart.querySelector("h3").textContent = "Trends unavailable";
+    const heading = chart.previousElementSibling;
+    if (heading?.matches("h2")) heading.textContent = "Trends unavailable";
   }
   console.error(error);
 });

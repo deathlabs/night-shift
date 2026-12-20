@@ -9,8 +9,8 @@ nav = [
   { Dashboards = [
     "dashboards/index.md",
     { "Latest run" = "dashboards/latest-run.md" },
-    { Metrics = "dashboard.md" },
     { Trends = "dashboards/trends.md" },
+    { Metrics = "dashboard.md" },
   ] },
   { "User Guide" = [
     "user-guide/index.md",

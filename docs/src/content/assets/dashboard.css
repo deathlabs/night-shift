@@ -226,7 +226,7 @@
 
 .md-typeset .run-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 
   & > div {
@@ -268,12 +268,6 @@
 
 .md-typeset:has(.trends-page-header) {
   --spacing-unit: 8px;
-}
-
-.run-chart h3 {
-  margin: 0 0 var(--spacing-unit);
-  font-size: 1rem;
-  font-weight: 500;
 }
 
 .trends-page-header {
@@ -334,6 +328,8 @@
   margin-top: 8px;
   font-size: 0.8rem;
 }
+
+.run-chart-legend[hidden] { display: none; }
 
 .run-chart-legend > span {
   display: inline-flex;
