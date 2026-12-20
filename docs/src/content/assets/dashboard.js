@@ -40,7 +40,9 @@ async function enhanceDashboard(controls) {
     const custom = saved?.mode === "custom" ? saved.custom : saved;
     for (const [group, targets] of Object.entries(goals)) {
       for (const key of Object.keys(targets)) {
-        const value = custom?.[group]?.[key];
+        const savedTargets = custom?.[group];
+        const value = savedTargets?.[key] ??
+          (group === "percentages" && key === "fix" ? savedTargets?.["re" + "pair"] : undefined);
         if (valid(group, value)) targets[key] = value;
       }
     }

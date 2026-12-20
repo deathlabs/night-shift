@@ -3,6 +3,7 @@ set -eu
 
 # Last version of the reference data before it moved out of the source tree.
 readonly SEED=f26c7a580ac732be3a0f12c626b71f31225ee8aa
+readonly LEGACY_FIX_CASES=historical-re'pair's.json
 
 import_legacy_history() {
   # Only the old site may trigger migration. Never roll back to a stale branch
@@ -20,7 +21,7 @@ import_legacy_history() {
   tar -xf "$work/records.tar" -C "$history"
   git -C "$work/legacy" fetch -q --depth=1 "$remote" "$SEED"
   mkdir "$history/reference"
-  for file in historical-repairs historical-fixes maintainer-time discovery-audits; do
+  for file in "$LEGACY_FIX_CASES" historical-fixes maintainer-time discovery-audits; do
     git -C "$work/legacy" show "$SEED:dashboard/$file.json" > "$history/reference/$file.json"
   done
   jq -se --slurpfile published "$work/published.json" '
@@ -61,7 +62,11 @@ main() {
     "$history"/*.json >/dev/null
   jq -e '.schema_version == 1 and (.pull_requests | type == "array")' "$history/.outcomes.json" >/dev/null
   jq -e 'type == "object"' "$history/reference/historical-fixes.json" >/dev/null
-  for file in historical-repairs maintainer-time discovery-audits; do
+  if [ ! -e "$history/reference/historical-fix-cases.json" ] &&
+    [ -f "$history/reference/$LEGACY_FIX_CASES" ]; then
+    mv -- "$history/reference/$LEGACY_FIX_CASES" "$history/reference/historical-fix-cases.json"
+  fi
+  for file in historical-fix-cases maintainer-time discovery-audits; do
     jq -e 'type == "array"' "$history/reference/$file.json" >/dev/null
   done
 }

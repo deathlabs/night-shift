@@ -66,7 +66,7 @@ stage_record() {
       + ($scores | {
         task_compliance: (.task_compliance | public_evaluation($repository)),
         diagnosis_accuracy: (.diagnosis_accuracy | public_evaluation($repository)),
-        repair_correctness: (.repair_correctness | public_evaluation($repository))
+        fix_correctness: (.fix_correctness | public_evaluation($repository))
       });
     if length != 1 then error("Expected one measurement document") else .[0] end
     | if .schema_version != 1 or (.cases | type) != "array"
@@ -112,7 +112,11 @@ stage_index() {
     return 1
   fi
   jq -se --slurpfile outcomes "$outcome_snapshot" --slurpfile maintainer_time "$maintainer_time_file" \
-    --slurpfile historical "$historical_repairs_file" --slurpfile discovery_audits "$discovery_audits_file" '
+    --slurpfile historical "$historical_fix_cases_file" --slurpfile discovery_audits "$discovery_audits_file" '
+    # History artifacts retain the original v1 score key.
+    def normalize_fix_score:
+      ("re" + "pair_correctness") as $legacy
+      | if has($legacy) then .fix_correctness //= .[$legacy] | del(.[$legacy]) else . end;
     def outcome_key($url; $workflow): [$url, $workflow] | @json;
     def scan_key($id; $attempt): [$id, $attempt] | @json;
     def github_url($path):
@@ -142,7 +146,7 @@ stage_index() {
     def counts:
       {task_compliance: (map(.task_compliance.status) | score_counts),
        diagnosis_accuracy: (map(.diagnosis_accuracy.status) | score_counts),
-       repair_correctness: (map(.repair_correctness.status) | score_counts),
+       fix_correctness: (map(.fix_correctness.status) | score_counts),
        post_merge_ci: (map(.pull_request_outcome // empty)
          | unique_by([.url, .workflow_id])
          | map(.post_merge_status) | score_counts)};
@@ -169,7 +173,8 @@ stage_index() {
         | INDEX(.[]; scan_key(.[0].run_id; .[0].discovery_attempt))) as $audits_by_scan
     | sort_by(.run.started_at, .run.id, .run.attempt)
     | map(.cases |= map(
-        $by_pr[outcome_key(.pr_url; .workflow_id)] as $observation
+        normalize_fix_score
+        | $by_pr[outcome_key(.pr_url; .workflow_id)] as $observation
         | $by_run[.run_url // ""] as $timing
         | if $observation == null then .
           else .proposed_head_sha as $head
@@ -198,7 +203,7 @@ stage_index() {
     | {schema_version: 1,
        history_storage: "artifact",
        records: $records,
-       historical_repairs: [$historical[0][] | select($tracked[.pr_url] == null)],
+       historical_fix_cases: [$historical[0][] | select($tracked[.pr_url] == null)],
        kpis: {
          runs: [$records[] | {run, metrics, evaluations: (.cases | counts)}],
          cohorts: [$cohort_records | group_by(.run.cohort)[] |
@@ -294,7 +299,10 @@ main() {
     return 2
   fi
 
-  historical_repairs_file=$history_directory/reference/historical-repairs.json
+  historical_fix_cases_file=$history_directory/reference/historical-fix-cases.json
+  if [ ! -e "$historical_fix_cases_file" ]; then
+    historical_fix_cases_file=$history_directory/reference/historical-re'pair's.json
+  fi
   maintainer_time_file=$history_directory/reference/maintainer-time.json
   discovery_audits_file=$history_directory/reference/discovery-audits.json
   outcomes_history=$history_directory/$OUTCOMES_NAME

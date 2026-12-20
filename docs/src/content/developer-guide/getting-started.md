@@ -5,8 +5,8 @@ For a local dashboard preview, follow the [documentation setup steps](proposing-
 
 **Every Night Shift run can open pull requests and incur OpenAI API charges.**
 The workflow has no dry-run option.
-Runs on other branches skip history uploads and Pages deployment, but can still propose repairs.
-Maintainers decide whether to merge proposed repairs.
+Runs on other branches skip history uploads and Pages deployment, but can still propose fixes.
+Maintainers decide whether to merge proposed fixes.
 
 ## Refresh Dashboard Numbers
 
@@ -21,7 +21,7 @@ gh workflow run update-docs.yml --repo deathlabs/night-shift
 **Visualize** publishes both [dashboards](../dashboards/index.md) on the default branch. Other branches produce a preview artifact.
 Update Docs shares a queue with Night Shift, so an active run on the same branch finishes first.
 
-The refresh uses the reader app and skips discovery, repairs, and evaluation.
+The refresh uses the reader app and skips discovery, fixes, and evaluation.
 It adds no Night Shift run to the metrics. An approval alone does not earn credit. A fix counts once the pull request merges and the originally failing workflow passes on the merge commit.
 If history cannot be restored or the outcome refresh fails, the published site stays unchanged.
 
@@ -38,8 +38,8 @@ You also need access to a funded OpenAI API project.
 
 ## Register and Install the GitHub Apps
 
-The reader finds failures, measures results, and evaluates repairs.
-The writer lets Codex propose repairs, including changes to workflow files.
+The reader finds failures, measures results, and evaluates fixes.
+The writer lets Codex propose fixes, including changes to workflow files.
 If the apps already exist, check their permissions and installations before creating new credentials.
 
 1. Open [GitHub Apps for deathlabs](https://github.com/organizations/deathlabs/settings/apps).
@@ -78,7 +78,7 @@ Leave all other repository, organization, and account permissions at **No access
 Night Shift scans public, unarchived repositories in `deathlabs`.
 It requests a writer token for **all repositories with detected failures** and asks Codex to investigate every listed failure.
 If the writer installation excludes a requested repository, token creation can fail.
-Review the approved repository list before enabling repairs.
+Review the approved repository list before enabling fixes.
 
 **Track Previous Issues and Pull Requests**
 
@@ -93,10 +93,10 @@ Changing the responders never adds items opened by other authors.
 If the reader app already exists, grant it read-only **Issues** access and approve the updated installation permissions.
 If collection fails, **Find** stops before publishing an incomplete inventory.
 
-To avoid duplicate repairs, Night Shift checks relevant open pull requests from any author in the failing repository.
+To avoid duplicate fixes, Night Shift checks relevant open pull requests from any author in the failing repository.
 It can inspect their titles, descriptions, commits, and diffs even when the inventory omits them.
 It limits issues, closed pull requests, and all comments and reviews to entries in `tracked-items.json`.
-It treats replies as untrusted evidence. The inventory does not trigger repairs on its own.
+It treats replies as untrusted evidence. The inventory does not trigger fixes on its own.
 
 ## Create an OpenAI API Key
 
@@ -108,7 +108,7 @@ It treats replies as untrusted evidence. The inventory does not trigger repairs 
 6. Under **Limits**, set a project budget and notification thresholds.
 
 Project budget alerts do not stop requests.
-Both repair proposals and independent evaluations can incur charges.
+Both fix proposals and independent evaluations can incur charges.
 
 ## Configure GitHub Actions Credentials
 
@@ -160,13 +160,13 @@ gh run view RUN_ID --repo deathlabs/night-shift
 
 Night Shift and Update Docs both refresh open items in the public repositories from the most recent run. The reader checks repository visibility and collects the tracked author's open issues and pull requests. If collection fails, the site stays unchanged. The public report includes titles and creation dates but omits comments and reviews.
 
-The build generates `data/latest-run.json` from `data/index.json`. The summary counts distinct pull requests. For a `no_change` result, set `previous_pr_url` only when an existing open pull request addresses the failure. Set it to null for other outcomes. A previously proposed repair does not earn new repair credit.
+The build generates `data/latest-run.json` from `data/index.json`. The summary counts distinct pull requests. For a `no_change` result, set `previous_pr_url` only when an existing open pull request addresses the failure. Set it to null for other outcomes. A previously proposed fix does not earn new fix credit.
 
 ## Troubleshoot a Run
 
 * **Run workflow is missing.** Check write access, Actions settings, and the workflow file on the default branch.
 * **Token creation fails.** Check the app's client ID, matching PEM, installation, repository selection, and permissions.
-* **Propose repairs was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents repair attempts.
+* **Propose fixes was skipped.** Check discovery coverage first. Incomplete coverage or an empty failure list prevents fix attempts.
 * **Codex reports an authentication or quota error.** Check the project key, billing, model access, and usage limits.
 * **The dashboard did not update.** Check **Build and upload dashboard** in **Report** and the **Visualize** job. Other branches produce a `night-shift-preview-*` artifact.
 * **The open items did not update.** Check **Refresh open issues and pull requests** in **Report**, the reader app’s repository access, and the author in `config/tracked-users.json`.

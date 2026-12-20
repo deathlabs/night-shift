@@ -7,7 +7,7 @@ PORT ?= 8001
 export PORT REPORT
 
 # ---------------------------------------------------------
-# Generate the dashboard.
+# Build the dashboard.
 # ---------------------------------------------------------
 
 .PHONY: dashboard
@@ -16,10 +16,10 @@ dashboard:
 	./scripts/build-dashboard.sh
 
 # ---------------------------------------------------------
-# Preview the docs.
+# Build the docs.
 # ---------------------------------------------------------
 
 .PHONY: docs
 .SILENT: docs
 docs: dashboard
-	sh scripts/preview-docs.sh
+	./scripts/build-docs.sh

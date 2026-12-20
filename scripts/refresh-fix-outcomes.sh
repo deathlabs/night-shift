@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-readonly WORKSPACE_PREFIX='.refresh-repair-outcomes'
+readonly WORKSPACE_PREFIX='.refresh-fix-outcomes'
 readonly INDEX_NAME='index.json'
 
 usage() {
@@ -45,7 +45,7 @@ collect_targets() {
   jq -sc 'group_by([.url, .workflow_id])[]
     | .[0] + {proposed_heads: (map(.proposed_head_sha | strings) | unique)}
     | del(.proposed_head_sha)' "$target_file" > "$target_file.unique" ||
-    fail "Could not deduplicate repair targets"
+    fail "Could not deduplicate fix targets"
 }
 
 collect_proposal_checks() {

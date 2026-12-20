@@ -14,7 +14,8 @@ nav = [
   { "User Guide" = [
     "user-guide/index.md",
     { "Getting Started" = "user-guide/getting-started.md" },
-    { "Reading the Dashboards" = "user-guide/dashboards.md" },
+    { "Reviewing the Dashboards" = "user-guide/dashboards.md" },
+    { "Evaluating the Night Shift" = "user-guide/evaluating-the-night-shift.md" },
     { "Success Criteria" = "user-guide/success-criteria.md" },
   ] },
   { "Developer Guide" = [

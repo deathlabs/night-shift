@@ -25,7 +25,7 @@ evaluate_measurement() {
         elif diagnostic then outcome("pass"; [.pull_request.url])
         else outcome("fail"; ["Proposal is missing a diagnosis or evidence"]) end
       elif (.reason | type == "string" and length > 0) then
-        outcome("unassessed"; ["No proposed repair to verify"])
+        outcome("unassessed"; ["No proposed fix to verify"])
       else outcome("fail"; ["Selected case has neither a proposal nor a reason"]) end;
     def ci_result:
       if .status != "pr_proposed" then outcome("not_applicable"; [])
@@ -66,7 +66,7 @@ evaluate_measurement() {
          or any($rubric.cases[]; (.run_url | type) != "string"
             or (.run_url as $url | $measured[$url] == null)
             or (.diagnosis_accuracy | valid_judgment | not)
-            or (.repair_correctness | valid_judgment | not))
+            or (.fix_correctness | valid_judgment | not))
          or ($rubric.cases | map(.run_url) | length != (unique | length)) then
         error("Invalid, duplicate, or unknown judgment")
       else INDEX($rubric.cases[]; .run_url) end) as $judged
@@ -77,8 +77,8 @@ evaluate_measurement() {
            diagnosis_accuracy: (if .status == "unselected" then outcome("not_applicable"; [])
              elif $judge.diagnosis_accuracy == null then outcome("unassessed"; [])
              else evaluation($judge.diagnosis_accuracy; $rubric.version) end),
-           repair_correctness: (ci_result | if $judge.repair_correctness == null then .
-             else . + {judgment: evaluation($judge.repair_correctness; $rubric.version)} end)}
+           fix_correctness: (ci_result | if $judge.fix_correctness == null then .
+             else . + {judgment: evaluation($judge.fix_correctness; $rubric.version)} end)}
       ]}
   ' < "$measurement_file" > "$staged_output"
 }

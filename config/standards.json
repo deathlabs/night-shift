@@ -13,7 +13,7 @@
     "style": 100,
     "quality": 100,
     "security": 100,
-    "repair": 90,
+    "fix": 90,
     "post_merge": 95,
     "end_to_end": 80
   }

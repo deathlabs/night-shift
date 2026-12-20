@@ -5,10 +5,10 @@
 ## Summary
 
 <dl class="run-summary">
-  <div><dt>Repositories scanned</dt><dd id="scanned">—</dd></div>
-  <div><dt>Failing workflows discovered</dt><dd id="failures">—</dd></div>
-  <div><dt>Repairs proposed previously</dt><dd id="previous">—</dd></div>
-  <div><dt>New repairs proposed</dt><dd id="proposed">—</dd></div>
+  <div><dt>Repositories<br>scanned</dt><dd id="scanned">—</dd></div>
+  <div><dt>Failing workflows<br>discovered</dt><dd id="failures">—</dd></div>
+  <div><dt>Existing fixes<br>proposed</dt><dd id="previous">—</dd></div>
+  <div><dt>New fixes<br>proposed</dt><dd id="proposed">—</dd></div>
 </dl>
 
 <p id="coverage-note" hidden>Repository coverage was incomplete. Results may omit failures or open items.</p>

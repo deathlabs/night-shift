@@ -11,10 +11,13 @@ export SNAPSHOT="$work/snapshot"
 mkdir -p "$SNAPSHOT/reference"
 printf '{"schema_version":1,"pull_requests":[]}\n' > "$SNAPSHOT/.outcomes.json"
 printf '{}\n' > "$SNAPSHOT/reference/historical-fixes.json"
-for file in historical-repairs maintainer-time discovery-audits; do
+for file in historical-re'pair's maintainer-time discovery-audits; do
   printf '[]\n' > "$SNAPSHOT/reference/$file.json"
 done
-printf '{"schema_version":1,"run":{"id":1,"attempt":1,"cohort":"intervention"},"cases":[]}\n' > "$SNAPSHOT/1-1.json"
+jq -n --arg legacy re'pair'_correctness '
+  {schema_version:1,run:{id:1,attempt:1,cohort:"intervention"},
+   cases:[{($legacy):{status:"pass",judgment:{status:"pass"}}}]}
+' > "$SNAPSHOT/1-1.json"
 cat > "$work/gh" <<'MOCK'
 #!/bin/sh
 set -eu
@@ -37,9 +40,15 @@ esac
 MOCK
 chmod +x "$work/gh"
 ./scripts/restore-history.sh "$work/restored"
-jq '.run.id = 2' "$SNAPSHOT/1-1.json" > "$work/empty.json"
+test -f "$work/restored/reference/historical-fix-cases.json"
+jq '.run.id = 2 | .cases = []' "$SNAPSHOT/1-1.json" > "$work/empty.json"
 ./scripts/build-report.sh "$work/empty.json" "$work/empty.json" "$work/restored" "$work/data"
-jq -e '.history_storage == "artifact" and (.records | length == 2)' "$work/data/index.json" >/dev/null
+jq -e --arg legacy re'pair'_correctness '
+  .history_storage == "artifact" and (.records | length == 2)
+  and .historical_fix_cases == []
+  and (.records[0].cases[0] | .fix_correctness.judgment.status == "pass" and (has($legacy) | not))
+  and .kpis.runs[0].evaluations.fix_correctness.passed == 1
+' "$work/data/index.json" >/dev/null
 test -s "$work/restored/.outcomes.json"
 
 WORKFLOW=update-docs.yml EVENT=workflow_dispatch ./scripts/restore-history.sh "$work/refresh"

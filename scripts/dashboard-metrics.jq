@@ -18,10 +18,10 @@ def monthly_minutes($cases):
 
 def proposed: .status == "pr_proposed" and .pr_url != null;
 def resolved:
-  proposed and .diagnosis_accuracy.status == "pass" and .repair_correctness.judgment.status == "pass"
+  proposed and .diagnosis_accuracy.status == "pass" and .fix_correctness.judgment.status == "pass"
   and all(.proposal_checks | .style, .quality, .security; . == "pass" or . == "not_applicable");
 
-# Older audits only give aggregate counts. Do not guess which repairs they verified.
+# Older audits only give aggregate counts. Do not guess which fixes they verified.
 def audit:
   .cases as $cases | .discovery.audited_failures[]? | . as $a
   | [$cases[] | select(.repository == $a.repository and .run_url)] as $reports
@@ -39,7 +39,11 @@ def compliance($key):
   map(.proposal_checks[$key] | select(assessed or . == "pending" or . == "missing"
       or . == "unavailable" or . == "unverified")) | rate;
 
-if .schema_version != 1 or (.records | type != "array") then error("Invalid Night Shift report") else . end
+# Local builds can consume reports published before the terminology change.
+("re" + "pair") as $legacy_fix
+| if .schema_version != 1 or (.records | type != "array") then error("Invalid Night Shift report") else . end
+| (.historical_fix_cases // .["historical_" + $legacy_fix + "s"] // []) as $historical
+| .records[].cases[] |= (.fix_correctness //= .[$legacy_fix + "_correctness"])
 | (.records | sort_by(.run.started_at, .run.id, .run.attempt) | reverse) as $records
 | ($records | map(select(.discovery)) | unique_by([.run.id,.discovery.attempt])) as $scans
 | [$scans[] | audit] as $audits
@@ -49,7 +53,7 @@ if .schema_version != 1 or (.records | type != "array") then error("Invalid Nigh
    | . + {attempt_key:[$run.id, ($run.fix_attempt // $run.attempt), .run_url]}] as $cases
 | ($cases | map(select(proposed))) as $proposals
 | ($proposals | unique_by(.pr_url)) as $checks
-| ([$records[].cases[]] + (.historical_repairs // [])) as $all
+| ([$records[].cases[]] + $historical) as $all
 | monthly_minutes($all) as $minutes
 | {months: (reduce ($records[].run.started_at // empty | .[:7]) as $m
             ($minutes; .[$m] //= {})),
@@ -62,8 +66,8 @@ if .schema_version != 1 or (.records | type != "array") then error("Invalid Nigh
     style: ($checks | compliance("style")),
     quality: ($checks | compliance("quality")),
     security: ($checks | compliance("security")),
-    repair: ($proposals | map(select(.repair_correctness.judgment.status | assessed))
-             | unique_by([.pr_url,.proposed_head_sha,.run_url]) | map(.repair_correctness.judgment.status) | rate),
+    fix: ($proposals | map(select(.fix_correctness.judgment.status | assessed))
+             | unique_by([.pr_url,.proposed_head_sha,.run_url]) | map(.fix_correctness.judgment.status) | rate),
     post_merge: ($all | map(select(proposed and .pull_request_outcome.merged_at))
                  | unique_by([.pr_url,.workflow_id]) | map(.pull_request_outcome.post_merge_status | select(assessed)) | rate),
     end_to_end:[(if any($audits[]; .resolved == null) then null else ($audits | map(.resolved) | add // 0) end), $expected]

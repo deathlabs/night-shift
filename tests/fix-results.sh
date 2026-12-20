@@ -14,7 +14,7 @@ collect() {
 cp "$work/valid" "$work/agent"
 collect
 jq -e '.cases[0].previous_pr_url=="https://github.com/deathlabs/a/pull/3"
-  and .cases[1].previous_pr_url==null' "$work/results" >/dev/null
+  and (.cases[1] | has("previous_pr_url") and .previous_pr_url == null)' "$work/results" >/dev/null
 for change in '.cases[0].status="failed"' '.cases[0].previous_pr_url="https://github.com/deathlabs/b/pull/3"' \
   '.cases[1].status="pr_proposed" | .cases[1].pr_url=.cases[0].previous_pr_url'; do
   jq "$change" "$work/valid" > "$work/agent"

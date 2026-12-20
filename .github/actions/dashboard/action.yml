@@ -1,5 +1,5 @@
 name: Build and upload dashboard
-description: Update repair history and prepare the dashboard for Pages or branch preview.
+description: Update fix history and prepare the dashboard for Pages or branch preview.
 inputs:
   refresh-only:
     description: Recalculate existing records without adding a Night Shift run
@@ -51,7 +51,7 @@ runs:
         permission-actions: read
         permission-issues: read
         permission-pull-requests: read
-    - name: Refresh tracked repair outcomes
+    - name: Refresh tracked fix outcomes
       id: outcomes
       continue-on-error: ${{ inputs.refresh-only != 'true' }}
       shell: sh
@@ -63,7 +63,7 @@ runs:
         if [ "$REFRESH_ONLY" != true ]; then
           set -- "$@" "$RUNNER_TEMP/measurement.json"
         fi
-        ./scripts/refresh-repair-outcomes.sh "$@"
+        ./scripts/refresh-fix-outcomes.sh "$@"
     - name: Build public report
       shell: sh
       env:

@@ -11,6 +11,10 @@ A distinct fix whose pull request has merged and whose originally failing workfl
 Credit goes to the month when both conditions first hold. Reruns and revisions earn no extra credit.
 If a pull request includes several categories, each receives an equal share of the overhead in its first credited month.
 
+## Fix
+
+A change that aims to restore a failing workflow's intended behavior by addressing the root cause. A pull request can contain multiple fixes. See [Credited fix](#credited-fix) for when a fix counts toward time saved.
+
 ## Judgement
 
 Pass means the value meets or exceeds the standard. Fail means it falls short. None means the value is unavailable, including when a percentage has a zero benchmark.
@@ -36,12 +40,12 @@ Under **Result**, the percentage appears beside the count it represents. For exa
 | Style compliance | Proposals passing every applicable style check | Proposals subject to style checks |
 | Quality compliance | Proposals passing every applicable quality check | Proposals subject to quality checks |
 | Security compliance | Proposals passing every applicable security check | Proposals subject to security checks |
-| Root cause resolution rate | Repairs that completely resolve the cause | Assessed repairs |
+| Root cause resolution rate | Fixes that completely resolve the cause | Assessed fixes |
 | Post-merge workflow success rate | Originally failing workflows that pass on the merge commit | Originally failing workflows with verified post-merge results |
-| End-to-end repair success rate | Verified failures found, correctly diagnosed, and resolved with compliant pull requests | Independently verified eligible failures |
+| End-to-end fix success rate | Verified failures found, correctly diagnosed, and resolved with compliant pull requests | Independently verified eligible failures |
 
 A pending or missing required check counts toward the benchmark. A check marked inapplicable does not.
-When an audit cannot identify which repaired failures were verified, the end-to-end result is unavailable.
+When an audit cannot identify which failures with fixes were verified, the end-to-end result is unavailable.
 
 ## Standard
 

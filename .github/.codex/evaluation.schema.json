@@ -16,7 +16,7 @@
         "required": [
           "run_url",
           "diagnosis_accuracy",
-          "repair_correctness"
+          "fix_correctness"
         ],
         "properties": {
           "run_url": {
@@ -26,7 +26,7 @@
           "diagnosis_accuracy": {
             "$ref": "#/$defs/judgment"
           },
-          "repair_correctness": {
+          "fix_correctness": {
             "$ref": "#/$defs/judgment"
           }
         }

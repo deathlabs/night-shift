@@ -7,7 +7,7 @@ trap 'exit 1' HUP INT TERM
 history="$work/run history"
 site="$work/public data"
 mkdir -p "$history/reference"
-for file in historical-repairs maintainer-time discovery-audits; do
+for file in historical-fix-cases maintainer-time discovery-audits; do
   printf '[]\n' > "$history/reference/$file.json"
 done
 printf '{"schema_version":1,"pull_requests":[]}\n' > "$history/.outcomes.json"
@@ -42,7 +42,7 @@ MOCK
 chmod +x "$work/gh"
 
 refresh() {
-  RESULT=$1 ./scripts/refresh-repair-outcomes.sh "$history" "$work/outcomes.json"
+  RESULT=$1 ./scripts/refresh-fix-outcomes.sh "$history" "$work/outcomes.json"
   ./scripts/build-report.sh --refresh "$history" "$site" "$work/outcomes.json"
   cmp "$work/original.json" "$history/1-1.json"
   jq -e '(.records | length) == 1 and .kpis.cohorts[0].executions == 1' "$site/index.json" >/dev/null
@@ -61,8 +61,10 @@ jq -e '.pull_requests[0] | .post_merge_status == "fail" and .first_passed_at == 
   "$history/.outcomes.json" >/dev/null
 
 # A refresh cannot bootstrap a new history or replace a valid index with an empty one.
+mkdir "$work/empty"
+cp -R "$history/reference" "$work/empty/"
 cp "$site/index.json" "$work/index.json"
-if ./scripts/build-report.sh --refresh "$work/empty" "$site" "$work/outcomes.json" 2>/dev/null; then
+if ./scripts/build-report.sh --refresh "$work/empty" "$site" "$work/outcomes.json" </dev/null 2>/dev/null; then
   printf 'Accepted empty run history\n' >&2
   exit 1
 fi

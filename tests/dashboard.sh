@@ -5,11 +5,11 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' 0
 trap 'exit 1' HUP INT TERM
 
-# Two attempts at the same scan and repair must only earn credit once.
+# Two attempts at the same scan and fix must only earn credit once.
 jq -n '
   {repository:"example/project", run_url:"run", workflow_id:1, status:"pr_proposed",
    pr_url:"pr", proposed_head_sha:"head", diagnosis_accuracy:{status:"pass"},
-   repair_correctness:{judgment:{status:"pass"}},
+   fix_correctness:{judgment:{status:"pass"}},
    proposal_checks:{style:"pass",quality:"pass",security:"not_applicable"},
    pull_request_outcome:{merged_at:"2026-01-31",first_passed_at:"2026-02-01",post_merge_status:"pass"},
    fixes:[{id:"a",category:"lint"},{id:"b",category:"sca"},{id:"c",category:"sast"}]} as $case
@@ -23,7 +23,7 @@ jq -n '
 ./scripts/build-dashboard.sh "$work/report.json" "$work/test site"
 jq -e '
   .rates == {coverage:[1,2],precision:[1,1],diagnosis:[1,1],
-    style:[1,1],quality:[1,1],security:[0,0],repair:[1,1],post_merge:[1,1],end_to_end:[1,2]}
+    style:[1,1],quality:[1,1],security:[0,0],fix:[1,1],post_merge:[1,1],end_to_end:[1,2]}
   and (.months["2026-01"] | add == 0)
   and (.months["2026-02"] | .lint * 60 == 700 and .sca * 60 == 2200 and .sast * 60 == 2200)
 ' "$work/test site/content/data/dashboard.json" >/dev/null
@@ -32,7 +32,17 @@ jq -e '.id == 1 and .scanned == 1 and .failures == 1 and .proposed == 1 and .ite
   "$work/test site/content/data/latest-run.json" >/dev/null
 grep -Fq '<th colspan="2" scope="colgroup">Result</th><th scope="col">Judgement</th></tr></thead>' "$work/test site/content/dashboard.md"
 grep -Fq '<td>No applicable proposals</td><td>—</td><td>None' "$work/test site/content/dashboard.md"
-grep -Fq '1 of 1 repair successful' "$work/test site/content/dashboard.md"
+grep -Fq '1 of 1 fix successful' "$work/test site/content/dashboard.md"
+
+# Older published reports still contribute their scores and credited fixes.
+jq --arg legacy re'pair' '
+  .records[].cases[] |= (.[$legacy + "_correctness"] = .fix_correctness | del(.fix_correctness))
+  | .["historical_" + $legacy + "s"] = [
+      (.records[0].cases[0] | .pr_url = "another-pr" | .fixes = [{id:"a",category:"lint"}])
+    ]
+' "$work/report.json" | jq -f scripts/dashboard-metrics.jq > "$work/legacy-metrics.json"
+jq -e '.rates.fix == [1,1] and .rates.end_to_end == [1,2]
+       and (.months["2026-02"].lint * 60 == 2200)' "$work/legacy-metrics.json" >/dev/null
 
 # Explain the denominator and distinguish absent observations from zero successes.
 jq '.rates |= map_values([0,0]) | .rates.post_merge = [4,8] | .rates.diagnosis = [0,9]' \

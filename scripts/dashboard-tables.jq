@@ -48,9 +48,9 @@ def performance:
     compliance("style"; "Style compliance"),
     compliance("quality"; "Quality compliance"),
     compliance("security"; "Security compliance"),
-    metric("repair"; "Root cause resolution rate"; "repair"; "repairs"; "successful"; "No assessed repairs"),
+    metric("fix"; "Root cause resolution rate"; "fix"; "fixes"; "successful"; "No assessed fixes"),
     metric("post_merge"; "Post-merge workflow success rate"; "workflow"; "workflows"; "passed"; "No verified post-merge results"),
-    metric("end_to_end"; "End-to-end repair success rate"; "verified eligible failure"; "verified eligible failures"; "resolved"; "No verified eligible failures");
+    metric("end_to_end"; "End-to-end fix success rate"; "verified eligible failure"; "verified eligible failures"; "resolved"; "No verified eligible failures");
 
 .updated_at[:7] as $month |
 "## Total Time Saved",
