@@ -319,6 +319,7 @@
 .run-chart-point.run-chart-red { stroke: #d32f2f; }
 .run-chart-point.run-chart-green { stroke: #2e7d32; }
 .run-chart-point.run-chart-blue { stroke: #1976d2; }
+.run-chart-bar { fill: #2e7d32; }
 
 .run-chart-legend {
   display: flex;
@@ -347,6 +348,7 @@
 .run-chart-swatch.run-chart-blue { border-color: #1976d2; }
 [data-md-color-scheme="slate"] .run-chart-red { stroke: #ef5350; }
 [data-md-color-scheme="slate"] .run-chart-green { stroke: #81c784; }
+[data-md-color-scheme="slate"] .run-chart-bar { fill: #81c784; }
 [data-md-color-scheme="slate"] .run-chart-blue { stroke: #64b5f6; }
 [data-md-color-scheme="slate"] .run-chart-swatch.run-chart-red { border-color: #ef5350; }
 [data-md-color-scheme="slate"] .run-chart-swatch.run-chart-green { border-color: #81c784; }

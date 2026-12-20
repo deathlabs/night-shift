@@ -4,4 +4,4 @@
 
 [Metrics](../dashboard.md) shows how much maintainer time Night Shift saves and how often it resolves workflow failures.
 
-[Trends](trends.md) shows failing workflows discovered across recorded Night Shift runs.
+[Trends](trends.md) shows failing workflows, activity, and the most frequently read skills across recorded Night Shift runs.

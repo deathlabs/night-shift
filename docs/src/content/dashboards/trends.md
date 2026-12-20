@@ -34,3 +34,10 @@
   <svg role="img" aria-labelledby="activity-chart-title activity-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
+
+## Top 10 skills read
+
+<div id="top-skills-chart" class="run-chart" hidden>
+  <svg role="img" aria-labelledby="top-skills-chart-title top-skills-chart-description"></svg>
+  <div class="run-chart-legend" aria-hidden="true"></div>
+</div>

@@ -33,13 +33,12 @@ main() {
         def meta:
           ([.[] | select(.type == "session_meta") | .payload][0] // {});
         def skill_name:
-          . as $record
-          | select($record.type == "response_item")
-          | ($record.payload // {}) as $payload
-          | select(($payload.type // "") == "function_call")
-          | select(($payload.name // "") | IN("read_file", "exec_command", "shell", "read"))
-          | ($payload.arguments // "" | tostring)
-          | try capture("\\.agents/skills/(?<name>[^/]+)/SKILL\\.md").name catch empty;
+          select(.type == "response_item") | .payload
+          | if .type == "custom_tool_call" and .name == "exec" then .input
+            elif .type == "function_call" and (.name | IN("read_file", "exec_command", "shell", "read")) then .arguments
+            else empty end
+          | tostring
+          | capture("\\.agents/skills/(?<name>[^/]+)/SKILL\\.md"; "g").name;
         def last_usage:
           [.[]
            | select(.type == "event_msg" and ((.payload // {}).type // "") == "token_count")

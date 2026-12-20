@@ -15,6 +15,8 @@ JSON
 cat > "$sessions/child.jsonl" <<'JSON'
 {"type":"session_meta","payload":{"id":"child-thread","parent_thread_id":"main-thread","agent_role":"security-reviewer"}}
 {"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"cat .agents/skills/markdown/SKILL.md\"}"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"exec","input":"await tools.exec_command({cmd: 'cat .agents/skills/markdown/SKILL.md .agents/skills/github-actions/SKILL.md .agents/skills/markdown/SKILL.md'});"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":".agents/skills/ignored/SKILL.md"}}
 {"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":400,"output_tokens":50}}}}
 JSON
 cat > "$sessions/writer.jsonl" <<'JSON'
@@ -28,11 +30,12 @@ cp "$sessions/child.jsonl" "$sessions/child-resumed.jsonl"
 "$root/scripts/collect-codex-activity.sh" "$sessions" "$work/activity.json"
 jq -e '.collected == true and .subagents_started == 2 and
   .skills == [
+    {name:"github-actions",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"markdown",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"python",reads:1,thread_input_tokens:1000,thread_output_tokens:200}] and
   .agents == [
     {name:"docs-writer",skills:[],threads:1,thread_input_tokens:100,thread_output_tokens:10},
-    {name:"security-reviewer",skills:["markdown"],threads:1,thread_input_tokens:400,thread_output_tokens:50}] and
+    {name:"security-reviewer",skills:["github-actions","markdown"],threads:1,thread_input_tokens:400,thread_output_tokens:50}] and
   .totals == {threads:3,input_tokens:1500,output_tokens:260,
     unattributed:{threads:1,input_tokens:100,output_tokens:10}} and
   .diagnostics.threads_with_usage == 3 and .diagnostics.threads_with_agent == 2 and

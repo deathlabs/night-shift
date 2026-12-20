@@ -11,6 +11,7 @@ def item($today):
 .inventory as $inventory
 | ([.records[] | {run: .run.id, time: (.run.finished_at // .run.started_at), failures: (.cases | length),
     subagents_started: .activity.subagents_started,
+    skills: (if (.activity.skills | type) == "array" then .activity.skills else null end),
     skill_reads: (if (.activity.skills | type) == "array"
       then ([.activity.skills[].reads] | add // 0) else null end)}]) as $run_history
 | ([.inventory.events[]? | select(.type == "issue") | {time: .created_at, value: 1}]) as $issues_created

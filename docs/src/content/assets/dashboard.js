@@ -334,6 +334,7 @@ async function renderTrends() {
         run: record.run.id,
         time: record.run.finished_at ?? record.run.started_at,
         failures: record.cases.length,
+        skills: record.activity?.skills ?? null,
       })) ?? [];
     }
   }
@@ -382,8 +383,60 @@ async function renderTrends() {
     ]],
   ]);
   const period = document.getElementById("trend-period");
+  function renderTopSkills() {
+    const container = containers.get("top-skills-chart");
+    const svg = container.querySelector("svg");
+    const now = Date.now();
+    const days = Number(period.value);
+    const today = new Date();
+    const start = period.value === "7"
+      ? Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - 6 * 86400000
+      : now - days * 86400000;
+    const totals = new Map();
+    for (const item of history ?? []) {
+      const time = Date.parse(item.time);
+      if (!Number.isFinite(time) || time < start || time > now || !Array.isArray(item.skills)) continue;
+      for (const skill of item.skills) {
+        if (typeof skill.name === "string" && Number.isFinite(skill.reads)) {
+          totals.set(skill.name, (totals.get(skill.name) ?? 0) + skill.reads);
+        }
+      }
+    }
+    const ranked = [...totals].filter(([, reads]) => reads > 0)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+    const width = 720, rowHeight = 30, margin = { left: 170, right: 48, top: 20, bottom: 30 };
+    const height = Math.max(100, margin.top + margin.bottom + ranked.length * rowHeight);
+    const max = Math.max(1, ...ranked.map(([, reads]) => reads));
+    const make = (name, attrs = {}, textContent) => {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (textContent !== undefined) element.textContent = textContent;
+      return element;
+    };
+    svg.replaceChildren(
+      make("title", { id: "top-skills-chart-title" }, "Top 10 skills read"),
+      make("desc", { id: "top-skills-chart-description" }, `Skills ranked by recorded reads in the past ${period.value} days.`),
+    );
+    svg.setAttribute("aria-labelledby", "top-skills-chart-title top-skills-chart-description");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.style.width = `${width}px`;
+    container.querySelector(".run-chart-legend").replaceChildren();
+    if (!ranked.length) {
+      svg.append(make("text", { x: width / 2, y: height / 2, "text-anchor": "middle", class: "run-chart-tick" }, "No skill reads recorded in this period."));
+    } else {
+      ranked.forEach(([name, reads], index) => {
+        const y = margin.top + index * rowHeight;
+        const barWidth = (width - margin.left - margin.right) * reads / max;
+        svg.append(make("text", { x: margin.left - 10, y: y + 17, "text-anchor": "end", class: "run-chart-tick" }, name));
+        svg.append(make("rect", { x: margin.left, y: y + 3, width: barWidth, height: 20, class: "run-chart-bar" }));
+        svg.append(make("text", { x: margin.left + barWidth + 8, y: y + 18, class: "run-chart-tick" }, reads));
+      });
+    }
+    container.hidden = false;
+  }
   function renderPeriod() {
     for (const [id, series] of seriesByChart) renderTrendChart(containers.get(id), series, period.value);
+    renderTopSkills();
   }
   period.addEventListener("change", renderPeriod);
   renderPeriod();

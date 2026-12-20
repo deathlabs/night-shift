@@ -31,7 +31,7 @@ The timestamp in the footer shows when the inventory was refreshed. Update Docs 
 
 The latest run shows the number of subagents invoked and the total skills read. Older runs may not include this activity.
 
-Trends shows subagents invoked and skills read over time. A recorded skill reference does not prove that an agent read or followed the skill.
+Trends shows subagents invoked and skills read over time, plus the ten most frequently read skills during the selected period. A recorded skill reference does not prove that an agent read or followed the skill.
 
 ## Metrics
 
