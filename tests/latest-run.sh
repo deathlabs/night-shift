@@ -17,6 +17,8 @@ case "$*" in
   'api --paginate repos/deathlabs/a/issues?state=open&per_page=100 '*)
     [ "${FAIL:-}" != true ] || exit 1
     jq -c "$5" items ;;
+  'api --paginate repos/deathlabs/a/issues?state=all&per_page=100 '*) jq -c "$5" items ;;
+  'api repos/deathlabs/a/pulls/'*) echo ;;
   *) exit 2 ;;
 esac
 MOCK

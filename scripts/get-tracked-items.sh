@@ -3,9 +3,11 @@ set -eu
 
 case ${1:-} in
   --latest-run) latest=true; OUTPUT=snapshot.json ;;
+  --latest-run-events) latest=true; latest_events=true; OUTPUT=events.json ;;
   '') latest=false; OUTPUT=tracked-items.json ;;
   *) exit 2 ;;
 esac
+latest_events=${latest_events:-false}
 readonly USERS=config/tracked-users.json
 
 collect_replies() {
@@ -23,6 +25,29 @@ collect_replies() {
 
 collect_repository() {
   repo=$1
+  if [ "$latest_events" = true ]; then
+    gh api "repos/$repo" --jq '.visibility' > "$work/visibility"
+    grep -qx public "$work/visibility"
+    gh api --paginate "repos/$repo/issues?state=all&per_page=100" --jq '
+      .[] | {number, author: .user.login, pr: (.pull_request != null), created_at}
+    ' > "$work/items"
+    jq -c --arg author "$author" '
+      select((.author // "" | ascii_downcase) == $author and (.created_at | type == "string"))
+      | {number, type: (if .pr then "pull_request" else "issue" end), created_at, pr}
+    ' "$work/items" > "$work/authored"
+    while IFS= read -r item; do
+      number=$(printf '%s\n' "$item" | jq -er '.number | select(type == "number" and . > 0 and . == floor)')
+      merged_at=
+      if printf '%s\n' "$item" | jq -e '.pr' >/dev/null; then
+        merged_at=$(gh api "repos/$repo/pulls/$number" --jq '.merged_at // empty')
+      fi
+      jq -nc --arg repo "$repo" --argjson item "$item" --arg merged_at "$merged_at" '
+        {repository: $repo, number: $item.number, type: $item.type,
+         created_at: $item.created_at, merged_at: ($merged_at | select(length > 0) // null)}
+      ' >> "$work/rows"
+    done < "$work/authored"
+    return
+  fi
   if [ "$latest" = true ]; then
     gh api "repos/$repo" --jq '.visibility' > "$work/visibility"
     grep -qx public "$work/visibility"

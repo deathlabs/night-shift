@@ -10,6 +10,7 @@ nav = [
     "dashboards/index.md",
     { "Latest run" = "dashboards/latest-run.md" },
     { Metrics = "dashboard.md" },
+    { Trends = "dashboards/trends.md" },
   ] },
   { "User Guide" = [
     "user-guide/index.md",
@@ -22,6 +23,7 @@ nav = [
     "developer-guide/index.md",
     { "Getting Started" = "developer-guide/getting-started.md" },
     { "Updating the Workflow" = "developer-guide/updating-the-workflow.md" },
+    { "Adding and Updating Dashboards" = "developer-guide/adding-and-updating-dashboards.md" },
     { "Proposing a Change to the Docs" = "developer-guide/proposing-a-change-to-the-docs.md" },
   ] },
   { Glossary = "glossary.md" },

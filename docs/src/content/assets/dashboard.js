@@ -196,6 +196,101 @@ function renderOpenItems(heading, items, type) {
   enableRunSort(table);
 }
 
+function renderTrendChart(container, series, period) {
+  const svg = container.querySelector("svg");
+  const width = 720, height = 340;
+  const margin = { top: 20, right: 58, bottom: 64, left: 58 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  let starts, bucketSize;
+  if (period === "7") {
+    const current = new Date();
+    const today = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate());
+    bucketSize = day;
+    starts = Array.from({ length: 7 }, (_, index) => today - (6 - index) * day);
+  } else {
+    const days = Number(period);
+    bucketSize = days * day / 4;
+    const first = now - days * day;
+    starts = Array.from({ length: 4 }, (_, index) => first + index * bucketSize);
+  }
+  const lines = series.map(item => ({
+    ...item,
+    buckets: starts.map(time => ({ time: new Date(time).toISOString(), value: 0, observations: 0 })),
+  }));
+  for (const item of lines) {
+    for (const event of item.events) {
+      const time = Date.parse(event.time);
+      const index = Math.floor((time - starts[0]) / bucketSize);
+      if (Number.isFinite(time) && time <= now && index >= 0 && index < item.buckets.length) {
+        item.buckets[index].value += event.value ?? 1;
+        item.buckets[index].observations++;
+      }
+    }
+  }
+  const maxY = Math.max(1, ...lines.flatMap(item => item.buckets.map(bucket => bucket.value)));
+  const y = value => margin.top + plotHeight - value / maxY * plotHeight;
+  const x = index => margin.left + (starts.length <= 1 ? plotWidth / 2 : index / (starts.length - 1) * plotWidth);
+  const make = (name, attrs = {}, textContent) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    if (textContent !== undefined) element.textContent = textContent;
+    return element;
+  };
+  const title = make("title", { id: `${container.id}-title` }, container.querySelector("h3").textContent);
+  const description = make("desc", { id: `${container.id}-description` },
+    `Counts for ${series.map(item => item.name).join(" and ")} in each time bucket.`);
+  svg.replaceChildren(title, description);
+  svg.setAttribute("aria-labelledby", `${container.id}-title ${container.id}-description`);
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.style.width = `${width}px`;
+  container.querySelector(".run-chart-legend").replaceChildren(...series.map((item, index) => {
+    const entry = document.createElement("span");
+    const swatch = document.createElement("span");
+    swatch.className = `run-chart-swatch run-chart-${item.color}`;
+    swatch.setAttribute("aria-hidden", "true");
+    entry.append(swatch, document.createTextNode(item.name));
+    return entry;
+  }));
+
+  const ySteps = Math.min(4, maxY);
+  for (let step = 0; step <= ySteps; step++) {
+    const value = Math.round(maxY * step / ySteps);
+    const position = y(value);
+    svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: position, y2: position, class: "run-chart-grid" }));
+    svg.append(make("text", { x: margin.left - 10, y: position + 4, "text-anchor": "end", class: "run-chart-tick" }, value));
+  }
+
+  starts.forEach((time, index) => {
+    const position = x(index);
+    svg.append(make("line", { x1: position, x2: position, y1: margin.top + plotHeight, y2: margin.top + plotHeight + 5, class: "run-chart-axis" }));
+    const timestamp = new Date(time + (period === "120" ? bucketSize / 2 : 0));
+    const label = Number.isNaN(timestamp.valueOf()) ? "Unknown date" :
+      `${timestamp.getUTCFullYear()}-${String(timestamp.getUTCMonth() + 1).padStart(2, "0")}` +
+      (period === "120" ? "" : `-${String(timestamp.getUTCDate()).padStart(2, "0")}`);
+    svg.append(make("text", { x: position, y: margin.top + plotHeight + 22, "text-anchor": "middle", class: "run-chart-tick" }, label));
+  });
+
+  if (lines.some(item => item.buckets.some(bucket => bucket.observations > 0))) {
+    for (const item of lines) {
+      const path = item.buckets.map((bucket, index) => `${index ? "L" : "M"} ${x(index)} ${y(bucket.value)}`).join(" ");
+      svg.append(make("path", { d: path, class: `run-chart-line run-chart-${item.color}` }));
+      for (const [index, bucket] of item.buckets.entries()) {
+        svg.append(make("circle", { cx: x(index), cy: y(bucket.value), r: 4, class: `run-chart-point run-chart-${item.color}` }));
+      }
+    }
+  } else {
+    svg.append(make("text", { x: margin.left + plotWidth / 2, y: margin.top + plotHeight / 2, "text-anchor": "middle", class: "run-chart-tick" }, "No activity recorded in this period."));
+  }
+
+  svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: margin.top + plotHeight, y2: margin.top + plotHeight, class: "run-chart-axis" }));
+  svg.append(make("text", { x: margin.left + plotWidth / 2, y: height - 8, "text-anchor": "middle", class: "run-chart-label" }, "Time"));
+  svg.append(make("text", { x: 16, y: margin.top + plotHeight / 2, transform: `rotate(-90 16 ${margin.top + plotHeight / 2})`, "text-anchor": "middle", class: "run-chart-label" }, "Total count"));
+  container.hidden = false;
+}
+
 async function renderLatestRun(link) {
   const response = await fetch("../../data/latest-run.json", { cache: "no-cache" });
   if (!response.ok) throw new Error(response.statusText);
@@ -216,6 +311,78 @@ async function renderLatestRun(link) {
   renderOpenItems("issues", run?.items, "issue");
   renderOpenItems("pull-requests", run?.items, "pull_request");
 }
+
+async function renderTrends() {
+  const containers = new Map(Array.from(document.querySelectorAll(".run-chart"), container => [container.id, container]));
+  const response = await fetch("../../data/latest-run.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error(response.statusText);
+  const run = await response.json();
+  let history = run?.run_history;
+  let report;
+  if (!history?.length || !run?.trend_events) {
+    const reportResponse = await fetch("../../data/index.json", { cache: "no-cache" });
+    if (!reportResponse.ok) throw new Error(reportResponse.statusText);
+    report = await reportResponse.json();
+    if (!history?.length) {
+      history = report.records?.map(record => ({
+        run: record.run.id,
+        time: record.run.finished_at ?? record.run.started_at,
+        failures: record.cases.length,
+      })) ?? [];
+    }
+  }
+  let trendEvents = run?.trend_events;
+  if (!trendEvents) {
+    const submitted = new Map();
+    const merged = new Map();
+    for (const record of report?.records ?? []) {
+      const time = record.run.finished_at ?? record.run.started_at;
+      for (const item of record.cases ?? []) {
+        if (item.status === "pr_proposed" && item.pr_url && !submitted.has(item.pr_url)) {
+          submitted.set(item.pr_url, { time, value: 1 });
+        }
+        const mergedAt = item.pull_request_outcome?.merged_at;
+        if (item.pr_url && mergedAt) merged.set(item.pr_url, { time: mergedAt, value: 1 });
+      }
+    }
+    trendEvents = {
+      issues_created: report?.inventory?.events
+        ? report.inventory.events.filter(item => item.type === "issue").map(item => ({ time: item.created_at, value: 1 }))
+        : (report?.inventory?.items ?? run?.items ?? []).filter(item => item.type === "issue" && item.created_at)
+          .map(item => ({ time: item.created_at, value: 1 })),
+      prs_submitted: report?.inventory?.events
+        ? report.inventory.events.filter(item => item.type === "pull_request").map(item => ({ time: item.created_at, value: 1 }))
+        : [...submitted.values()],
+      prs_merged: report?.inventory?.events
+        ? report.inventory.events.filter(item => item.type === "pull_request" && item.merged_at)
+          .map(item => ({ time: item.merged_at, value: 1 }))
+        : [...merged.values()],
+    };
+  }
+  const seriesByChart = new Map([
+    ["failure-count-chart", [{ name: "Failing workflows", color: "red", events: history.map(item => ({ time: item.time, value: item.failures })) }]],
+    ["issues-created-chart", [{ name: "Issues created", color: "green", events: trendEvents.issues_created ?? [] }]],
+    ["pull-requests-chart", [
+      { name: "Pull requests created", color: "green", events: trendEvents.prs_submitted ?? [] },
+      { name: "Pull requests merged", color: "blue", events: trendEvents.prs_merged ?? [] },
+    ]],
+  ]);
+  const period = document.getElementById("trend-period");
+  function renderPeriod() {
+    for (const [id, series] of seriesByChart) renderTrendChart(containers.get(id), series, period.value);
+  }
+  period.addEventListener("change", renderPeriod);
+  renderPeriod();
+}
+
+const trendsCharts = document.querySelectorAll(".run-chart");
+if (trendsCharts.length) renderTrends().catch(error => {
+  for (const chart of trendsCharts) {
+    chart.hidden = false;
+    chart.querySelector("h3").textContent = "Trends unavailable";
+  }
+  console.error(error);
+});
 
 const runLink = document.getElementById("run-link");
 if (runLink) renderLatestRun(runLink).catch(error => {

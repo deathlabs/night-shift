@@ -2,16 +2,18 @@
 
 Night Shift runs daily at 07:17 UTC and can also run manually. [Latest run](../dashboards/latest-run.md) links to the most recent Night Shift run included in the published report.
 
+[Trends](../dashboards/trends.md) plots failing workflows discovered, issues created, and pull requests submitted and merged over time.
+
 ## Summary
 
 | Card | What it counts |
 | --- | --- |
 | Repositories scanned | Repositories Night Shift successfully checked |
 | Failing workflows discovered | Workflows whose latest completed non-PR run on the default branch failed |
-| Existing fixes proposed | Distinct existing pull requests identified during the investigation as addressing a failure |
-| New fixes proposed | Distinct pull requests opened to fix failures during this run |
+| Existing pull requests proposed | Distinct existing pull requests identified during the investigation as addressing a failure |
+| New pull requests proposed | Distinct pull requests opened to fix failures during this run |
 
-One pull request may address several failures. A failure may also need no change, be skipped, or remain unresolved. The two fix counts may therefore add up to a different number than the workflow count. A dash means the result is unavailable, including when an older run did not record previous proposals.
+One pull request may address several failures. A failure may also need no change, be skipped, or remain unresolved. The two pull request counts may therefore add up to a different number than the workflow count. A dash means the result is unavailable, including when an older run did not record previous proposals.
 
 ## Issues and Pull Requests
 
