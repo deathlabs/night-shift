@@ -6,6 +6,8 @@
 
 If you need to update an action version, start with the `uses:` entry in the affected job. Night Shift pins each external action to a full commit SHA so GitHub Actions runs the same revision until you update it. The version comment identifies the release associated with that SHA.
 
+The **Fix** job gets agent files and skills from pinned releases. It downloads `agents.tar.gz` from `cyberphor/agents` and extracts it into `.codex/agents`. It downloads `skills.tar.gz` from `cyberphor/skills` and extracts it into `.agents/skills`. To update either pin, review the release, then update its tag and asset name together with this workflow. Confirm the release archive has the directory layout the consumer expects.
+
 If the job calls a [composite action](../glossary.md#composite-action), check its `action.yml` under `runs.steps` to find the dependency. If an external composite action brings in the dependency, update the composite action’s pin to a release that includes the change you need.
 
 Review the replacement’s release notes and `action.yml` for changes to its inputs, outputs, or runtime. Update the SHA and version comment wherever the affected workflows use that pin. Then run the affected jobs and check that they still produce the expected results. If a warning prompted the update, check the new run’s annotations to confirm it’s gone.

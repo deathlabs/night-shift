@@ -88,18 +88,20 @@ jobs:
           cp .github/.codex/config.toml .github/.codex/AGENTS.md "$HOME/.codex/"
       - name: Download agent files
         if: needs.find.outputs.repositories != ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: cyberphor/agents
-          path: .codex/agents
-          persist-credentials: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .codex/agents "$RUNNER_TEMP/agents-release"
+          gh release download 0.1.0 --repo cyberphor/agents --pattern agents.tar.gz --dir "$RUNNER_TEMP/agents-release"
+          tar -xzf "$RUNNER_TEMP/agents-release/agents.tar.gz" -C .codex/agents
       - name: Download agent skills
         if: needs.find.outputs.repositories != ''
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: cyberphor/skills
-          path: .agents/skills
-          persist-credentials: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .agents/skills "$RUNNER_TEMP/skills-release"
+          gh release download 0.1.11 --repo cyberphor/skills --pattern skills.tar.gz --dir "$RUNNER_TEMP/skills-release"
+          tar -xzf "$RUNNER_TEMP/skills-release/skills.tar.gz" -C .agents/skills
       - name: Create fix token
         if: needs.find.outputs.repositories != ''
         id: writer-token
