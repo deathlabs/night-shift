@@ -21,6 +21,7 @@ nav = [
   { "Developer Guide" = [
     "developer-guide/index.md",
     { "Getting Started" = "developer-guide/getting-started.md" },
+    { "Updating the Workflow" = "developer-guide/updating-the-workflow.md" },
     { "Proposing a Change to the Docs" = "developer-guide/proposing-a-change-to-the-docs.md" },
   ] },
   { Glossary = "glossary.md" },

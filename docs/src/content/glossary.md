@@ -4,6 +4,10 @@
 
 For time savings, the benchmark is the estimated time per fix. For a performance metric, it is the number of eligible observations.
 
+## Composite action
+
+A composite action bundles several steps into one reusable GitHub Actions step.
+
 ## Credited fix
 
 A distinct fix whose pull request has merged and whose originally failing workflow passes on the merge commit. A fix counts once in one maintenance category.

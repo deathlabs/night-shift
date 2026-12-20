@@ -1,0 +1,17 @@
+# Updating the Workflow
+
+## Updating an Action
+
+### Updating the Action Version
+
+If you need to update an action version, start with the `uses:` entry in the affected job. Night Shift pins each external action to a full commit SHA so GitHub Actions runs the same revision until you update it. The version comment identifies the release associated with that SHA.
+
+If the job calls a [composite action](../glossary.md#composite-action), check its `action.yml` under `runs.steps` to find the dependency. If an external composite action brings in the dependency, update the composite action’s pin to a release that includes the change you need.
+
+Review the replacement’s release notes and `action.yml` for changes to its inputs, outputs, or runtime. Update the SHA and version comment wherever the affected workflows use that pin. Then run the affected jobs and check that they still produce the expected results. If a warning prompted the update, check the new run’s annotations to confirm it’s gone.
+
+**Example**
+
+The **Report** job builds and uploads the dashboard. If GitHub Actions shows a warning in that job that `actions/upload-artifact` targets Node.js 20, check the `actions/upload-pages-artifact` dependency in the dashboard action. Update the Pages upload action to a release that uses a Node.js 24 uploader. If GitHub Actions also flags `actions/configure-pages` or `actions/deploy-pages` in the **Visualize** job, update those pins to releases that declare `runs.using: node24`.
+
+Once the changes reach the default branch, run **Update Docs**. Confirm that **Report** uploads the dashboard, **Visualize** publishes it, and the warnings are gone from both jobs’ annotations.

@@ -108,7 +108,7 @@ runs:
         printf 'pages_artifact=night-shift-pages-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
     - name: Upload dashboard for GitHub Pages
       if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-      uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       with:
         name: ${{ steps.dashboard.outputs.pages_artifact }}
         path: ${{ runner.temp }}/docs/public
