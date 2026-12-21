@@ -38,17 +38,85 @@ jq -e '.collected == true and .subagents_started == 2 and
     {name:"github-actions",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"markdown",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"python",reads:1,thread_input_tokens:1000,thread_output_tokens:200}] and
-  .agents == [
-    {name:"docs-writer",skills:[],threads:1,thread_input_tokens:100,thread_output_tokens:10},
-    {name:"security-reviewer",skills:["github-actions","markdown"],threads:1,thread_input_tokens:400,thread_output_tokens:50}] and
+  (.agents | map(del(.tools, .inner_tools))) == [
+    {name:"docs-writer",skills:[],threads:1,thread_input_tokens:100,thread_cached_input_tokens:0,thread_output_tokens:10,thread_reasoning_output_tokens:0,thread_cost_usd:null},
+    {name:"main",skills:["python"],threads:1,thread_input_tokens:1000,thread_cached_input_tokens:0,thread_output_tokens:200,thread_reasoning_output_tokens:0,thread_cost_usd:null},
+    {name:"security-reviewer",skills:["github-actions","markdown"],threads:1,thread_input_tokens:400,thread_cached_input_tokens:0,thread_output_tokens:50,thread_reasoning_output_tokens:0,thread_cost_usd:null}] and
   .tools == [
     {name:"apply_patch",calls:1}, {name:"exec",calls:2}, {name:"exec_command",calls:1},
     {name:"read_file",calls:1}, {name:"web_search",calls:1}] and
-  .totals == {threads:3,input_tokens:1500,output_tokens:260,
+  .inner_tools == [{name:"exec_command",calls:1}] and
+  .totals == {threads:3,input_tokens:1500,cached_input_tokens:0,output_tokens:260,
+    reasoning_output_tokens:0,cost_usd:null,
     unattributed:{threads:1,input_tokens:100,output_tokens:10}} and
   .diagnostics.threads_with_usage == 3 and .diagnostics.threads_with_agent == 2 and
+  .diagnostics.usage_sources == ["token_count"] and
   (.diagnostics.record_types | index("event_msg") != null) and
   (.diagnostics.session_meta_keys | index("agent_role") != null)' "$work/activity.json" >/dev/null
+
+# A forked subagent starts with a copy of its parent history. Its own usage comes from
+# token_usage_record, its inherited calls belong to the parent, and a missing role falls
+# back to the agent path. Cost uses the pricing file and treats cached input separately.
+mkdir "$work/fork" "$work/fork-out"
+cat > "$work/fork/parent.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"P","session_id":"P","source":"vscode","thread_source":"user"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"c1","name":"exec","input":"await tools.exec_command({cmd:'cat .agents/skills/python/SKILL.md'}); await tools.apply_patch({})"}}
+{"type":"response_item","payload":{"type":"function_call","call_id":"c2","name":"spawn_agent","namespace":"collaboration","arguments":"{}"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"c3","name":"exec","input":"await tools.mcp__codex_apps__github_fetch({})"}}
+{"type":"token_usage_record","payload":{"model":"gpt-6.2-sol","thread_token_usage":{"input_tokens":1000000,"cached_input_tokens":900000,"output_tokens":10000,"reasoning_output_tokens":500,"total_tokens":1010000}}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000000,"cached_input_tokens":900000,"output_tokens":10000}}}}
+JSON
+cat > "$work/fork/child.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"C","session_id":"P","thread_source":"subagent","parent_thread_id":"P","agent_role":null,"agent_nickname":"Confucius","agent_path":"/root/qa_analyst"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"c1","name":"exec","input":"await tools.exec_command({cmd:'cat .agents/skills/python/SKILL.md'}); await tools.apply_patch({})"}}
+{"type":"response_item","payload":{"type":"function_call","call_id":"c2","name":"spawn_agent","namespace":"collaboration","arguments":"{}"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"c9","name":"exec","input":"await tools.exec_command({cmd:'ls'}); await tools.write_stdin({})"}}
+{"type":"token_usage_record","payload":{"model":"gpt-6.2-sol","thread_token_usage":{"input_tokens":50000,"cached_input_tokens":40000,"output_tokens":300,"reasoning_output_tokens":0,"total_tokens":50300}}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1050000,"cached_input_tokens":940000,"output_tokens":10300}}}}
+JSON
+cat > "$work/pricing.json" <<'JSON'
+{"models":{"gpt-6.2-sol":{"input_per_million":2.0,"cached_input_per_million":0.1,"output_per_million":10.0}}}
+JSON
+"$root/scripts/collect-codex-activity.sh" "$work/fork" "$work/fork-out/activity.json" "$work/pricing.json"
+jq -e '.subagents_started == 1 and
+  .tools == [{name:"exec",calls:3},{name:"spawn_agent",calls:1}] and
+  .inner_tools == [{name:"apply_patch",calls:1},{name:"exec_command",calls:2},
+    {name:"mcp__codex_apps__github_fetch",calls:1},{name:"write_stdin",calls:1}] and
+  .skills == [{name:"python",reads:1,thread_input_tokens:1000000,thread_output_tokens:10000}] and
+  ([.agents[] | {name, calls: ([.tools[].calls] | add)}] ==
+    [{name:"main",calls:3},{name:"qa_analyst",calls:1}]) and
+  (.agents | map(select(.name == "qa_analyst")) | .[0]
+    | .inner_tools == [{name:"exec_command",calls:1},{name:"write_stdin",calls:1}]
+      and .thread_input_tokens == 50000 and .thread_cost_usd == 0.027) and
+  .totals.input_tokens == 1050000 and .totals.cached_input_tokens == 940000 and
+  .totals.output_tokens == 10300 and .totals.reasoning_output_tokens == 500 and
+  .totals.cost_usd == 0.417 and
+  .diagnostics.usage_sources == ["token_usage_record"] and
+  .diagnostics.inherited_calls_skipped == 2 and .diagnostics.tool_records_dropped == 0 and
+  .diagnostics.unpriced_models == []' "$work/fork-out/activity.json" >/dev/null
+
+# Without a pricing file, or for an unlisted model, cost is unknown and the model is reported.
+"$root/scripts/collect-codex-activity.sh" "$work/fork" "$work/fork-out/unpriced.json" "$work/missing-pricing.json"
+jq -e '.totals.cost_usd == null and .totals.input_tokens == 1050000 and
+  .diagnostics.unpriced_models == ["gpt-6.2-sol"]' "$work/fork-out/unpriced.json" >/dev/null
+
+# A resumed file keeps the longest transcript for calls without an ID and the highest usage.
+mkdir "$work/resume" "$work/resume-out"
+cat > "$work/resume/a.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"R"}}
+{"type":"response_item","payload":{"type":"function_call","name":"read","arguments":"x"}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":10,"output_tokens":1}}}}
+JSON
+cat > "$work/resume/b.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"R"}}
+{"type":"response_item","payload":{"type":"function_call","name":"read","arguments":"x"}}
+{"type":"response_item","payload":{"type":"function_call","call_id":"later","name":"shell","arguments":"y"}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":30,"output_tokens":3}}}}
+JSON
+"$root/scripts/collect-codex-activity.sh" "$work/resume" "$work/resume-out/activity.json"
+jq -e '.tools == [{name:"read",calls:1},{name:"shell",calls:1}] and
+  .totals.input_tokens == 30 and .totals.output_tokens == 3 and .totals.threads == 1' \
+  "$work/resume-out/activity.json" >/dev/null
 
 # Historical reports can have a shared count for several skills in a shell brace group.
 cat > "$work/report.json" <<'JSON'

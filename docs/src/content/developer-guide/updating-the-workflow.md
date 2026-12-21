@@ -12,7 +12,11 @@ The **Fix** job gets agent files and skills from pinned releases. It downloads `
 
 The **Fix** job keeps Codex session files in a run-specific `CODEX_HOME`. After Codex exits, `scripts/collect-codex-activity.sh` counts child sessions, skill-file references, and tool calls. The activity data records aggregate counts and tool and skill names.
 
-The activity artifact passes to **Measure** and becomes run-level activity data. Subagent counts represent child sessions observed in the transcript. Skill counts deduplicate each skill by agent thread and represent observed reads. Tool counts include each recorded invocation and deduplicate repeated call IDs across resumed transcripts. The parser depends on Codex session JSONL fields, so verify it when updating the pinned Codex Action.
+The activity artifact passes to **Measure** and becomes run-level activity data. Subagent counts represent child sessions observed in the transcript. Skill counts deduplicate each skill by agent thread and represent observed reads. Tool counts include each recorded invocation and deduplicate repeated call IDs across resumed transcripts.
+
+A forked subagent transcript begins with a copy of its parent's history. The collector gives each call ID to the first thread that has it, parents before subagents, so inherited calls and skill reads are not credited to the child. The `inner_tools` counts list the tools that Codex's `exec` wrapper calls as `tools.<name>(...)`, because `exec` is recorded as one invocation however many tools it runs. The `agents` data has a `main` entry for threads that no one spawned, and each entry has its own `tools` and `inner_tools`.
+
+Token usage comes from each thread's `token_usage_record`. The older `token_count` totals in a forked subagent include its parent's context, so the collector uses them only when no record exists. Cost is computed per thread from `config/pricing.json`, with cached input priced separately. It is `null` for a model that file does not list, and it ignores long-context, Fast, and Batch rates, so treat it as a floor. Update the pricing file when OpenAI changes rates or the model in `.github/.codex/config.toml` changes. The parser depends on Codex session JSONL fields, so verify it when updating the pinned Codex Action.
 
 If the job calls a [composite action](../glossary.md#composite-action), check its `action.yml` under `runs.steps` to find the dependency. If an external composite action brings in the dependency, update the composite action’s pin to a release that includes the change you need.
 
