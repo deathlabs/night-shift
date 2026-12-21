@@ -41,13 +41,15 @@ MOCK
 chmod +x "$work/gh"
 ./scripts/restore-history.sh "$work/restored"
 test -f "$work/restored/reference/historical-fix-cases.json"
-jq '.run.id = 2 | .cases = []' "$SNAPSHOT/1-1.json" > "$work/empty.json"
+jq '.run.id = 2 | .cases = [] | .activity = {skills: [],
+  tools: [{name:"exec", calls:3, id:"private call identifier"}]}' "$SNAPSHOT/1-1.json" > "$work/empty.json"
 ./scripts/build-report.sh "$work/empty.json" "$work/empty.json" "$work/restored" "$work/data"
 jq -e --arg legacy re'pair'_correctness '
   .history_storage == "artifact" and (.records | length == 2)
   and .historical_fix_cases == []
   and (.records[0].cases[0] | .fix_correctness.judgment.status == "pass" and (has($legacy) | not))
   and .kpis.runs[0].evaluations.fix_correctness.passed == 1
+  and .records[1].activity.tools == [{name:"exec",calls:3}]
 ' "$work/data/index.json" >/dev/null
 test -s "$work/restored/.outcomes.json"
 

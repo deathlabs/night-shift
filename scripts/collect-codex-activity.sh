@@ -32,13 +32,26 @@ main() {
       jq -sc '
         def meta:
           ([.[] | select(.type == "session_meta") | .payload][0] // {});
+        def tool_call:
+          select(.type == "response_item") | .payload
+          | .type as $type
+          | select($type | type == "string" and endswith("_call"))
+          | {
+              id: ((.call_id // .id) | if type == "string" and length > 0 then . else null end),
+              name: (.name // ($type | sub("_call$"; "")))
+            }
+          | select(.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"));
         def skill_name:
           select(.type == "response_item") | .payload
           | if .type == "custom_tool_call" and .name == "exec" then .input
             elif .type == "function_call" and (.name | IN("read_file", "exec_command", "shell", "read")) then .arguments
             else empty end
           | tostring
-          | capture("\\.agents/skills/(?<name>[^/]+)/SKILL\\.md"; "g").name;
+          | capture("\\.agents/skills/(?<name>[^/]+)/SKILL\\.md"; "g").name
+          # A shell command can open several skills with one brace-expanded path.
+          | if test("^\\{[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)+\\}$")
+            then .[1:-1] | split(",")[]
+            else . end;
         def last_usage:
           [.[]
            | select(.type == "event_msg" and ((.payload // {}).type // "") == "token_count")
@@ -52,6 +65,7 @@ main() {
             parent_thread_id: ($session.parent_thread_id // null),
             agent: ($session.agent_role // $session.agent_nickname // null),
             skills: ([.[] | skill_name] | unique),
+            tool_calls: [.[] | tool_call],
             input_tokens: ($usage.input_tokens // null),
             output_tokens: ($usage.output_tokens // null),
             record_types: ([.[] | .type | strings] | unique),
@@ -69,7 +83,7 @@ main() {
       thread_output_tokens: total(.output_tokens)
     };
     if length == 0 then
-      {collected: false, subagents_started: null, skills: [], agents: [], totals: null, diagnostics: null}
+      {collected: false, subagents_started: null, skills: [], tools: null, agents: [], totals: null, diagnostics: null}
     else
       # A resumed session can appear in more than one file. Keep one summary per known thread.
       ((map(select(.thread_id != null)) | unique_by(.thread_id)) + map(select(.thread_id == null))) as $threads
@@ -83,6 +97,13 @@ main() {
             | map({name: .[0].name, reads: length} + ([.[].thread] | exposure
                 | {thread_input_tokens, thread_output_tokens}))
             | sort_by(.name)),
+          # Resumed transcripts can repeat calls and contain new calls in later files.
+          # For records without a call ID, use the same per-thread snapshot as skills.
+          tools: (([to_entries[] as $summary | $summary.value.tool_calls[]
+            | select(.id != null) | . + {thread: ($summary.value.thread_id // $summary.key)}]
+            | unique_by([.thread, .id]))
+            + [$threads[].tool_calls[] | select(.id == null)]
+            | group_by(.name) | map({name: .[0].name, calls: length})),
           agents: ([$threads[] | select(.agent != null)]
             | group_by(.agent)
             | map({name: .[0].agent,

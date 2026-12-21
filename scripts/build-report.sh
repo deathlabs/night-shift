@@ -76,9 +76,13 @@ stage_record() {
             or ($activity.subagents_started | type == "number" and . >= 0 and floor == .))
           and ($activity.skills | type == "array" and all(.[];
             (.name | type == "string" and length > 0)
-            and (.reads | type == "number" and . >= 0 and floor == .))) then
+            and (.reads | type == "number" and . >= 0 and floor == .)))
+          and ($activity.tools | . == null or (type == "array" and all(.[];
+            (.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"))
+            and (.calls | type == "number" and . >= 0 and floor == .)))) then
           {subagents_started: $activity.subagents_started,
-           skills: [$activity.skills[] | {name, reads}]}
+           skills: [$activity.skills[] | {name, reads}],
+           tools: ($activity.tools | if . == null then null else map({name, calls}) end)}
         else error("Invalid run activity") end;
     if length != 1 then error("Expected one measurement document") else .[0] end
     | if .schema_version != 1 or (.cases | type) != "array"

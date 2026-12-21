@@ -142,7 +142,10 @@ read_activity() {
          or (.[0].subagents_started | count_or_unknown | not)
          or (.[0].skills | type != "array"
            or any(.[]; (.name | type != "string" or length == 0)
-             or (.reads | type != "number" or . < 0 or floor != .))) then
+             or (.reads | type != "number" or . < 0 or floor != .)))
+         or (.[0].tools | . != null and (type != "array" or any(.[];
+           (.name | type != "string" or (test("\\A[A-Za-z0-9_.:-]+\\z") | not))
+           or (.calls | type != "number" or . < 0 or floor != .)))) then
         error("Invalid Codex activity")
       else .[0] end
     ' "$activity_file" > "$temporary_directory/activity.json"

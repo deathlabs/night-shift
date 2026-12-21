@@ -29,9 +29,9 @@ The timestamp in the footer shows when the inventory was refreshed. Update Docs 
 
 ## Agent and Skill Activity
 
-The latest run shows the number of subagents invoked and the total skills read. Older runs may not include this activity.
+The latest run shows how many subagents were invoked, skill reads were recorded, and tools were called. Older runs may lack some activity counts.
 
-Trends shows subagents invoked and skills read over time, plus the ten most frequently read skills during the selected period. A recorded skill reference does not prove that an agent read or followed the skill.
+Trends shows these counts over time and ranks the ten most frequently read skills and called tools during the selected period. Each recorded tool call counts, including repeated and failed calls. A tool that performs several operations counts as one call when Codex records a single invocation. Skill reads represent recorded skill-file references and count once per skill per agent thread.
 
 ## Metrics
 

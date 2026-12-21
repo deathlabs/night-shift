@@ -319,7 +319,28 @@
 .run-chart-point.run-chart-red { stroke: #d32f2f; }
 .run-chart-point.run-chart-green { stroke: #2e7d32; }
 .run-chart-point.run-chart-blue { stroke: #1976d2; }
-.run-chart-bar { fill: #2e7d32; }
+.md-typeset .ranked-chart-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+  list-style: none;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .ranked-chart-bars li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranked-chart-bars li span:last-child { text-align: end; }
+.ranked-chart-bar { height: 1em; background: #2e7d32; }
 
 .run-chart-legend {
   display: flex;
@@ -348,7 +369,7 @@
 .run-chart-swatch.run-chart-blue { border-color: #1976d2; }
 [data-md-color-scheme="slate"] .run-chart-red { stroke: #ef5350; }
 [data-md-color-scheme="slate"] .run-chart-green { stroke: #81c784; }
-[data-md-color-scheme="slate"] .run-chart-bar { fill: #81c784; }
+[data-md-color-scheme="slate"] .ranked-chart-bar { background: #81c784; }
 [data-md-color-scheme="slate"] .run-chart-blue { stroke: #64b5f6; }
 [data-md-color-scheme="slate"] .run-chart-swatch.run-chart-red { border-color: #ef5350; }
 [data-md-color-scheme="slate"] .run-chart-swatch.run-chart-green { border-color: #81c784; }

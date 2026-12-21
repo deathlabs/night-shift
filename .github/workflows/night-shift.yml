@@ -164,7 +164,7 @@ jobs:
           fi
           printf 'artifact_name=fix-results-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           printf 'selection_known=%s\n' "$selection_known" >> "$GITHUB_OUTPUT"
-      - name: Collect agent and skill activity
+      - name: Collect Codex activity
         if: ${{ !cancelled() && steps.inventory.outcome == 'success' }}
         shell: sh
         env:
@@ -172,7 +172,7 @@ jobs:
         run: |
           if ! ./scripts/collect-codex-activity.sh "$CODEX_HOME/sessions" "$RUNNER_TEMP/activity.json"; then
             printf '::warning::Could not parse Codex session activity.\n'
-            printf '{"collected":false,"subagents_started":null,"skills":[],"agents":[],"totals":null,"diagnostics":null}\n' > "$RUNNER_TEMP/activity.json"
+            printf '{"collected":false,"subagents_started":null,"skills":[],"tools":null,"agents":[],"totals":null,"diagnostics":null}\n' > "$RUNNER_TEMP/activity.json"
           fi
       - name: Upload fix results
         if: ${{ !cancelled() && steps.results.outcome == 'success' }}

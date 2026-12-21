@@ -276,9 +276,13 @@ function renderTrendChart(container, series, period) {
 
   if (lines.some(item => item.buckets.some(bucket => bucket.observations > 0))) {
     for (const item of lines) {
-      const path = item.buckets.map((bucket, index) => `${index ? "L" : "M"} ${x(index)} ${y(bucket.value)}`).join(" ");
+      const points = item.buckets.map(bucket => !item.observedOnly || bucket.observations > 0);
+      const path = item.buckets.flatMap((bucket, index) => points[index]
+        ? [ `${points[index - 1] ? "L" : "M"} ${x(index)} ${y(bucket.value)}` ]
+        : []).join(" ");
       svg.append(make("path", { d: path, class: `run-chart-line run-chart-${item.color}` }));
       for (const [index, bucket] of item.buckets.entries()) {
+        if (!points[index]) continue;
         svg.append(make("circle", { cx: x(index), cy: y(bucket.value), r: 4, class: `run-chart-point run-chart-${item.color}` }));
       }
     }
@@ -311,6 +315,7 @@ async function renderLatestRun(link) {
     document.getElementById("new-issues").textContent = run.new_issues ?? "—";
     document.getElementById("subagents-started").textContent = run.subagents_started ?? "—";
     document.getElementById("skill-reads").textContent = run.skill_reads ?? "—";
+    document.getElementById("tool-calls").textContent = run.tool_calls ?? "—";
     document.getElementById("coverage-note").hidden = !run.incomplete;
     if (run.updated_at) updated.textContent = `Last updated ${run.updated_at.replace("T", " ").replace("Z", " UTC")}.`;
   }
@@ -335,6 +340,8 @@ async function renderTrends() {
         time: record.run.finished_at ?? record.run.started_at,
         failures: record.cases.length,
         skills: record.activity?.skills ?? null,
+        tools: record.activity?.tools ?? null,
+        tool_calls: record.activity?.tools?.reduce((total, tool) => total + tool.calls, 0) ?? null,
       })) ?? [];
     }
   }
@@ -381,11 +388,12 @@ async function renderTrends() {
         .filter(item => item.skill_reads != null)
         .map(item => ({ time: item.time, value: item.skill_reads })) },
     ]],
+    ["tool-calls-chart", [{ name: "Tool calls", color: "green", observedOnly: true, events: history
+      .filter(item => item.tool_calls != null)
+      .map(item => ({ time: item.time, value: item.tool_calls })) }]],
   ]);
   const period = document.getElementById("trend-period");
-  function renderTopSkills() {
-    const container = containers.get("top-skills-chart");
-    const svg = container.querySelector("svg");
+  function renderTopActivity(container, entries, measure, activity) {
     const now = Date.now();
     const days = Number(period.value);
     const today = new Date();
@@ -395,48 +403,48 @@ async function renderTrends() {
     const totals = new Map();
     for (const item of history ?? []) {
       const time = Date.parse(item.time);
-      if (!Number.isFinite(time) || time < start || time > now || !Array.isArray(item.skills)) continue;
-      for (const skill of item.skills) {
-        if (typeof skill.name === "string" && Number.isFinite(skill.reads)) {
-          totals.set(skill.name, (totals.get(skill.name) ?? 0) + skill.reads);
+      if (!Number.isFinite(time) || time < start || time > now || !Array.isArray(item[entries])) continue;
+      for (const { name, [measure]: count } of item[entries]) {
+        if (typeof name !== "string" || !Number.isFinite(count) || count <= 0) continue;
+        // Older reports could store a shell brace group as a single skill name.
+        const names = entries === "skills" && /^\{[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)+\}$/.test(name)
+          ? new Set(name.slice(1, -1).split(","))
+          : [name];
+        for (const entry of names) {
+          totals.set(entry, (totals.get(entry) ?? 0) + count);
         }
       }
     }
-    const ranked = [...totals].filter(([, reads]) => reads > 0)
+    const ranked = [...totals]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
-    const width = 720, rowHeight = 30, margin = { left: 170, right: 48, top: 20, bottom: 30 };
-    const height = Math.max(100, margin.top + margin.bottom + ranked.length * rowHeight);
-    const max = Math.max(1, ...ranked.map(([, reads]) => reads));
-    const make = (name, attrs = {}, textContent) => {
-      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      if (textContent !== undefined) element.textContent = textContent;
-      return element;
-    };
-    svg.replaceChildren(
-      make("title", { id: "top-skills-chart-title" }, "Top 10 skills read"),
-      make("desc", { id: "top-skills-chart-description" }, `Skills ranked by recorded reads in the past ${period.value} days.`),
-    );
-    svg.setAttribute("aria-labelledby", "top-skills-chart-title top-skills-chart-description");
-    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.style.width = `${width}px`;
-    container.querySelector(".run-chart-legend").replaceChildren();
-    if (!ranked.length) {
-      svg.append(make("text", { x: width / 2, y: height / 2, "text-anchor": "middle", class: "run-chart-tick" }, "No skill reads recorded in this period."));
+    const chart = document.createElement(ranked.length ? "ol" : "div");
+    if (ranked.length) {
+      chart.className = "ranked-chart-bars";
+      chart.setAttribute("role", "list");
+      chart.setAttribute("aria-label", "Ranked by " + activity);
+      for (const [name, total] of ranked) {
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = name;
+        const bar = document.createElement("span");
+        bar.style.width = (100 * total / ranked[0][1]) + "%";
+        bar.setAttribute("aria-hidden", "true");
+        bar.className = "ranked-chart-bar";
+        const count = document.createElement("span");
+        count.textContent = total;
+        row.append(label, bar, count);
+        chart.append(row);
+      }
     } else {
-      ranked.forEach(([name, reads], index) => {
-        const y = margin.top + index * rowHeight;
-        const barWidth = (width - margin.left - margin.right) * reads / max;
-        svg.append(make("text", { x: margin.left - 10, y: y + 17, "text-anchor": "end", class: "run-chart-tick" }, name));
-        svg.append(make("rect", { x: margin.left, y: y + 3, width: barWidth, height: 20, class: "run-chart-bar" }));
-        svg.append(make("text", { x: margin.left + barWidth + 8, y: y + 18, class: "run-chart-tick" }, reads));
-      });
+      chart.textContent = "No " + activity + " recorded in this period.";
     }
+    container.replaceChildren(chart);
     container.hidden = false;
   }
   function renderPeriod() {
     for (const [id, series] of seriesByChart) renderTrendChart(containers.get(id), series, period.value);
-    renderTopSkills();
+    renderTopActivity(containers.get("top-skills-chart"), "skills", "reads", "skill reads");
+    renderTopActivity(containers.get("top-tools-chart"), "tools", "calls", "tool calls");
   }
   period.addEventListener("change", renderPeriod);
   renderPeriod();

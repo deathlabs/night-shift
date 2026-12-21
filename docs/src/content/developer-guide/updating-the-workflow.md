@@ -10,9 +10,9 @@ The **Fix** job gets agent files and skills from pinned releases. It downloads `
 
 ### Recording Agent and Skill Activity
 
-The **Fix** job keeps Codex session files in a run-specific `CODEX_HOME`. After Codex exits, `scripts/collect-codex-activity.sh` counts child sessions and skill-file references in tool calls. It writes only aggregate counts and skill names. It does not save prompts, responses, or tool output.
+The **Fix** job keeps Codex session files in a run-specific `CODEX_HOME`. After Codex exits, `scripts/collect-codex-activity.sh` counts child sessions, skill-file references, and tool calls. The activity data records aggregate counts and tool and skill names.
 
-The activity artifact passes to **Measure** and becomes run-level activity data. Subagent counts represent child sessions observed in the transcript. Skill counts deduplicate each skill by agent thread and represent observed reads, not confirmed use. The parser depends on Codex session JSONL fields, so verify it when updating the pinned Codex Action.
+The activity artifact passes to **Measure** and becomes run-level activity data. Subagent counts represent child sessions observed in the transcript. Skill counts deduplicate each skill by agent thread and represent observed reads. Tool counts include each recorded invocation and deduplicate repeated call IDs across resumed transcripts. The parser depends on Codex session JSONL fields, so verify it when updating the pinned Codex Action.
 
 If the job calls a [composite action](../glossary.md#composite-action), check its `action.yml` under `runs.steps` to find the dependency. If an external composite action brings in the dependency, update the composite action’s pin to a release that includes the change you need.
 
