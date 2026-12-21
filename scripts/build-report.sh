@@ -79,10 +79,21 @@ stage_record() {
             and (.reads | type == "number" and . >= 0 and floor == .)))
           and ($activity.tools | . == null or (type == "array" and all(.[];
             (.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"))
-            and (.calls | type == "number" and . >= 0 and floor == .)))) then
+            and (.calls | type == "number" and . >= 0 and floor == .))))
+          and ($activity.agents | . == null or (type == "array" and all(.[];
+            (.name | type == "string" and length > 0)
+            and (.tools | type == "array" and all(.[];
+              (.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"))
+              and (.calls | type == "number" and . >= 0 and floor == .)))
+            and (.thread_cost_usd == null
+              or (.thread_cost_usd | type == "number" and isfinite and . >= 0))))
+          and ($activity.totals | . == null or (type == "object"
+            and (.cost_usd == null or (.cost_usd | type == "number" and isfinite and . >= 0)))) then
           {subagents_started: $activity.subagents_started,
            skills: [$activity.skills[] | {name, reads}],
-           tools: ($activity.tools | if . == null then null else map({name, calls}) end)}
+           tools: ($activity.tools | if . == null then null else map({name, calls}) end),
+           agents: ($activity.agents | if . == null then null else map({name, tools, thread_cost_usd}) end),
+           totals: ($activity.totals | if . == null then null else {cost_usd} end)}
         else error("Invalid run activity") end;
     if length != 1 then error("Expected one measurement document") else .[0] end
     | if .schema_version != 1 or (.cases | type) != "array"

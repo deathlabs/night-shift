@@ -7,28 +7,30 @@
   </select>
 </div>
 
-## Workflows over time
+Charts use the selected time period. Older runs do not have cost estimates unless they recorded activity cost data.
+
+## Workflows
 
 <div id="failure-count-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="failure-chart-title failure-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Issues over time
+## Issues
 
 <div id="issues-created-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="issues-chart-title issues-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Pull requests over time
+## Pull requests
 
 <div id="pull-requests-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="prs-chart-title prs-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Subagents invocations and skill reads over time
+## Subagent invocations and skill reads
 
 <div id="activity-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="activity-chart-title activity-chart-description"></svg>
@@ -43,9 +45,28 @@
 
 <div id="top-tools-chart" class="run-chart" hidden></div>
 
-## Tool calls over time
+## Tool calls
 
 <div id="tool-calls-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="tool-calls-chart-title tool-calls-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
+</div>
+
+## Tool calls by agent
+
+<div id="agent-tool-calls-chart" class="run-chart" hidden>
+  <svg role="img" aria-labelledby="agent-tool-calls-chart-title agent-tool-calls-chart-description"></svg>
+  <div class="run-chart-legend" aria-hidden="true"></div>
+</div>
+
+## Cost
+
+<div id="cost-chart" class="run-chart" hidden>
+  <svg role="img" aria-labelledby="cost-chart-title cost-chart-description"></svg>
+  <div class="run-chart-legend" aria-hidden="true"></div>
+</div>
+
+## Costs by agent
+
+<div id="agent-cost-chart" class="run-chart" hidden>
 </div>

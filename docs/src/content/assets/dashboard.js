@@ -258,7 +258,9 @@ function renderTrendChart(container, series, period) {
 
   const ySteps = Math.min(4, maxY);
   for (let step = 0; step <= ySteps; step++) {
-    const value = Math.round(maxY * step / ySteps);
+    const value = series[0]?.unit === "USD"
+      ? Number((maxY * step / ySteps).toFixed(4))
+      : Math.round(maxY * step / ySteps);
     const position = y(value);
     svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: position, y2: position, class: "run-chart-grid" }));
     svg.append(make("text", { x: margin.left - 10, y: position + 4, "text-anchor": "end", class: "run-chart-tick" }, value));
@@ -287,12 +289,13 @@ function renderTrendChart(container, series, period) {
       }
     }
   } else {
-    svg.append(make("text", { x: margin.left + plotWidth / 2, y: margin.top + plotHeight / 2, "text-anchor": "middle", class: "run-chart-tick" }, "No activity recorded in this period."));
+    svg.append(make("text", { x: margin.left + plotWidth / 2, y: margin.top + plotHeight / 2, "text-anchor": "middle", class: "run-chart-tick" },
+      series[0]?.emptyMessage ?? "No activity recorded in this period."));
   }
 
   svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: margin.top + plotHeight, y2: margin.top + plotHeight, class: "run-chart-axis" }));
   svg.append(make("text", { x: margin.left + plotWidth / 2, y: height - 8, "text-anchor": "middle", class: "run-chart-label" }, "Time"));
-  svg.append(make("text", { x: 16, y: margin.top + plotHeight / 2, transform: `rotate(-90 16 ${margin.top + plotHeight / 2})`, "text-anchor": "middle", class: "run-chart-label" }, "Total count"));
+  svg.append(make("text", { x: 16, y: margin.top + plotHeight / 2, transform: `rotate(-90 16 ${margin.top + plotHeight / 2})`, "text-anchor": "middle", class: "run-chart-label" }, series[0]?.unit ?? "Total count"));
   container.hidden = false;
 }
 
@@ -328,22 +331,27 @@ async function renderTrends() {
   const response = await fetch("../../data/latest-run.json", { cache: "no-cache" });
   if (!response.ok) throw new Error(response.statusText);
   const run = await response.json();
-  let history = run?.run_history;
+  let history = run?.run_history ?? [];
   let report;
-  if (!history?.length || !run?.trend_events) {
-    const reportResponse = await fetch("../../data/index.json", { cache: "no-cache" });
-    if (!reportResponse.ok) throw new Error(reportResponse.statusText);
-    report = await reportResponse.json();
-    if (!history?.length) {
-      history = report.records?.map(record => ({
+  const reportResponse = await fetch("../../data/index.json", { cache: "no-cache" });
+  if (!reportResponse.ok) throw new Error(reportResponse.statusText);
+  report = await reportResponse.json();
+  if (report.records?.length) {
+    history = report.records.map(record => ({
         run: record.run.id,
         time: record.run.finished_at ?? record.run.started_at,
         failures: record.cases.length,
+        subagents_started: record.activity?.subagents_started ?? null,
         skills: record.activity?.skills ?? null,
         tools: record.activity?.tools ?? null,
         tool_calls: record.activity?.tools?.reduce((total, tool) => total + tool.calls, 0) ?? null,
-      })) ?? [];
-    }
+        agent_tool_calls: record.activity?.agents?.map(agent => ({
+          name: agent.name,
+          calls: agent.tools?.reduce((total, tool) => total + tool.calls, 0) ?? 0,
+          cost_usd: agent.thread_cost_usd ?? null,
+        })) ?? null,
+        cost_usd: record.activity?.totals?.cost_usd ?? null,
+      }));
   }
   let trendEvents = run?.trend_events;
   if (!trendEvents) {
@@ -373,9 +381,10 @@ async function renderTrends() {
         : [...merged.values()],
     };
   }
+  const agentNames = [...new Set(history.flatMap(item => (item.agent_tool_calls ?? []).map(agent => agent.name)))];
   const seriesByChart = new Map([
     ["failure-count-chart", [{ name: "Failing workflows", color: "red", events: history.map(item => ({ time: item.time, value: item.failures })) }]],
-    ["issues-created-chart", [{ name: "Issues created", color: "green", events: trendEvents.issues_created ?? [] }]],
+    ["issues-created-chart", [{ name: "Issues created", color: "green", emptyMessage: "No issues were created in this period.", events: trendEvents.issues_created ?? [] }]],
     ["pull-requests-chart", [
       { name: "Pull requests created", color: "green", events: trendEvents.prs_submitted ?? [] },
       { name: "Pull requests merged", color: "blue", events: trendEvents.prs_merged ?? [] },
@@ -388,9 +397,25 @@ async function renderTrends() {
         .filter(item => item.skill_reads != null)
         .map(item => ({ time: item.time, value: item.skill_reads })) },
     ]],
-    ["tool-calls-chart", [{ name: "Tool calls", color: "green", observedOnly: true, events: history
+    ["tool-calls-chart", [{ name: "Tool calls", color: "green", unit: "Calls", observedOnly: true, events: history
       .filter(item => item.tool_calls != null)
       .map(item => ({ time: item.time, value: item.tool_calls })) }]],
+    ["agent-tool-calls-chart", (agentNames.length ? agentNames : [null]).map((name, index) => ({
+      ...(name == null ? { name: "Tool calls by agent", events: [], emptyMessage: "No per-agent tool-call data is available for runs in this period." } : {}),
+      name: name ?? "Tool calls by agent",
+      color: ["blue", "green", "red"][index % 3],
+      unit: "Calls",
+      observedOnly: true,
+      emptyMessage: "No per-agent tool-call data is available for runs in this period.",
+      events: name == null ? [] : history.flatMap(item => {
+        const agent = item.agent_tool_calls?.find(entry => entry.name === name);
+        return agent ? [{ time: item.time, value: agent.calls }] : [];
+      }),
+    }))],
+    ["cost-chart", [{ name: "Cost", color: "purple", unit: "USD", observedOnly: true,
+      emptyMessage: "No cost estimates are available for runs in this period.", events: history
+      .filter(item => item.cost_usd != null)
+      .map(item => ({ time: item.time, value: item.cost_usd })) }]],
   ]);
   const period = document.getElementById("trend-period");
   function renderTopActivity(container, entries, measure, activity) {
@@ -431,7 +456,7 @@ async function renderTrends() {
         bar.setAttribute("aria-hidden", "true");
         bar.className = "ranked-chart-bar";
         const count = document.createElement("span");
-        count.textContent = total;
+        count.textContent = measure === "cost_usd" ? `$${total.toFixed(6)}` : total;
         row.append(label, bar, count);
         chart.append(row);
       }
@@ -445,6 +470,7 @@ async function renderTrends() {
     for (const [id, series] of seriesByChart) renderTrendChart(containers.get(id), series, period.value);
     renderTopActivity(containers.get("top-skills-chart"), "skills", "reads", "skill reads");
     renderTopActivity(containers.get("top-tools-chart"), "tools", "calls", "tool calls");
+    renderTopActivity(containers.get("agent-cost-chart"), "agent_tool_calls", "cost_usd", "costs by agent");
   }
   period.addEventListener("change", renderPeriod);
   renderPeriod();

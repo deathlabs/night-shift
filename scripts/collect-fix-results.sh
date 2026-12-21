@@ -49,8 +49,14 @@ collect_results() {
         (.proposed_head_sha | type == "string" and test("\\A[0-9a-f]{40}\\z")));
     if ($discoveries | all(.[]; valid_discovery) and unique_runs | not) then
       error("Invalid or duplicate discovered failure")
-    elif ($agent | length) != 1 or ($agent[0].cases | type) != "array"
-       or ($agent[0].cases | all(.[]; valid_result) and unique_runs | not) then
+    elif ($agent | length) != 1 or ($agent[0].cases | type) != "array" then
+      error("Invalid or duplicate agent result")
+    elif any($agent[0].cases[];
+      .previous_pr_url != null and .status != "no_change") then
+      ($agent[0].cases[] | select(.previous_pr_url != null and .status != "no_change")
+       | "Invalid agent result for \(.run_url): previous_pr_url must be null when status is \(.status)")
+      | error(.)
+    elif ($agent[0].cases | all(.[]; valid_result) and unique_runs | not) then
       error("Invalid or duplicate agent result")
     else
       INDEX($discoveries[]; .run_url) as $discovered
