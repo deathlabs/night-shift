@@ -92,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p .codex/agents "$RUNNER_TEMP/agents-release"
-          gh release download 0.1.0 --repo cyberphor/agents --pattern agents.tar.gz --dir "$RUNNER_TEMP/agents-release"
+          gh release download 0.1.1 --repo cyberphor/agents --pattern agents.tar.gz --dir "$RUNNER_TEMP/agents-release"
           tar -xzf "$RUNNER_TEMP/agents-release/agents.tar.gz" -C .codex/agents
       - name: Download agent skills
         if: needs.find.outputs.repositories != ''
