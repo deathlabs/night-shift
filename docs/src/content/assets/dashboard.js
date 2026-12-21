@@ -137,7 +137,7 @@ const updated = document.querySelector(".dashboard-updated");
 if (updated) document.querySelector("footer .md-footer-meta__inner")?.append(updated);
 
 // Latest run tables use the same three columns: item, title and age in days.
-function enableRunSort(table) {
+function enableRunSort(table, initialColumn = 2, initialDirection = "descending") {
   const headers = Array.from(table.tHead.rows[0].cells);
   const body = table.tBodies[0];
   const rows = Array.from(body.rows);
@@ -146,7 +146,8 @@ function enableRunSort(table) {
   function sort(column, direction) {
     const order = direction === "ascending" ? 1 : -1;
     const sorted = rows.slice().sort((a, b) => {
-      if (column === 2) return order * (a.dataset.days - b.dataset.days);
+      if (column === 2 && a.dataset.days != null) return order * (a.dataset.days - b.dataset.days);
+      if (column === 1 && a.dataset.count != null) return order * (Number(a.dataset.count) - Number(b.dataset.count));
       return order * collator.compare(a.cells[column].textContent, b.cells[column].textContent);
     });
     body.append(...sorted);
@@ -165,7 +166,7 @@ function enableRunSort(table) {
     header.scope = "col";
     header.replaceChildren(button);
   });
-  sort(2, "descending");
+  sort(initialColumn, initialDirection);
 }
 
 function renderOpenItems(heading, items, type) {
@@ -318,7 +319,7 @@ async function renderLatestRun(link) {
     document.getElementById("new-issues").textContent = run.new_issues ?? "—";
     document.getElementById("subagents-started").textContent = run.subagents_started ?? "—";
     document.getElementById("skill-reads").textContent = run.skill_reads ?? "—";
-    document.getElementById("tool-calls").textContent = run.tool_calls ?? "—";
+    document.getElementById("tool-calls").textContent = run.unique_tools_called ?? "—";
     document.getElementById("coverage-note").hidden = !run.incomplete;
     if (run.updated_at) updated.textContent = `Last updated ${run.updated_at.replace("T", " ").replace("Z", " UTC")}.`;
   }
@@ -326,11 +327,34 @@ async function renderLatestRun(link) {
   renderOpenItems("open-pull-requests", run?.items, "pull_request");
 }
 
+function activityTools(activity) {
+  if (Array.isArray(activity?.called_tools)) return activity.called_tools;
+  const tools = activity?.tools;
+  const innerTools = activity?.inner_tools;
+  if (!Array.isArray(tools) && !Array.isArray(innerTools)) return null;
+  const totals = new Map();
+  for (const tool of tools ?? []) {
+    // exec is the wrapper invocation. Its actual tools are represented by inner_tools.
+    if (tool.name !== "exec" || innerTools == null) totals.set(tool.name, (totals.get(tool.name) ?? 0) + tool.calls);
+  }
+  for (const tool of innerTools ?? []) {
+    totals.set(tool.name, (totals.get(tool.name) ?? 0) + tool.calls);
+  }
+  return [...totals].map(([name, calls]) => ({ name, calls }));
+}
+
+function activityCount(activity) {
+  const tools = activity?.called_tools != null || activity?.inner_tools != null
+    ? activityTools(activity) : activity?.tools;
+  return tools?.reduce((total, tool) => total + tool.calls, 0) ?? null;
+}
+
 async function renderTrends() {
   const containers = new Map(Array.from(document.querySelectorAll(".run-chart"), container => [container.id, container]));
   const response = await fetch("../../data/latest-run.json", { cache: "no-cache" });
   if (!response.ok) throw new Error(response.statusText);
   const run = await response.json();
+  if (run?.updated_at) updated.textContent = `Last updated ${run.updated_at.replace("T", " ").replace("Z", " UTC")}.`;
   let history = run?.run_history ?? [];
   let report;
   const reportResponse = await fetch("../../data/index.json", { cache: "no-cache" });
@@ -344,12 +368,15 @@ async function renderTrends() {
         subagents_started: record.activity?.subagents_started ?? null,
         skills: record.activity?.skills ?? null,
         tools: record.activity?.tools ?? null,
-        tool_calls: record.activity?.tools?.reduce((total, tool) => total + tool.calls, 0) ?? null,
+        inner_tools: record.activity?.inner_tools ?? null,
+        called_tools: activityTools(record.activity),
+        tool_calls: activityCount(record.activity),
+        skill_reads: record.activity?.skills?.reduce((sum, skill) => sum + skill.reads, 0) ?? null,
         agent_tool_calls: record.activity?.agents?.map(agent => ({
           name: agent.name,
-          calls: agent.tools?.reduce((total, tool) => total + tool.calls, 0) ?? 0,
+          calls: activityCount(agent),
           cost_usd: agent.thread_cost_usd ?? null,
-        })) ?? null,
+        })) ?? [],
         cost_usd: record.activity?.totals?.cost_usd ?? null,
       }));
   }
@@ -381,7 +408,7 @@ async function renderTrends() {
         : [...merged.values()],
     };
   }
-  const agentNames = [...new Set(history.flatMap(item => (item.agent_tool_calls ?? []).map(agent => agent.name)))];
+  const agentNames = [...new Set(history.flatMap(item => (item.agent_tool_calls ?? []).filter(agent => agent.calls != null).map(agent => agent.name)))];
   const seriesByChart = new Map([
     ["failure-count-chart", [{ name: "Failing workflows", color: "red", events: history.map(item => ({ time: item.time, value: item.failures })) }]],
     ["issues-created-chart", [{ name: "Issues created", color: "green", emptyMessage: "No issues were created in this period.", events: trendEvents.issues_created ?? [] }]],
@@ -401,15 +428,15 @@ async function renderTrends() {
       .filter(item => item.tool_calls != null)
       .map(item => ({ time: item.time, value: item.tool_calls })) }]],
     ["agent-tool-calls-chart", (agentNames.length ? agentNames : [null]).map((name, index) => ({
-      ...(name == null ? { name: "Tool calls by agent", events: [], emptyMessage: "No per-agent tool-call data is available for runs in this period." } : {}),
-      name: name ?? "Tool calls by agent",
+      ...(name == null ? { name: "Tools called per agent", events: [], emptyMessage: "No per-agent tool-call data is available for runs in this period." } : {}),
+      name: name ?? "Tools called per agent",
       color: ["blue", "green", "red"][index % 3],
       unit: "Calls",
       observedOnly: true,
       emptyMessage: "No per-agent tool-call data is available for runs in this period.",
       events: name == null ? [] : history.flatMap(item => {
         const agent = item.agent_tool_calls?.find(entry => entry.name === name);
-        return agent ? [{ time: item.time, value: agent.calls }] : [];
+        return agent?.calls != null ? [{ time: item.time, value: agent.calls }] : [];
       }),
     }))],
     ["cost-chart", [{ name: "Cost", color: "purple", unit: "USD", observedOnly: true,
@@ -418,7 +445,7 @@ async function renderTrends() {
       .map(item => ({ time: item.time, value: item.cost_usd })) }]],
   ]);
   const period = document.getElementById("trend-period");
-  function renderTopActivity(container, entries, measure, activity) {
+  function renderTopActivity(container, entries, measure, activity, limit) {
     const now = Date.now();
     const days = Number(period.value);
     const today = new Date();
@@ -430,7 +457,12 @@ async function renderTrends() {
       const time = Date.parse(item.time);
       if (!Number.isFinite(time) || time < start || time > now || !Array.isArray(item[entries])) continue;
       for (const { name, [measure]: count } of item[entries]) {
-        if (typeof name !== "string" || !Number.isFinite(count) || count <= 0) continue;
+        if (typeof name !== "string") continue;
+        if (measure === "cost_usd" && count == null) {
+          if (!totals.has(name)) totals.set(name, null);
+          continue;
+        }
+        if (!Number.isFinite(count) || count < 0 || (count === 0 && measure !== "cost_usd")) continue;
         // Older reports could store a shell brace group as a single skill name.
         const names = entries === "skills" && /^\{[A-Za-z0-9_.-]+(,[A-Za-z0-9_.-]+)+\}$/.test(name)
           ? new Set(name.slice(1, -1).split(","))
@@ -441,36 +473,40 @@ async function renderTrends() {
       }
     }
     const ranked = [...totals]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
-    const chart = document.createElement(ranked.length ? "ol" : "div");
+      .sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1) || a[0].localeCompare(b[0])).slice(0, limit);
+    const wrapper = document.createElement("div");
     if (ranked.length) {
-      chart.className = "ranked-chart-bars";
-      chart.setAttribute("role", "list");
-      chart.setAttribute("aria-label", "Ranked by " + activity);
+      wrapper.className = "ranked-activity-table-wrap";
+      const table = document.createElement("table");
+      const head = table.createTHead().insertRow();
+      const firstHeading = document.createElement("th");
+      firstHeading.scope = "col";
+      firstHeading.textContent = entries === "skills" ? "Skill" : entries === "called_tools" ? "Tool" : "Agent";
+      const countHeading = document.createElement("th");
+      countHeading.scope = "col";
+      countHeading.textContent = measure === "reads" ? "Times read"
+        : measure === "calls" ? "Times called" : "Estimated cost";
+      head.append(firstHeading, countHeading);
+      const body = table.createTBody();
       for (const [name, total] of ranked) {
-        const row = document.createElement("li");
-        const label = document.createElement("span");
-        label.textContent = name;
-        const bar = document.createElement("span");
-        bar.style.width = (100 * total / ranked[0][1]) + "%";
-        bar.setAttribute("aria-hidden", "true");
-        bar.className = "ranked-chart-bar";
-        const count = document.createElement("span");
-        count.textContent = measure === "cost_usd" ? `$${total.toFixed(6)}` : total;
-        row.append(label, bar, count);
-        chart.append(row);
+        const row = body.insertRow();
+        row.dataset.count = total ?? -1;
+        row.insertCell().textContent = name;
+        row.insertCell().textContent = total == null ? "—" : measure === "cost_usd" ? `$${total.toFixed(6)}` : total;
       }
+      wrapper.append(table);
+      enableRunSort(table, 1, "descending");
     } else {
-      chart.textContent = "No " + activity + " recorded in this period.";
+      wrapper.textContent = "No " + activity + " recorded in this period.";
     }
-    container.replaceChildren(chart);
+    container.replaceChildren(wrapper);
     container.hidden = false;
   }
   function renderPeriod() {
     for (const [id, series] of seriesByChart) renderTrendChart(containers.get(id), series, period.value);
-    renderTopActivity(containers.get("top-skills-chart"), "skills", "reads", "skill reads");
-    renderTopActivity(containers.get("top-tools-chart"), "tools", "calls", "tool calls");
-    renderTopActivity(containers.get("agent-cost-chart"), "agent_tool_calls", "cost_usd", "costs by agent");
+    renderTopActivity(containers.get("top-skills-chart"), "skills", "reads", "skill reads", 10);
+    renderTopActivity(containers.get("top-tools-chart"), "called_tools", "calls", "tool calls across all agents", 100);
+    renderTopActivity(containers.get("agent-cost-chart"), "agent_tool_calls", "cost_usd", "costs by agent", Infinity);
   }
   period.addEventListener("change", renderPeriod);
   renderPeriod();

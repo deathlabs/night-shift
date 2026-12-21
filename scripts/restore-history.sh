@@ -30,6 +30,35 @@ import_legacy_history() {
   ' "$history"/*.json >/dev/null
 }
 
+recover_activity() {
+  # Older snapshots omitted agents or inner tools. Never substitute another attempt.
+  scripts=$(dirname -- "$0")
+  for record in "$history"/[0-9]*-[0-9]*.json; do
+    [ -f "$record" ] || continue
+    identity=$(jq -r '
+      select(all((.run.id, .run.attempt); type == "number" and . > 0 and floor == .))
+      | select(.activity != null and (.activity | has("called_tools") | not))
+      | select((.activity.subagents_started > 0 and (.activity.agents | length) == 0)
+               or any(.activity.agents[]?; .thread_cost_usd == null)
+               or (.activity.inner_tools == null and any(.activity.tools[]?; .name == "exec")))
+      | "\(.run.id)-\(.run.attempt)"' "$record")
+    [ -n "$identity" ] || continue
+    target=$work/measurement-$identity
+    if ! gh run download "${identity%-*}" --repo "$GITHUB_REPOSITORY" \
+      --name "measurement-${identity##*-}" --dir "$target"; then
+      printf 'Could not recover activity for %s\n' "$identity" >&2
+      continue
+    fi
+    if [ -f "$target/measurement.json" ] && jq -e -L "$scripts" \
+      --slurpfile measurement "$target/measurement.json" --slurpfile rates "$scripts/../config/pricing.json" \
+      -f "$scripts/recover-activity.jq" "$record" > "$work/recovered.json"; then
+      mv -- "$work/recovered.json" "$record"
+    else
+      printf 'Ignoring invalid measurement for %s\n' "$identity" >&2
+    fi
+  done
+}
+
 main() {
   history=$1
   mkdir "$history"
@@ -69,6 +98,7 @@ main() {
   for file in historical-fix-cases maintainer-time discovery-audits; do
     jq -e 'type == "array"' "$history/reference/$file.json" >/dev/null
   done
+  recover_activity
 }
 
 main "$@"

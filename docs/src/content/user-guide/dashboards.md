@@ -16,6 +16,7 @@ Night Shift runs daily at 07:17 UTC and can also run manually. [Latest run](../d
 | New issues created | Issues created by Night Shift during the latest run |
 | Subagents invoked | Child Codex sessions observed in the latest run |
 | Skills read | Distinct agent-thread skill-file references |
+| Unique tools called | Distinct tool and command names across all agent threads |
 
 Open counts show the current inventory. New counts show items opened during the latest run. A new item can appear in both counts if it remains open. One pull request may address several failures. A failure may also need no change, be skipped, or remain unresolved. A dash means the result is unavailable.
 
@@ -29,9 +30,13 @@ The timestamp in the footer shows when the inventory was refreshed. Update Docs 
 
 ## Agent and Skill Activity
 
-The latest run shows how many subagents were invoked, skill reads were recorded, and tools were called. Older runs may lack some activity counts.
+The latest run shows how many subagents were invoked, skill reads were recorded, and distinct tools were called. Older runs may lack some activity counts.
 
-Trends shows these counts over time and ranks the ten most frequently read skills and called tools during the selected period. Each recorded tool call counts, including repeated and failed calls. A tool that performs several operations counts as one call when Codex records a single invocation. Skill reads represent recorded skill-file references and count once per skill per agent thread.
+**Tools called** combines direct Codex tool calls with commands identified inside wrappers. For example, if an agent uses `exec` and `exec_command` to request `gh issue list | jq .`, the table counts one call each for `gh` and `jq`. A wrapper remains visible when the command cannot be identified. Older runs may identify only the wrapper.
+
+The counts describe recorded requests. They include repeated and failed calls. A command in a conditional may never run, and commands constructed at runtime or launched inside a script may be missing. Night Shift counts a call inherited by a child only once, under the agent that made it. Skill reads count once per skill per agent thread.
+
+**Cost per agent** groups threads by role when available, then by agent path or nickname. The parent appears as `main`. Estimates use each thread’s input, cached input and output tokens with the configured model rates. A zero estimate appears as `$0.000000`. A dash means no estimate was available for that agent in the selected period. Period totals sum available estimates. Older runs may identify agents without enough information to price their work.
 
 ## Metrics
 

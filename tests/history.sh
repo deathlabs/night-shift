@@ -31,6 +31,12 @@ case "$1 $2" in
       '{path:(".github/workflows/" + $path), $event}'
     ;;
   'run download')
+    if [ "$3" = 77 ]; then
+      test "$7" = measurement-2
+      mkdir "$9"
+      cp "$SNAPSHOT/../measurement.json" "$9/"
+      exit 0
+    fi
     test "$3" = 2
     test "$7" = night-shift-history-1
     cp -R "$SNAPSHOT/." "$9/"
@@ -59,6 +65,24 @@ if WORKFLOW=update-docs.yml EVENT=pull_request ./scripts/restore-history.sh "$wo
   printf 'Accepted a history snapshot from a pull request\n' >&2
   exit 1
 fi
+
+# Recover only the matching attempt and publish just the approved fields.
+jq '.run.id=77 | .run.attempt=2 | .activity={skills:[],subagents_started:2}' \
+  "$SNAPSHOT/1-1.json" > "$SNAPSHOT/77-2.json"
+jq '.activity += {agents:[
+  {name:"review",threads:1,model:"gpt-6-luna",thread_input_tokens:1000000,
+   thread_cached_input_tokens:0,thread_output_tokens:0,called_tools:[{name:"gh",calls:1,arguments:"private"}]},
+  {name:"unknown",threads:1,thread_input_tokens:100}],totals:{threads:2}}' \
+  "$SNAPSHOT/77-2.json" > "$work/measurement.json"
+./scripts/restore-history.sh "$work/backfilled"
+jq -e '.activity.agents[0].thread_cost_usd == 0.1
+  and .activity.agents[0].called_tools == [{name:"gh",calls:1}]
+  and .activity.agents[1].thread_cost_usd == null and .activity.totals.cost_usd == null
+  and (.activity.agents[0] | has("model") | not)' "$work/backfilled/77-2.json" >/dev/null
+jq '.run.attempt=1' "$work/measurement.json" > "$work/other.json"
+mv "$work/other.json" "$work/measurement.json"
+./scripts/restore-history.sh "$work/mismatch" 2>/dev/null
+cmp "$SNAPSHOT/77-2.json" "$work/mismatch/77-2.json"
 
 rm "$SNAPSHOT/.outcomes.json"
 if ./scripts/restore-history.sh "$work/broken" 2>/dev/null; then

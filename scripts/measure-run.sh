@@ -138,20 +138,20 @@ read_activity() {
   if [ -n "$activity_file" ] && [ -s "$activity_file" ]; then
     jq -es '
       def count_or_unknown: . == null or (type == "number" and . >= 0 and floor == .);
+      def valid_tools: . == null or (type == "array" and all(.[];
+        (.name | type == "string" and test("\\A[A-Za-z0-9_.:+-]+\\z"))
+        and (.calls != null and (.calls | count_or_unknown))));
       def amount_or_unknown: . == null or (type == "number" and isfinite and . >= 0);
       if length != 1 or (.[0] | type) != "object"
          or (.[0].subagents_started | count_or_unknown | not)
          or (.[0].skills | type != "array"
            or any(.[]; (.name | type != "string" or length == 0)
              or (.reads | type != "number" or . < 0 or floor != .)))
-         or (.[0].tools | . != null and (type != "array" or any(.[];
-           (.name | type != "string" or (test("\\A[A-Za-z0-9_.:-]+\\z") | not))
-           or (.calls | type != "number" or . < 0 or floor != .))))
+         or (.[0] | all((.tools, .inner_tools, .called_tools); valid_tools) | not)
          or (.[0].agents | . != null and (type != "array" or any(.[];
            (.name | type != "string" or length == 0)
-           or (.tools | type != "array" or any(.[];
-             (.name | type != "string" or (test("\\A[A-Za-z0-9_.:-]+\\z") | not))
-             or (.calls | type != "number" or . < 0 or floor != .)))
+           or (.tools | type != "array")
+           or (all((.tools, .inner_tools, .called_tools); valid_tools) | not)
            or (.thread_cost_usd | amount_or_unknown | not))))
          or (.[0].totals | . != null and (type != "object"
            or (.cost_usd | amount_or_unknown | not))) then

@@ -13,7 +13,7 @@
   <div><dt>New pull requests<br>proposed</dt><dd id="proposed">—</dd></div>
   <div><dt>Subagents<br>invoked</dt><dd id="subagents-started">—</dd></div>
   <div><dt>Skills read</dt><dd id="skill-reads">—</dd></div>
-  <div><dt>Tools called</dt><dd id="tool-calls">—</dd></div>
+  <div><dt>Unique tools called</dt><dd id="tool-calls">—</dd></div>
 </dl>
 
 <p id="coverage-note" hidden>Repository coverage was incomplete. Results may omit failures or open items.</p>

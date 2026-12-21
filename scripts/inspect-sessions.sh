@@ -83,9 +83,9 @@ while IFS= read -r f; do
       ([.[] | select(.type == "response_item" and .payload.type == "custom_tool_call"
                      and .payload.name == "exec")
         | .payload.input | tostring
-        | [scan("tools\\.[A-Za-z0-9_]+")] | .[]]
+        | [scan("tools\\.[A-Za-z0-9_]+\\s*\\(")] | .[]]
         | group_by(.) | map("\(length)\t\(.[0])") | .[]),
       "exec calls total: \([.[] | select(.type == "response_item" and .payload.type == "custom_tool_call" and .payload.name == "exec")] | length)",
-      "exec calls with no tools.* inside: \([.[] | select(.type == "response_item" and .payload.type == "custom_tool_call" and .payload.name == "exec") | .payload.input | tostring | select(test("tools\\.[A-Za-z0-9_]+") | not)] | length)"
+      "exec calls with no tools.* inside: \([.[] | select(.type == "response_item" and .payload.type == "custom_tool_call" and .payload.name == "exec") | .payload.input | tostring | select(test("tools\\.[A-Za-z0-9_]+\\s*\\(") | not)] | length)"
   ' "$f" || printf 'FAILED to parse %s\n' "$f" >&2
 done < "$list"

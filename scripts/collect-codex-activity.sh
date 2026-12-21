@@ -36,18 +36,19 @@ main() {
       [ -n "$transcript" ] || continue
       # One summary per Codex thread. Only names, counts, and record shapes are kept;
       # no prompt, tool output, or repository content leaves the transcript.
-      jq -sc '
+      python3 "$(dirname -- "$0")/extract-commands.py" < "$transcript" > "$workspace/commands.json"
+      jq -sc --slurpfile commands "$workspace/commands.json" '
         def meta:
-          ([.[] | select(.type == "session_meta") | .payload][0] // {});
+          ([.[] | select(.type == "session_meta") | (.payload // .)][0] // {});
         def call_id:
           (.call_id // .id) | if type == "string" and length > 0 then . else null end;
         # A custom exec call wraps the real tools as tools.<name>(...) inside its input.
         def inner_names:
-          [scan("(?<![A-Za-z0-9_.])tools\\.([A-Za-z0-9_]+)") | .[0]];
+          [scan("(?<![A-Za-z0-9_.])tools\\.([A-Za-z0-9_]+)\\s*\\(") | .[0]];
         def tool_payload:
           select(.type == "response_item") | .payload
           | select((.type | type) == "string" and (.type | endswith("_call")));
-        def tool_call:
+        def tool_call($index):
           tool_payload
           | .type as $type
           | {
@@ -56,6 +57,7 @@ main() {
               inner: (if $type == "custom_tool_call" and .name == "exec"
                       then (.input | tostring | inner_names) else [] end)
             }
+          | .called = ($commands[0][$index | tostring] // [.name])
           | select(.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"));
         def skill_read:
           select(.type == "response_item") | .payload
@@ -99,18 +101,21 @@ main() {
                   ([.[] | select(.type == "turn_context") | (.payload // .).model | strings] | last);
                   "token_count")
             end;
-        meta as $session
+        meta as $meta
+        | (try $meta.source.subagent.thread_spawn catch null) as $spawn
+        | (($spawn // {}) + ($meta | with_entries(select(.value != null)))) as $session
         | ($session.agent_path
             | if type == "string" then split("/") | map(select(length > 0)) | last else null end) as $path_name
         | {
             thread_id: ($session.id // null),
             parent_thread_id: ($session.parent_thread_id // null),
             is_child: ((($session.parent_thread_id // null) != null)
-                       or (($session.thread_source // "") == "subagent")),
-            agent: ($session.agent_role // $path_name // $session.agent_nickname // null),
+                       or ($spawn != null) or (($session.thread_source // "") == "subagent")),
+            agent: ([$session.agent_role, ($path_name | select(. != "root")), $session.agent_nickname]
+              | map(strings | select(length > 0)) | first),
             records: length,
             skill_reads: [.[] | skill_read],
-            tool_calls: [.[] | tool_call],
+            tool_calls: [range(length) as $index | .[$index] | tool_call($index)],
             tool_records: ([.[] | tool_payload] | length),
             usage: thread_usage,
             record_types: ([.[] | .type | strings] | unique),
@@ -120,28 +125,22 @@ main() {
     done < "$workspace/files"
   fi
 
-  jq -sc --argjson pricing "$pricing" '
+  jq -L "$(dirname -- "$0")" -sc --argjson pricing "$pricing" '
+    include "pricing";
     def total(f): [.[] | f | numbers] | if length == 0 then null else add end;
-    def round6: if . == null then null else . * 1000000 | round / 1000000 end;
-    # Cost in USD from per-million-token rates. Cached input is part of input_tokens.
-    def cost: .usage as $usage
-      | ($pricing.models[$usage.model // ""]) as $rate
-      | if $usage == null or $rate == null or $usage.input_tokens == null or $usage.output_tokens == null
-        then null
-        else ((($usage.input_tokens - $usage.cached_input_tokens) * $rate.input_per_million
-              + $usage.cached_input_tokens * ($rate.cached_input_per_million // $rate.input_per_million)
-              + $usage.output_tokens * $rate.output_per_million) / 1000000) | round6
-        end;
+    def full_cost: if all(.[]; .cost != null) then total(.cost) | round6 else null end;
     def exposure: {
       threads: length,
       thread_input_tokens: total(.usage.input_tokens),
       thread_cached_input_tokens: total(.usage.cached_input_tokens),
       thread_output_tokens: total(.usage.output_tokens),
       thread_reasoning_output_tokens: total(.usage.reasoning_output_tokens),
-      thread_cost_usd: (total(.cost) | round6)
+      thread_cost_usd: full_cost
     };
     def tool_rollup:
       [.[].tool_calls[]] | group_by(.name) | map({name: .[0].name, calls: length});
+    def called_rollup:
+      [.[].tool_calls[].called[]] | group_by(.) | map({name: .[0], calls: length});
     def inner_rollup:
       [.[].tool_calls[].inner[]] | group_by(.) | map({name: .[0], calls: length});
     # One thread can appear in several files when a session is resumed. Calls with an ID
@@ -165,7 +164,12 @@ main() {
     # call ID can appear in both files. Give each call to the first thread that has it,
     # looking at parent threads before subagent threads.
     def own:
-      reduce (sort_by(.is_child)[]) as $thread ({seen: {}, skipped: 0, threads: []};
+      INDEX(.[] | select(.thread_id != null); .thread_id) as $by_id
+      | def depth($seen):
+          .parent_thread_id as $id
+          | if $id == null or $seen[$id] or $by_id[$id] == null then (if .is_child then 1 else 0 end)
+            else 1 + ($by_id[$id] | depth($seen + {($id): true})) end;
+      reduce (sort_by(depth({}))[]) as $thread ({seen: {}, skipped: 0, threads: []};
         . as $state
         | ($thread.tool_calls | map(select(.id == null or ($state.seen[.id] | not)))) as $calls
         | ($thread.skill_reads | map(select(.id == null or ($state.seen[.id] | not)))) as $reads
@@ -174,16 +178,16 @@ main() {
                      | select(.id != null) | {key: .id, value: true}] | from_entries)
         | .threads += [$thread + {tool_calls: $calls, skill_reads: $reads}]);
     if length == 0 then
-      {collected: false, subagents_started: null, skills: [], tools: null, inner_tools: null,
+      {collected: false, subagents_started: null, skills: [], tools: null, inner_tools: null, called_tools: null,
        agents: [], totals: null, diagnostics: null}
     else
       ((map(select(.thread_id != null)) | group_by(.thread_id) | map(merge_thread))
         + map(select(.thread_id == null))) as $merged
       | ($merged | own) as $owned
-      | ($owned.threads | map(. + {skills: ([.skill_reads[].name] | unique)} | . + {cost: cost})) as $threads
+      | ($owned.threads | map(. + {skills: ([.skill_reads[].name] | unique)} | . + {cost: (.usage | cost($pricing))})) as $threads
       | {
           collected: true,
-          subagents_started: ([$threads[] | select(.parent_thread_id != null) | .thread_id] | unique | length),
+          subagents_started: ([$threads[] | select(.is_child)] | length),
           # reads is the number of threads that opened the skill. The token fields are the
           # whole-thread totals of those threads: an upper bound for the skill, not its own cost.
           skills: ([$threads[] as $thread | $thread.skills[]? | {name: ., thread: $thread}]
@@ -195,6 +199,7 @@ main() {
           # counted under inner_tools as well, because exec is a single recorded invocation.
           tools: ($threads | tool_rollup),
           inner_tools: ($threads | inner_rollup),
+          called_tools: ($threads | called_rollup),
           # main is a thread nobody spawned. Subagents are named by role, then agent path,
           # then nickname.
           agents: ($threads
@@ -202,14 +207,15 @@ main() {
             | map({name: (.[0].agent // (if .[0].is_child then "unnamed-subagent" else "main" end)),
                    skills: ([.[].skills[]] | unique),
                    tools: tool_rollup,
-                   inner_tools: inner_rollup} + exposure)
+                   inner_tools: inner_rollup,
+                   called_tools: called_rollup} + exposure)
             | sort_by(.name)),
           totals: ({threads: ($threads | length),
                     input_tokens: ($threads | total(.usage.input_tokens)),
                     cached_input_tokens: ($threads | total(.usage.cached_input_tokens)),
                     output_tokens: ($threads | total(.usage.output_tokens)),
                     reasoning_output_tokens: ($threads | total(.usage.reasoning_output_tokens)),
-                    cost_usd: ($threads | total(.cost) | round6),
+                    cost_usd: ($threads | full_cost),
                     unattributed: ([$threads[] | select(.skills | length == 0)] | {
                       threads: length,
                       input_tokens: total(.usage.input_tokens),

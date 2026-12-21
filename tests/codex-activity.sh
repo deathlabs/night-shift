@@ -38,7 +38,7 @@ jq -e '.collected == true and .subagents_started == 2 and
     {name:"github-actions",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"markdown",reads:1,thread_input_tokens:400,thread_output_tokens:50},
     {name:"python",reads:1,thread_input_tokens:1000,thread_output_tokens:200}] and
-  (.agents | map(del(.tools, .inner_tools))) == [
+  (.agents | map(del(.tools, .inner_tools, .called_tools))) == [
     {name:"docs-writer",skills:[],threads:1,thread_input_tokens:100,thread_cached_input_tokens:0,thread_output_tokens:10,thread_reasoning_output_tokens:0,thread_cost_usd:null},
     {name:"main",skills:["python"],threads:1,thread_input_tokens:1000,thread_cached_input_tokens:0,thread_output_tokens:200,thread_reasoning_output_tokens:0,thread_cost_usd:null},
     {name:"security-reviewer",skills:["github-actions","markdown"],threads:1,thread_input_tokens:400,thread_cached_input_tokens:0,thread_output_tokens:50,thread_reasoning_output_tokens:0,thread_cost_usd:null}] and
@@ -91,6 +91,9 @@ jq -e '.subagents_started == 1 and
   .totals.input_tokens == 1050000 and .totals.cached_input_tokens == 940000 and
   .totals.output_tokens == 10300 and .totals.reasoning_output_tokens == 500 and
   .totals.cost_usd == 0.417 and
+  ([.agents[].thread_cost_usd] | add | . * 1000000 | round) == 417000 and
+  ([.called_tools[].name] == ["apply_patch","cat","ls","mcp__codex_apps__github_fetch","spawn_agent","write_stdin"]) and
+  (.agents[1].called_tools == [{name:"ls",calls:1},{name:"write_stdin",calls:1}]) and
   .diagnostics.usage_sources == ["token_usage_record"] and
   .diagnostics.inherited_calls_skipped == 2 and .diagnostics.tool_records_dropped == 0 and
   .diagnostics.unpriced_models == []' "$work/fork-out/activity.json" >/dev/null
@@ -160,3 +163,29 @@ if "$root/scripts/collect-codex-activity.sh" "$work/broken" "$work/broken.json" 
   exit 1
 fi
 [ ! -e "$work/broken.json" ]
+
+# Nested forks may sort before their parents by ID. Preserve command ownership.
+mkdir "$work/nested sessions"
+cat > "$work/nested sessions/parent.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"P"}}
+{"type":"token_usage_record","payload":{"model":"gpt-6.2-sol","thread_token_usage":{"input_tokens":0,"output_tokens":0}}}
+JSON
+cat > "$work/nested sessions/child.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"Z","source":{"subagent":{"thread_spawn":{"parent_thread_id":"P","agent_role":"reviewer","agent_nickname":"Nickname"}}}}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"exec","call_id":"shared","input":"await tools.exec_command({cmd: 'gh issue list | jq .'});"}}
+JSON
+cat > "$work/nested sessions/grandchild.jsonl" <<'JSON'
+{"type":"session_meta","payload":{"id":"A","parent_thread_id":"Z","agent_role":"writer"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","name":"exec","call_id":"shared","input":"await tools.exec_command({cmd: 'gh issue list | jq .'});"}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"python -V; git status\"}"}}
+JSON
+"$root/scripts/collect-codex-activity.sh" "$work/nested sessions" "$work/nested.json"
+jq -e '.subagents_started == 2 and .diagnostics.inherited_calls_skipped == 1
+  and .agents[0].thread_cost_usd == 0 and .totals.cost_usd == null
+  and .agents[1].name == "reviewer" and [.agents[1].called_tools[].name] == ["gh","jq"]
+  and [.agents[2].called_tools[].name] == ["git","python"]' "$work/nested.json" >/dev/null
+jq -n --slurpfile activity "$work/nested.json" '
+  {records:[{run:{id:1,started_at:"2026-01-01T00:00:00Z"},cases:[],activity:$activity[0]}]}
+' | jq -f "$root/scripts/latest-run.jq" | jq -e '
+  .tool_calls == 4 and .unique_tools_called == 4 and
+  [.run_history[0].agent_tool_calls[].calls] == [0,2,2]' >/dev/null

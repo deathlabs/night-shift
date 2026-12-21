@@ -37,22 +37,20 @@ Charts use the selected time period. Older runs do not have cost estimates unles
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Top 10 skills read
+## Skills read
 
 <div id="top-skills-chart" class="run-chart" hidden></div>
 
-## Top 10 tools called
+## Tools called
 
 <div id="top-tools-chart" class="run-chart" hidden></div>
-
-## Tool calls
 
 <div id="tool-calls-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="tool-calls-chart-title tool-calls-chart-description"></svg>
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Tool calls by agent
+## Tools called per agent
 
 <div id="agent-tool-calls-chart" class="run-chart" hidden>
   <svg role="img" aria-labelledby="agent-tool-calls-chart-title agent-tool-calls-chart-description"></svg>
@@ -66,7 +64,9 @@ Charts use the selected time period. Older runs do not have cost estimates unles
   <div class="run-chart-legend" aria-hidden="true"></div>
 </div>
 
-## Costs by agent
+## Cost per agent
 
 <div id="agent-cost-chart" class="run-chart" hidden>
 </div>
+
+<p class="dashboard-updated"></p>
