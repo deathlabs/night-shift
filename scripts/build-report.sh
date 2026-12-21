@@ -86,7 +86,7 @@ stage_record() {
               (.name | type == "string" and test("\\A[A-Za-z0-9_.:-]+\\z"))
               and (.calls | type == "number" and . >= 0 and floor == .)))
             and (.thread_cost_usd == null
-              or (.thread_cost_usd | type == "number" and isfinite and . >= 0))))
+              or (.thread_cost_usd | type == "number" and isfinite and . >= 0)))))
           and ($activity.totals | . == null or (type == "object"
             and (.cost_usd == null or (.cost_usd | type == "number" and isfinite and . >= 0)))) then
           {subagents_started: $activity.subagents_started,
