@@ -1,9 +1,25 @@
 {
   "source": "https://developers.openai.com/api/docs/pricing",
-  "as_of": "2026-12-20",
-  "note": "Standard tier, short context (up to 272000 input tokens). Long context, Fast, Batch, and regional surcharges are not modeled, so cost is a floor. Cached input is part of input_tokens. Reasoning tokens are part of output_tokens.",
+  "as_of": "2026-12-22",
+  "note": "Standard short-context API estimates exclude cache write premiums, long context, service tier adjustments and regional surcharges. Cached input is part of input_tokens. Reasoning tokens are part of output_tokens.",
   "models": {
+    "gpt-6.3-astra": {
+      "input_per_million": 8.0,
+      "cached_input_per_million": 0.4,
+      "output_per_million": 40.0
+    },
     "gpt-6.2-sol": {
+      "input_per_million": 2.0,
+      "cached_input_per_million": 0.1,
+      "output_per_million": 10.0
+    },
+    "gpt-6.1-terra": {
+      "input_per_million": 1.0,
+      "cached_input_per_million": 0.05,
+      "output_per_million": 5.0
+    },
+    "gpt-6.1-sol": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
       "input_per_million": 2.0,
       "cached_input_per_million": 0.1,
       "output_per_million": 10.0
@@ -12,6 +28,18 @@
       "input_per_million": 0.1,
       "cached_input_per_million": 0.01,
       "output_per_million": 0.5
+    },
+    "gpt-6-astra": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "input_per_million": 10.0,
+      "cached_input_per_million": 1.0,
+      "output_per_million": 50.0
+    },
+    "gpt-5.6-sol": {
+      "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "input_per_million": 5.0,
+      "cached_input_per_million": 0.5,
+      "output_per_million": 30.0
     }
   }
 }

@@ -146,6 +146,12 @@ function enableRunSort(table, initialColumn = 2, initialDirection = "descending"
   function sort(column, direction) {
     const order = direction === "ascending" ? 1 : -1;
     const sorted = rows.slice().sort((a, b) => {
+      const left = a.cells[column].dataset.value;
+      const right = b.cells[column].dataset.value;
+      if (left != null && right != null) {
+        if (!left || !right) return Number(!left) - Number(!right);
+        return order * (Number(left) - Number(right));
+      }
       if (column === 2 && a.dataset.days != null) return order * (a.dataset.days - b.dataset.days);
       if (column === 1 && a.dataset.count != null) return order * (Number(a.dataset.count) - Number(b.dataset.count));
       return order * collator.compare(a.cells[column].textContent, b.cells[column].textContent);
@@ -197,17 +203,19 @@ function renderOpenItems(heading, items, type) {
   enableRunSort(table);
 }
 
-function renderTrendChart(container, series, period) {
+function renderTrendChart(container, series, period, now = Date.now()) {
   const svg = container.querySelector("svg");
   const width = 720, height = 340;
-  const margin = { top: 20, right: 58, bottom: 64, left: 58 };
+  const margin = { top: 20, right: 58, bottom: 64, left: 88 };
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
   let starts, bucketSize;
-  if (period === "7") {
-    const current = new Date();
+  if (period === "1") {
+    bucketSize = day / 24;
+    starts = Array.from({ length: 24 }, (_, index) => now - day + index * bucketSize);
+  } else if (period === "7") {
+    const current = new Date(now);
     const today = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), current.getUTCDate());
     bucketSize = day;
     starts = Array.from({ length: 7 }, (_, index) => today - (6 - index) * day);
@@ -224,7 +232,7 @@ function renderTrendChart(container, series, period) {
   for (const item of lines) {
     for (const event of item.events) {
       const time = Date.parse(event.time);
-      const index = Math.floor((time - starts[0]) / bucketSize);
+      const index = Math.min(starts.length - 1, Math.floor((time - starts[0]) / bucketSize));
       if (Number.isFinite(time) && time <= now && index >= 0 && index < item.buckets.length) {
         item.buckets[index].value += event.value ?? 1;
         item.buckets[index].observations++;
@@ -260,7 +268,7 @@ function renderTrendChart(container, series, period) {
   const ySteps = Math.min(4, maxY);
   for (let step = 0; step <= ySteps; step++) {
     const value = series[0]?.unit === "USD"
-      ? Number((maxY * step / ySteps).toFixed(4))
+      ? Number((maxY * step / ySteps).toFixed(series[0].tickPrecision ?? 4))
       : Math.round(maxY * step / ySteps);
     const position = y(value);
     svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: position, y2: position, class: "run-chart-grid" }));
@@ -270,8 +278,10 @@ function renderTrendChart(container, series, period) {
   starts.forEach((time, index) => {
     const position = x(index);
     svg.append(make("line", { x1: position, x2: position, y1: margin.top + plotHeight, y2: margin.top + plotHeight + 5, class: "run-chart-axis" }));
+    if (period === "1" && index % 3 !== 0) return;
     const timestamp = new Date(time + (period === "120" ? bucketSize / 2 : 0));
     const label = Number.isNaN(timestamp.valueOf()) ? "Unknown date" :
+      period === "1" ? timestamp.toISOString().slice(11, 16) :
       `${timestamp.getUTCFullYear()}-${String(timestamp.getUTCMonth() + 1).padStart(2, "0")}` +
       (period === "120" ? "" : `-${String(timestamp.getUTCDate()).padStart(2, "0")}`);
     svg.append(make("text", { x: position, y: margin.top + plotHeight + 22, "text-anchor": "middle", class: "run-chart-tick" }, label));
@@ -295,7 +305,7 @@ function renderTrendChart(container, series, period) {
   }
 
   svg.append(make("line", { x1: margin.left, x2: width - margin.right, y1: margin.top + plotHeight, y2: margin.top + plotHeight, class: "run-chart-axis" }));
-  svg.append(make("text", { x: margin.left + plotWidth / 2, y: height - 8, "text-anchor": "middle", class: "run-chart-label" }, "Time"));
+  svg.append(make("text", { x: margin.left + plotWidth / 2, y: height - 8, "text-anchor": "middle", class: "run-chart-label" }, period === "1" ? "Hour starting (UTC)" : "Time"));
   svg.append(make("text", { x: 16, y: margin.top + plotHeight / 2, transform: `rotate(-90 16 ${margin.top + plotHeight / 2})`, "text-anchor": "middle", class: "run-chart-label" }, series[0]?.unit ?? "Total count"));
   container.hidden = false;
 }

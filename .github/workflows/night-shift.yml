@@ -4,7 +4,7 @@ name: Night Shift
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 7 * * *'
+    - cron: '00 7 * * *'
 
 permissions:
   contents: read
@@ -183,6 +183,14 @@ jobs:
             ${{ runner.temp }}/fix-results.json
             ${{ runner.temp }}/activity.json
           if-no-files-found: error
+      - name: Upload Fix sessions
+        if: ${{ !cancelled() && (steps.proposal.outcome == 'success' || steps.proposal.outcome == 'failure') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: codex-sessions-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/codex-home/sessions/**/*.jsonl
+          if-no-files-found: warn
       - name: Mark incomplete Fix results
         if: steps.results.outputs.selection_known == 'false'
         shell: sh
